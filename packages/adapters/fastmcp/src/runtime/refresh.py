@@ -2,14 +2,32 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
+
+from fastmcp.server.providers.local_provider import LocalProvider
 
 from ..specs import FastMCPServerSpec
 from .bundle import FastMCPGeneratedClient
 from .servers import explicitly_public_routes
 from .sessions import McpSessionRegistry
+
+# The attributes in which the supported FastMCP versions keep the components of a server.
+_STORAGE_ATTRIBUTES = ("_components", "_by_identity")
+
+
+def component_storage(components: Iterable[Any]) -> dict[str, Any]:
+    """Build the complete component storage of one server, without touching the server.
+
+    FastMCP 4.2.11 finds a component by name in its own index. FastMCP fills a separate
+    provider here, so each index that this version keeps agrees with the components.
+    """
+
+    staged = LocalProvider(on_duplicate="error")
+    for component in components:
+        staged._add_component(component)
+    return {name: getattr(staged, name) for name in _STORAGE_ATTRIBUTES if hasattr(staged, name)}
 
 
 @dataclass(frozen=True)
@@ -20,7 +38,7 @@ class ServerRefresh:
     server: Any
     sessions: McpSessionRegistry
     components: tuple[Any, ...]
-    local_components: Mapping[str, Any]
+    storage: Mapping[str, Any]
     changed: Mapping[str, bool]
     spec: FastMCPServerSpec
     mappings: tuple[Any, ...]
@@ -45,7 +63,10 @@ class McpRefresh:
         metadata_servers = dict(metadata.get("servers") or {})
         for name, refresh in self._servers.items():
             server = refresh.server
-            server._local_provider._components = dict(refresh.local_components)
+            for attribute, value in refresh.storage.items():
+                setattr(server._local_provider, attribute, value)
+            # Input schemas of the previous revision; the next listing fills them again.
+            getattr(server, "_wire_input_schemas", {}).clear()
             if not refresh.instructions_explicit:
                 server.instructions = refresh.spec.instructions
             previous = bundle.generated_clients[name]

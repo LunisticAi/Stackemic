@@ -43,7 +43,7 @@ from ..projection.options import MCP_EXTENSION_FIELDS
 from ..specs import FastMCPServerSpec
 from .body_limit import DEFAULT_MAX_BODY_BYTES, body_limit_middleware
 from .catalog import catalog_value
-from .refresh import McpRefresh, ServerRefresh
+from .refresh import McpRefresh, ServerRefresh, component_storage
 from .servers import (
     _client_transports,
     _effective_installed_auth,
@@ -504,7 +504,7 @@ class FastMCPEntrypointRegistry:
                 server=server,
                 sessions=definition.sessions,
                 components=components,
-                local_components={**entries, **native},
+                storage=component_storage([*entries.values(), *native.values()]),
                 changed=_changed_kinds(old_components, components, change),
                 spec=spec,
                 mappings=mappings,

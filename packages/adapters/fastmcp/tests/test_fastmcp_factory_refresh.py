@@ -212,6 +212,21 @@ async def test_tool_cache_is_cleared() -> None:
     assert result.data == {"count": 1}
 
 
+@pytest.mark.asyncio
+async def test_the_server_finds_the_new_tool_by_name_and_not_the_removed_one() -> None:
+    app, server = _app()
+
+    SCHEMA[0] = "int"
+    await app.factories.refresh(Catalog)
+    listed = {tool.name: tool for tool in await server.list_tools()}
+    assert await server.get_tool("alphaitem_read") is listed["alphaitem_read"]
+
+    CATALOG[:] = ["beta"]
+    await app.factories.refresh(Catalog)
+    assert await server.get_tool("alphaitem_read") is None
+    assert await server.get_tool("betaitem_read") is not None
+
+
 class Base(Stack(BaseModel)):
     @GET("base", auth=False)
     def read(self) -> dict[str, str]:
