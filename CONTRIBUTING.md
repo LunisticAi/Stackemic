@@ -22,7 +22,7 @@ git clone https://github.com/LunisticAi/Stackemic.git
 git clone https://github.com/LunisticAi/setmyvibe.git   # next to Stackemic, until it is on PyPI
 cd Stackemic
 uv sync --locked --extra dev --extra all
-npm --prefix packages/clients/typescript ci
+make ensure-typescript-install ensure-typescript-build   # the DevTools and the client tests need these builds
 npm --prefix packages/apps/devtools ci
 npm --prefix packages/apps/vscode ci
 ```
