@@ -41,10 +41,9 @@ _FORBIDDEN_STACKEMIC = (
     "stackemic.adapters.fastmcp.adapter",
     "stackemic.adapters.fastmcp.runtime",
 )
-# A free-threaded interpreter needs about 4.5 MB more for the same modules.
-_MAX_LAUNCHER_RSS_MB = 35.0 if sysconfig.get_config_var("Py_GIL_DISABLED") == 1 else 30.0
-if sys.platform == "darwin":  # macOS counts about 0.5 MB more for the same modules
-    _MAX_LAUNCHER_RSS_MB += 2.0
+# What the import adds to the interpreter. The interpreter alone differs by 12 MB between
+# machines, because each kernel keeps a different part of its program file in memory.
+_MAX_LAUNCHER_GROWTH_MB = 19.0 if sysconfig.get_config_var("Py_GIL_DISABLED") == 1 else 15.0
 _MAX_RELAY_RSS_MB = 12.0
 
 # On Linux, ``ru_maxrss`` of a forked child starts from the peak of its parent, so a
@@ -52,19 +51,19 @@ _MAX_RELAY_RSS_MB = 12.0
 # process's own ``VmHWM`` counts only the probe's memory.
 _PROBE = """
 import json, pathlib, resource, sys
-import stackemic.adapters.fastmcp.launcher
-status = pathlib.Path("/proc/self/status")
-if status.exists():
-    peak_kb = next(
-        int(line.split()[1])
-        for line in status.read_text(encoding="utf-8").splitlines()
-        if line.startswith("VmHWM:")
-    )
-    rss_mb = peak_kb / 1024
-else:
+
+def peak_mb():
+    status = pathlib.Path("/proc/self/status")
+    if status.exists():
+        lines = status.read_text(encoding="utf-8").splitlines()
+        return next(int(line.split()[1]) for line in lines if line.startswith("VmHWM:")) / 1024
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    rss_mb = rss / (1024 * 1024) if sys.platform == "darwin" else rss / 1024
-print(json.dumps({"modules": sorted(sys.modules), "rss_mb": rss_mb}))
+    return rss / (1024 * 1024) if sys.platform == "darwin" else rss / 1024
+
+before = peak_mb()
+import stackemic.adapters.fastmcp.launcher
+growth = peak_mb() - before
+print(json.dumps({"modules": sorted(sys.modules), "growth_mb": growth}))
 """
 
 
@@ -96,7 +95,7 @@ def test_launcher_import_loads_no_runtime_or_mcp_server_stack() -> None:
 def test_launcher_import_stays_within_memory_budget() -> None:
     probe = _probe_launcher_import()
 
-    assert float(probe["rss_mb"]) < _MAX_LAUNCHER_RSS_MB
+    assert float(probe["growth_mb"]) < _MAX_LAUNCHER_GROWTH_MB
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="reads VmHWM from /proc")
