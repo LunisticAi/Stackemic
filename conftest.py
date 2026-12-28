@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import os
 import shutil
 from pathlib import Path
@@ -9,6 +10,7 @@ from stackemic.runtime.application_service.paths import ISOLATED_RUNTIME_ROOT_EN
 
 from packages.stackemic.tests.artifact_guard import default_cache_dir
 from tools.test_lanes import lane_for_test_path
+from tools.test_parts import files_of_part, parse_part
 from tools.test_runtime_isolation import (
     RootRelease,
     RuntimeIsolationSession,
@@ -67,7 +69,28 @@ def _report(session: pytest.Session, owner: str, release: RootRelease) -> None:
         reporter.write_line(f"Could not stop an application runtime left by {owner}: {failure}")
 
 
-def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+def _part(value: str) -> tuple[int, int]:
+    try:
+        return parse_part(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--part",
+        type=_part,
+        metavar="N/COUNT",
+        help="run one part of the suite, such as 2/6; all parts together are the complete suite",
+    )
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    part = config.getoption("--part")
+    if part is not None:
+        files = files_of_part((item.path for item in items), *part)
+        config.hook.pytest_deselected(items=[item for item in items if item.path not in files])
+        items[:] = [item for item in items if item.path in files]
     for item in items:
         lane = lane_for_test_path(item.path)
         for node in item.listchain():

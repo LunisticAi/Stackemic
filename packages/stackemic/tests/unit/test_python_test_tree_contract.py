@@ -94,7 +94,7 @@ def test_python_workflows_use_root_collection_and_repo_pythonpath() -> None:
     repo_root = Path(__file__).resolve().parents[4]
 
     for filename, job_name in (
-        ("reusable-validate.yml", "repository-validation"),
+        ("reusable-validate.yml", "python-tests"),
         ("matrix-tests.yml", "test"),
         ("warnings.yml", "warnings"),
     ):

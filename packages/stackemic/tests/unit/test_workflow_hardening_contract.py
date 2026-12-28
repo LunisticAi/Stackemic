@@ -16,18 +16,20 @@ def test_workflows_enforce_coverage_floor_and_explicit_security_contracts() -> N
     router_openapi = (root / ".github/workflows/router-openapi.yml").read_text(encoding="utf-8")
     scorecards = (root / ".github/workflows/scorecards.yml").read_text(encoding="utf-8")
 
-    for workflow, job_name in ((reusable, "repository-validation"), (matrix, "test")):
+    for workflow, job_name in ((reusable, "python-tests"), (matrix, "test")):
         job = yaml.safe_load(workflow)["jobs"][job_name]
         commands = "\n".join(step.get("run", "") for step in job["steps"])
-        assert "tools/check_coverage_floor.py --print-pytest-args" in workflow
-        assert "--cov-branch" in workflow
-        assert "--cov-report=xml" in workflow
-        assert "--cov-report=json:coverage.json" in workflow
-        assert "--cov-report=term-missing:skip-covered" in workflow
-        assert '-m "not benchmark and not e2e"' in workflow
+        assert "tools/check_coverage_floor.py --print-pytest-args" in commands
+        assert "--cov-branch" in commands
+        assert '-m "not benchmark and not e2e"' in commands
         assert "packages/stackemic/tests" not in commands
         assert "python tools/check_coverage_floor.py coverage.json" in workflow
         assert "uses: actions/upload-artifact@" in workflow
+    # The parts write raw data; one job combines it into the reports.
+    assert "python -m coverage combine" in reusable
+    assert "python -m coverage xml" in reusable
+    assert "--cov-report=xml" in matrix
+    assert "--cov-report=json:coverage.json" in matrix
     assert "python -m pytest" not in ci
 
     assert "github/codeql-action/autobuild" not in codeql

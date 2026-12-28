@@ -279,18 +279,9 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
-    services:
-      redis:
-        image: redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd="redis-cli ping"
-          --health-interval=5s --health-timeout=5s --health-retries=10
     env:
       UV_PYTHON: ${{ matrix.python-version }}
       PYTHONPATH: ${{ github.workspace }}
-      REDIS_URL: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
 
@@ -332,15 +323,6 @@ jobs:
           cargo fmt --check
           cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
 
-      - name: Build TypeScript client packages
-        run: |
-          npm ci --prefix packages/clients/typescript
-          npm ci --prefix packages/adapters/webmcp/client/typescript
-          npm ci --prefix packages/clients/plugins/tanstack
-          npm run build --prefix packages/clients/typescript --silent
-          npm run build --prefix packages/adapters/webmcp/client/typescript --silent
-          npm run build --prefix packages/clients/plugins/tanstack --silent
-
       - name: Enforce mypy policy
         run: |
           . .venv/bin/activate
@@ -364,6 +346,69 @@ jobs:
           lint-imports
           python tools/run_mypy.py
 
+      - name: Retained SQLite migration lifecycle gate
+        run: |
+          . .venv/bin/activate
+          python -m pytest -m migration_lifecycle
+
+  # The complete suite takes hours on one machine. Each part runs a share of the test files.
+  python-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        part: [1, 2, 3, 4, 5, 6]
+    services:
+      redis:
+        image: redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+      PYTHONPATH: ${{ github.workspace }}
+      REDIS_URL: redis://localhost:6379/0
+      TEST_PART: ${{ matrix.part }}/6
+      COVERAGE_FILE: coverage-data.${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+
+      - name: Install Python deps
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+
+      - name: Build TypeScript client packages
+        run: |
+          npm ci --prefix packages/clients/typescript
+          npm ci --prefix packages/adapters/webmcp/client/typescript
+          npm ci --prefix packages/clients/plugins/tanstack
+          npm run build --prefix packages/clients/typescript --silent
+          npm run build --prefix packages/adapters/webmcp/client/typescript --silent
+          npm run build --prefix packages/clients/plugins/tanstack --silent
+
       - name: Run Python tests
         run: |
           . .venv/bin/activate
@@ -372,10 +417,60 @@ jobs:
           python -m pytest \
             "${coverage[@]}" \
             --cov-branch \
-            --cov-report=xml \
-            --cov-report=json:coverage.json \
-            --cov-report=term-missing:skip-covered \
-            -m "not benchmark and not e2e"
+            --cov-report= \
+            -m "not benchmark and not e2e" \
+            --part "$TEST_PART"
+
+      - name: Upload the coverage of this part
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: coverage-data-py${{ matrix.python-version }}-${{ matrix.part }}
+          path: coverage-data.${{ matrix.part }}
+          if-no-files-found: error
+
+  python-coverage:
+    needs: python-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Python deps
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+
+      - name: Get the coverage of every part
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: coverage-data-py${{ matrix.python-version }}-*
+          merge-multiple: true
+
+      - name: Check the coverage of the complete suite
+        run: |
+          . .venv/bin/activate
+          test "$(find . -maxdepth 1 -name 'coverage-data.*' | wc -l)" -eq 6
+          python -m coverage combine coverage-data.*
+          python -m coverage xml
+          python -m coverage json -o coverage.json
+          python -m coverage report --show-missing --skip-covered
           python tools/check_coverage_floor.py coverage.json
 
       - name: Upload Python coverage
@@ -386,14 +481,9 @@ jobs:
             coverage.xml
             coverage.json
 
-      - name: Retained SQLite migration lifecycle gate
-        run: |
-          . .venv/bin/activate
-          python -m pytest -m migration_lifecycle
-
   python-e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       UV_PYTHON: "3.14"
     steps:

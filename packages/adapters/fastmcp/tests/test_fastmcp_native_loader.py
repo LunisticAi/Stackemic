@@ -630,6 +630,8 @@ def _flat_stdio_transport(
 
 
 def _venv_site_packages(venv: Path) -> Path:
+    if os.name == "nt":
+        return venv / "Lib" / "site-packages"
     return next((venv / "lib").glob("python*/site-packages"))
 
 

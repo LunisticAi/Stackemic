@@ -142,7 +142,7 @@ def test_ci_pins_runner_policy_and_service_image_digest() -> None:
     )
 
     assert "ubuntu-latest" not in workflow_text
-    assert reusable["jobs"]["repository-validation"]["services"]["redis"]["image"] == (REDIS_IMAGE)
+    assert reusable["jobs"]["python-tests"]["services"]["redis"]["image"] == (REDIS_IMAGE)
 
 
 def test_container_validation_builds_twice_and_checks_release_identity() -> None:

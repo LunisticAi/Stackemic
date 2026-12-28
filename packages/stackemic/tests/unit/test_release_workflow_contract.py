@@ -384,14 +384,16 @@ def test_release_workflow_preserves_repository_validation_contracts() -> None:
     assert list(ci["jobs"]) == ["check"]
 
     validate_steps = str(validate["jobs"]["repository-validation"]["steps"])
+    test_steps = str(validate["jobs"]["python-tests"]["steps"])
+    coverage_steps = str(validate["jobs"]["python-coverage"]["steps"])
     frontend_steps = str(validate["jobs"]["frontend-validation"]["steps"])
-    assert "python tools/check_coverage_floor.py --print-pytest-args" in validate_steps
-    assert "--cov-branch" in validate_steps
-    assert '-m "not benchmark and not e2e"' in validate_steps
-    assert "--cov-report=json:coverage.json" in validate_steps
-    assert "python tools/check_coverage_floor.py coverage.json" in validate_steps
+    assert "python tools/check_coverage_floor.py --print-pytest-args" in test_steps
+    assert "--cov-branch" in test_steps
+    assert '-m "not benchmark and not e2e"' in test_steps
+    assert "python -m coverage json -o coverage.json" in coverage_steps
+    assert "python tools/check_coverage_floor.py coverage.json" in coverage_steps
     assert "python tools/check_release_versions.py" in validate_steps
-    assert "actions/upload-artifact@" in validate_steps
+    assert "actions/upload-artifact@" in coverage_steps
     assert "npm run lint --silent" in frontend_steps
     assert "npm run test:e2e" in frontend_steps
     assert "--extra metrics" not in validate_steps

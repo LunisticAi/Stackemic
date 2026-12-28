@@ -72,10 +72,9 @@ def test_python_support_matrix_matches_pyproject() -> None:
 def test_reusable_validate_covers_all_supported_python_versions() -> None:
     expected = _supported_python_versions()
     workflow = _read_workflow("reusable-validate.yml")
-    actual = sorted(
-        workflow["jobs"]["repository-validation"]["strategy"]["matrix"]["python-version"]
-    )
-    assert actual == expected
+    for job in ("repository-validation", "python-tests", "python-coverage"):
+        versions = workflow["jobs"][job]["strategy"]["matrix"]["python-version"]
+        assert sorted(versions) == expected, job
 
 
 def test_an_intel_mac_installs_and_tests_the_sqlite_vector_backend() -> None:
