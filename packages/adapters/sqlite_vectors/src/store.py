@@ -271,7 +271,11 @@ def _prepare(connection: sqlite3.Connection, path: Path) -> None:
 
 
 def _is_store(connection: sqlite3.Connection, path: Path) -> bool:
+    # One transaction for the three reads: another process can create the layout between them.
+    own_transaction = not connection.in_transaction
     try:
+        if own_transaction:
+            connection.execute("BEGIN")
         application = int(connection.execute("PRAGMA application_id").fetchone()[0])
         version = int(connection.execute("PRAGMA user_version").fetchone()[0])
         names = [str(row[0]) for row in connection.execute("SELECT name FROM sqlite_master")]
@@ -279,6 +283,9 @@ def _is_store(connection: sqlite3.Connection, path: Path) -> bool:
         if isinstance(exc, sqlite3.OperationalError):
             raise
         raise VectorError(f"'{path}' is not a SQLite vector store: {exc}") from exc
+    finally:
+        if own_transaction and connection.in_transaction:
+            connection.execute("ROLLBACK")
     if application == APPLICATION_ID:
         if version != SCHEMA_VERSION:
             raise VectorError(

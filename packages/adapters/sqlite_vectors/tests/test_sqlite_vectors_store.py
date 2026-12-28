@@ -16,7 +16,7 @@ import pytest
 from stackemic.adapters.sqlite_vectors import text
 from stackemic.adapters.sqlite_vectors.backend import SQLiteVectorBackend
 from stackemic.adapters.sqlite_vectors.filters import compile_filters
-from stackemic.adapters.sqlite_vectors.store import load_index
+from stackemic.adapters.sqlite_vectors.store import _prepare, load_index
 from stackemic.vectors import Vector, VectorError, VectorModel
 from stackemic.vectors.backend import VectorSearchError, VectorSearchModeError
 from stackemic.vectors.query import VectorQuery
@@ -366,6 +366,31 @@ def test_processes_that_start_together_create_one_store(tmp_path: Path) -> None:
 
     infos = asyncio.run(SQLiteVectorBackend(path).list_indexes())
     assert [info.name for info in infos] == [f"index_{number}" for number in range(5)]
+
+
+def test_a_store_that_another_process_creates_during_the_check_is_accepted(tmp_path: Path) -> None:
+    path = tmp_path / "vectors.db"
+
+    class SlowConnection(sqlite3.Connection):
+        created = False
+
+        def execute(self, sql: str, *args: Any) -> sqlite3.Cursor:
+            cursor = super().execute(sql, *args)
+            if "application_id" in sql and not SlowConnection.created:
+                SlowConnection.created = True
+                asyncio.run(SQLiteVectorBackend(path).create_index("other", 2))
+            return cursor
+
+    sqlite3.connect(path).execute("PRAGMA journal_mode=WAL").connection.close()
+    connection = sqlite3.connect(path, isolation_level=None, factory=SlowConnection)
+    try:
+        _prepare(connection, path)
+        assert SlowConnection.created
+        assert not connection.in_transaction
+    finally:
+        connection.close()
+    [info] = asyncio.run(SQLiteVectorBackend(path).list_indexes())
+    assert info.name == "other"
 
 
 async def test_a_write_waits_for_the_writer_of_another_process(
