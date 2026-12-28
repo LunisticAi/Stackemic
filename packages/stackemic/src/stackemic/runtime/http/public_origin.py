@@ -60,6 +60,14 @@ def normalize_allowed_hosts(value: Any) -> tuple[str, ...]:
     return tuple(hosts)
 
 
+def root_public_origin(instance: Any) -> str | None:
+    """The public origin of the root application that serves ``instance``."""
+
+    while (parent := getattr(instance, "_preserving_parent", None)) is not None:
+        instance = parent[0]
+    return getattr(instance, "public_origin", None)
+
+
 def public_base_url(instance: Any) -> str | None:
     """The public URL under which ``instance`` is served, or ``None`` without a public origin."""
 
@@ -76,4 +84,5 @@ __all__ = [
     "normalize_allowed_hosts",
     "normalize_public_origin",
     "public_base_url",
+    "root_public_origin",
 ]

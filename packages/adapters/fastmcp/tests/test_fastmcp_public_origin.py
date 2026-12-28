@@ -163,3 +163,35 @@ async def test_a_token_of_one_server_is_refused_by_another() -> None:
             assert accepted.status_code == 200, accepted.text
             refused = await _initialize(http, "/mcp/admin", **headers)
             assert refused.status_code == 401
+
+
+def _root_of(child: Stackemic, **kwargs: Any) -> Stackemic:
+    return Stackemic(
+        "root",
+        apps=[child],
+        apps_modes={"billing": "preserve"},
+        database=testing_database_for([]),
+        **kwargs,
+    )
+
+
+def test_a_late_server_of_a_preserved_child_needs_the_origin_of_the_root() -> None:
+    child = _app("billing", public_origin=None)
+    _root_of(child, public_origin=ORIGIN)
+    with pytest.raises(ValueError, match="support.*public_origin"):
+        child.fastmcp.server("support")
+    child.fastmcp.server("local", transports=("in-process", "stdio"))
+
+
+def test_a_late_server_of_a_child_with_the_same_origin_is_below_the_root() -> None:
+    child = _app("billing")
+    _root_of(child, public_origin=ORIGIN)
+    child.fastmcp.server("support", access="public")
+    assert child.mcp.url("support") == f"{ORIGIN}/apps/billing/mcp/support"
+
+
+def test_a_child_with_an_origin_below_a_root_without_one_can_use_an_issuer() -> None:
+    child = _app("billing")
+    _root_of(child)
+    issuer = OAuthIssuer(issuer="https://idp.example", jwks_uri="https://idp.example/jwks")
+    child.fastmcp.server("support", auth=issuer)

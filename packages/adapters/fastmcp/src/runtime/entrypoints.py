@@ -41,7 +41,7 @@ from stackemic.adapters.sdk import (
 from stackemic.adapters.sdk.mcp_names import MCPNameWarning, mcp_name_problem
 from stackemic.adapters.sdk.mounts import mount_application
 from stackemic.runtime.http.host_guard import HostGuardMiddleware
-from stackemic.runtime.http.public_origin import public_base_url
+from stackemic.runtime.http.public_origin import public_base_url, root_public_origin
 from stackemic.runtime.http.well_known import WellKnownMiddleware
 
 from ..config import _ServerTransportConfig
@@ -227,6 +227,12 @@ class FastMCPEntrypointRegistry:
         public_origin = getattr(self._instance, "public_origin", None)
         transports = _client_transports(config, name)
         paths = [transports[kind].path for kind in ("streamable-http", "sse") if kind in transports]
+        root_origin = root_public_origin(self._instance)
+        if paths and root_origin and root_origin != public_origin:
+            raise ValueError(
+                f"MCP server '{name}' is served below {root_origin}: give its application "
+                f"public_origin='{root_origin}', like the root."
+            )
         if (
             public_origin
             and paths
@@ -243,7 +249,7 @@ class FastMCPEntrypointRegistry:
                 raise ValueError(
                     f"MCP server '{name}' uses OAuthIssuer: set Stackemic(public_origin=...)."
                 )
-            base = public_base_url(self._instance)
+            base = public_base_url(self._instance) or public_origin
             urls = [f"{base}{path}" for path in paths]
             server_url = base + _transport_mount_path(config.mount, name, "streamable-http")
             return auth.provider(server_url, urls or [server_url])
