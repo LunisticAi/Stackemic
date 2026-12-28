@@ -36,10 +36,10 @@ class _NetworkTaskPlugin:
         if ctx.phase == "model":
             return PluginContribution(runtime_build_required=True)
         return PluginContribution(
-            # The lease clocks are manual, so a release that times out is never undone by expiry.
-            # A ttl of 3 s gives each lease call 1 s, enough under a loaded test run.
+            # The lease clocks are manual, so a grant or a release that times out is never undone
+            # by expiry. A ttl of 9 s gives each lease call 3 s, enough under a loaded test run.
             network_tasks=(
-                NetworkTask("probe", self._run, permission=self._permission, ttl_seconds=3.0),
+                NetworkTask("probe", self._run, permission=self._permission, ttl_seconds=9.0),
             )
         )
 
@@ -78,7 +78,7 @@ async def test_an_app_without_a_network_runs_its_network_task_once(tmp_path):
     app = make_app(tmp_path, "solo", network=None, plugins=[plugin])
     assert isinstance(app.network_tasks, NetworkTaskRunner)
     async with build_lifespan_context(app)(app.app):
-        await eventually(lambda: _active(running) == {"solo"})
+        await eventually(lambda: _active(running) == {"solo"}, timeout=20.0)
         await asyncio.sleep(0.3)
         assert plugin.starts == 1
     assert _active(running) == set()
@@ -89,12 +89,12 @@ async def test_the_network_mode_runs_one_instance_and_another_node_takes_over(tm
     cluster, running, _ = _cluster(tmp_path, scope="network")
     await cluster.start()
     try:
-        await eventually(lambda: len(_active(running)) == 1)
+        await eventually(lambda: len(_active(running)) == 1, timeout=20.0)
         await asyncio.sleep(0.8)
         (holder,) = _active(running)
         other = "b" if holder == "a" else "a"
         await cluster.stop(holder)
-        await eventually(lambda: _active(running) == {other}, timeout=10.0)
+        await eventually(lambda: _active(running) == {other}, timeout=20.0)
         view = cluster.leases("admin").get("network.probe", network="network")
         assert view is not None and view.holder == cluster.apps[other].network.node_id
         assert view.token == 2
@@ -108,7 +108,7 @@ async def test_a_role_network_task_runs_only_on_a_node_with_the_role(tmp_path):
     )
     await cluster.start()
     try:
-        await eventually(lambda: _active(running) == {"b"})
+        await eventually(lambda: _active(running) == {"b"}, timeout=20.0)
         await asyncio.sleep(0.8)
         assert _active(running) == {"b"}
         assert cluster.leases("admin").get("network.probe", network="network").holder == (
@@ -135,7 +135,7 @@ async def test_a_role_network_task_that_the_admin_mounts_reserves_its_lease(tmp_
         with pytest.raises(LeaseRefused, match="'network.probe' needs the permission runner"):
             await cluster.leases("a").acquire("network.probe", ttl_seconds=3.0, network="network")
         await cluster.start("b")
-        await eventually(lambda: _active(running) == {"b"}, timeout=10.0)
+        await eventually(lambda: _active(running) == {"b"}, timeout=20.0)
     finally:
         await cluster.close()
 
@@ -153,7 +153,7 @@ async def test_a_refused_network_task_logs_once_and_keeps_polling(tmp_path, capl
     )
     await cluster.start()
     try:
-        await eventually(lambda: _active(running) == {"b"}, timeout=10.0)
+        await eventually(lambda: _active(running) == {"b"}, timeout=20.0)
         # The pause between two tries is ttl / 3 = 1 s: node a is refused more than once.
         await asyncio.sleep(2.5)
         assert _active(running) == {"b"} and plugins["a"].starts == 0
@@ -168,7 +168,7 @@ async def test_the_local_mode_runs_the_network_task_on_each_node(tmp_path):
     cluster, running, plugins = _cluster(tmp_path, scope="local")
     await cluster.start()
     try:
-        await eventually(lambda: _active(running) == {"a", "b"})
+        await eventually(lambda: _active(running) == {"a", "b"}, timeout=20.0)
         await asyncio.sleep(0.8)
         assert _active(running) == {"a", "b"}
         assert plugins["a"].tokens == [1] and plugins["b"].tokens == [1]

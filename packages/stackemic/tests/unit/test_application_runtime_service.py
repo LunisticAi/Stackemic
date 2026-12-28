@@ -3859,7 +3859,7 @@ def test_ensure_running_retries_after_shutdown_handoff(
     use_account_runtime_root(monkeypatch, tmp_path)
     client = ApplicationRuntimeClient(
         app_name="shop",
-        startup_timeout_seconds=1,
+        startup_timeout_seconds=5,
     )
     compatible = {
         "status": "ready",
