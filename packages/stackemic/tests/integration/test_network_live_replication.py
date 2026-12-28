@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from sqlalchemy import func, select
@@ -143,19 +144,34 @@ def add_many(app, model, count: int, **values) -> None:
         session.commit()
 
 
+def _read(app, read):
+    """Run ``read`` with a connection in a worker thread.
+
+    On the loop of a running app, a read waits at most 100 ms for the SQLite lock. A small machine
+    can hold that lock longer while the bulk rows arrive.
+    """
+
+    def run():
+        with app.database_runtime.engine.connect() as connection:
+            return read(connection)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(run).result()
+
+
 def contents(app, name: str) -> dict[str, dict]:
-    with app.database_runtime.engine.connect() as connection:
-        return {
-            row["id"]: dict(row)
-            for row in connection.execute(select(TABLES[name].__table__)).mappings()
-        }
+    statement = select(TABLES[name].__table__)
+    return _read(
+        app,
+        lambda connection: {
+            row["id"]: dict(row) for row in connection.execute(statement).mappings()
+        },
+    )
 
 
 def count(app, name: str) -> int:
-    with app.database_runtime.engine.connect() as connection:
-        return connection.execute(
-            select(func.count()).select_from(TABLES[name].__table__)
-        ).scalar_one()
+    statement = select(func.count()).select_from(TABLES[name].__table__)
+    return _read(app, lambda connection: connection.execute(statement).scalar_one())
 
 
 def quarantined(app) -> int:
