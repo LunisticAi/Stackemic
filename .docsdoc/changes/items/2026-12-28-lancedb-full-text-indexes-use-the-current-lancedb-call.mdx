@@ -1,0 +1,17 @@
+---
+title: "LanceDB full-text indexes use the current LanceDB call"
+category: changed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "5b79c925"
+group: "g2"
+templates: []
+sources:
+  - "packages/adapters/lancedb/src/backend.py"
+  - "packages/adapters/lancedb/tests/test_lancedb_backend.py"
+commits:
+  - "c6f2652c"
+---
+The adapter called `create_fts_index`, which LanceDB deprecated. It now calls `create_index` with a full-text configuration, so the deprecation warning is gone.

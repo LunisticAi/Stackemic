@@ -1,0 +1,194 @@
+{
+  "base": "1adce3e99c87af393a2f1260fda5dca6ec8435c4",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "5dff68c8a4dfa627410c353f142f750b464e9327",
+    "98951480580e9d2b06c8665cd295943a1c95452b",
+    "a08b4b5c88def65fe573accd31639c305b6211b0",
+    "b970426651758b955c6f037c16a3869d45eb90ec",
+    "c6f2652ccee4f90a22f25684d815c0705541b6fa",
+    "f770ccf2939581210f588cfe7f01502063a7f55a"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/adapters/cli/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/fastapi/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/fastmcp/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/fastmcp/relay/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/iroh/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/lancedb/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/lancedb/src/backend.py": "sha256:c926563cfd0b140b1d1c469c4697b09c5f8f8786b25740dcc9f1098eb9eedf79",
+    "packages/adapters/lancedb/tests/test_lancedb_backend.py": "sha256:ef95fb2123f2cd2873daf62aec2321641f26877297757ba37b101d5f8dbf3007",
+    "packages/adapters/sqlite_vectors/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/starlette/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/swagger/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/webmcp/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/adapters/webmcp/client/typescript/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/apps/devtools/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/apps/vscode/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/clients/plugins/tanstack/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/clients/typescript/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/orbits/commands/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/orbits/files/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/orbits/git/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/orbits/projects/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/audit/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/auth/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/caching/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/events/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/idempotency/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/logging/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/middleware/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/push/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/ratelimit/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/soft_delete/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/telemetry/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/plugins/timestamps/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/push-relay/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/stackemic/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/stackemic/src/stackemic/runtime/jobs/runtime.py": "sha256:ac8f003a8fc2f135636389ad6b8fa0eff2ebca72ab975f9bac07e34f149360b7",
+    "packages/stackemic/src/stackemic/runtime/jobs/store.py": "sha256:c58c4ec58ea89d3d1475a7068bd2dc75bf01a370871bf7a46c02618dd93e9964",
+    "packages/stackemic/tests/integration/test_durable_job_children.py": "sha256:9a86fb5d5417346f699b88b5f4cbffcb9c84228d65cd3cfde9218a7424c98d5d",
+    "packages/stackemic/tests/integration/test_network_job_pull.py": "sha256:2e98f75207d9444d05b8ea1dbb8df4b96b4b792ab491d6a144a2e388139806a8",
+    "packages/stackemic/tests/integration/test_network_job_strategy.py": "sha256:13956cc920583fd730d0fc5448606f4f90da7992b69f679963cf8e7216c40fe4",
+    "packages/stackemic/tests/integration/test_network_scale.py": "sha256:2554dd965fbf74f9d0a1878ec2580e1460661c45f00a03a15568693a11cd3721",
+    "packages/tooling/language-server/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/tooling/mcp-server/LICENSE": "sha256:be07ab9b53addbac85b5a1b3e61f4f4d91402e66c6114d7df632729db27eada6",
+    "packages/tooling/mcp-server/tests/unit/test_runtime_control_redaction.py": "sha256:dc1d683b8934d483b83130d2b78a1635b26b9cdb59907ea1c9ace5475f0fb6c1"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "b970426651758b955c6f037c16a3869d45eb90ec"
+      ],
+      "commits": [
+        "b9704266"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-job-starts-as-soon-as-its-request-commits.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/jobs/runtime.py",
+        "packages/stackemic/src/stackemic/runtime/jobs/store.py",
+        "packages/stackemic/tests/integration/test_durable_job_children.py"
+      ],
+      "title": "Wake the job workers after the commit of a job"
+    },
+    {
+      "commit_shas": [
+        "c6f2652ccee4f90a22f25684d815c0705541b6fa"
+      ],
+      "commits": [
+        "c6f2652c"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-lancedb-full-text-indexes-use-the-current-lancedb-call.mdx"
+      ],
+      "sources": [
+        "packages/adapters/lancedb/src/backend.py",
+        "packages/adapters/lancedb/tests/test_lancedb_backend.py"
+      ],
+      "title": "Create the LanceDB full-text index with the current call"
+    }
+  ],
+  "head": "a08b4b5c88def65fe573accd31639c305b6211b0",
+  "internal_commits": [
+    {
+      "commit": "5dff68c8",
+      "commit_sha": "5dff68c8a4dfa627410c353f142f750b464e9327",
+      "reason": "Only the leases of tests changed."
+    },
+    {
+      "commit": "f770ccf2",
+      "commit_sha": "f770ccf2939581210f588cfe7f01502063a7f55a",
+      "reason": "Only the time limit of a test changed."
+    },
+    {
+      "commit": "98951480",
+      "commit_sha": "98951480580e9d2b06c8665cd295943a1c95452b",
+      "reason": "The licence notice names the owner; no behavior changed."
+    },
+    {
+      "commit": "a08b4b5c",
+      "commit_sha": "a08b4b5c88def65fe573accd31639c305b6211b0",
+      "reason": "Only the timing of a test changed."
+    }
+  ],
+  "patch_ids": [
+    "patch:16690e3b8d4663845b0719ec1c5b1e11e2c7579c9bbc2abda3003324edf1106a",
+    "patch:21385e811f339dc8bf59744267541a46f3625e3b323e296fd251b93103c7985b",
+    "patch:3942751ac9939b02c23e2456e16a339660319dbadb9b517ca764885635e1b3f9",
+    "patch:53be37c845f36316dfb99cec27715185cdaa577f34f622579ee579d5aa51517e",
+    "patch:ba33eee1bd3ab88ed330ed86d97f8c25af370a08748de9238950d4d73a77ee6c",
+    "patch:d0d883e751b394a52368587ccc680e309db2b9be76a3f64998c56f48de16c8d5",
+    "patch:f22ffa7f933e5a20eaeaeaeaf74428401648be6cd423edfe64fd61c25b29ecec"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/04-vectors": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/07-lancedb": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

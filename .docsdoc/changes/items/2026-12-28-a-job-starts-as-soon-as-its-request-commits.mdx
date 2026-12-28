@@ -1,0 +1,18 @@
+---
+title: "A job starts as soon as its request commits"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "5b79c925"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/jobs/runtime.py"
+  - "packages/stackemic/src/stackemic/runtime/jobs/store.py"
+  - "packages/stackemic/tests/integration/test_durable_job_children.py"
+commits:
+  - "b9704266"
+---
+The workers looked for a new job before the request committed it, so the job could wait for the next poll. They now wake after the commit, also when `poll_interval_seconds` is long.
