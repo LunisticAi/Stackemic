@@ -359,19 +359,18 @@ def test_concurrent_clients_share_one_cold_start_generation(
     owner_started = threading.Event()
     release_owner = threading.Event()
     waiters_ready = threading.Event()
-    waiters = 0
+    waiters: set[str] = set()
     waiters_lock = threading.Lock()
     starts: list[str] = []
     ready = _healthy_readiness(clients[0])
     original_coordinate = StartupCoordinator.coordinate
 
     def coordinate_start(self: StartupCoordinator, **kwargs):
-        nonlocal waiters
         decision = original_coordinate(self, **kwargs)
         if decision.role is StartupRole.WAITER:
             with waiters_lock:
-                waiters += 1
-                if waiters >= 2:
+                waiters.add(self.owner.id)  # one caller polls more than once
+                if len(waiters) >= 2:
                     waiters_ready.set()
         return decision
 
@@ -418,17 +417,16 @@ def test_concurrent_waiters_receive_owner_terminal_failure(
         ApplicationRuntimeClient(app_name="shop", startup_timeout_seconds=5) for _ in range(3)
     ]
     waiters_ready = threading.Event()
-    waiters = 0
+    waiters: set[str] = set()
     waiters_lock = threading.Lock()
     original_coordinate = StartupCoordinator.coordinate
 
     def coordinate_start(self: StartupCoordinator, **kwargs):
-        nonlocal waiters
         decision = original_coordinate(self, **kwargs)
         if decision.role is StartupRole.WAITER:
             with waiters_lock:
-                waiters += 1
-                if waiters >= 2:
+                waiters.add(self.owner.id)  # one caller polls more than once
+                if len(waiters) >= 2:
                     waiters_ready.set()
         return decision
 
