@@ -16,6 +16,7 @@ from stackemic.adapters.sdk import (
     transport_input_error_result,
 )
 from stackemic.adapters.sdk.routes import is_http_route, is_websocket_route, route_name
+from stackemic.adapters.sdk.uploads import UploadCleanup
 from stackemic.core.contracts.config import RouteSpec
 from stackemic.core.errors import ValidationError
 
@@ -58,6 +59,7 @@ def build_route(ctx: AdapterContext, route_spec: RouteSpec) -> Any | None:
         methods=[route_spec.http_method],
         name=route_name(route_spec),
     )
+    route.app = UploadCleanup(route.app)
     _apply_route_middlewares(route, ctx, route_spec)
     return route
 

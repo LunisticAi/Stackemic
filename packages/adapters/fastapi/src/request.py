@@ -11,6 +11,7 @@ from stackemic.adapters.sdk.http import (
     HTTPTransportInput,
     build_http_execution_request,
 )
+from stackemic.adapters.sdk.uploads import close_after_response
 from stackemic.core.contracts.config import RouteSpec
 from stackemic.core.execution.contracts import TransportInputError
 from stackemic.storage import UploadFile
@@ -139,6 +140,7 @@ async def _parse_multipart_form(
     except Exception as exc:
         raise TransportInputError(422, "invalid_form_data", "Malformed form data.") from exc
     setattr(request, "_form", form)
+    close_after_response(request, form)
     try:
         type_params = dict(getattr(route_spec.type_info, "parameters", {}) or {})
     except (TypeError, ValueError, AttributeError):

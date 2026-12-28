@@ -17,6 +17,7 @@ from stackemic.adapters.sdk import (
     transport_input_error_result,
 )
 from stackemic.adapters.sdk.routes import is_http_route, route_name
+from stackemic.adapters.sdk.uploads import UploadCleanup
 from stackemic.core.contracts.config import RouteSpec
 from stackemic.core.errors import ValidationError
 from starlette.middleware.exceptions import ExceptionMiddleware
@@ -103,6 +104,7 @@ def build_route(
         dependency_overrides_provider=app,
         **route_kwargs,
     )
+    route.app = UploadCleanup(route.app)
     for middleware_class, options in tuple(getattr(bindings, "route_middlewares", ())):
         route.app = middleware_class(route.app, **dict(options))
     handlers = dict(getattr(bindings, "route_exception_handlers", {}) or {})

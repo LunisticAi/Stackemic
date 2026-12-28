@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Annotated, Any
 
 import pytest
 from pydantic import Field
-from stackemic import POST, BaseModel, Stack, Stackemic, UploadFile
+from stackemic import POST, STREAM, BaseModel, Stack, Stackemic, UploadFile
 from stackemic.adapters.cli import TyperAdapter
 from stackemic.adapters.fastapi import FastAPIAdapter
 from stackemic.adapters.fastmcp import FastMCPAdapter
@@ -29,6 +30,7 @@ class Upload(BaseModel):
 
 
 Document = TypeAliasType("Document", UploadFile)
+RECEIVED: list[UploadFile] = []
 
 
 class Uploads(Stack(Upload)):
@@ -53,11 +55,31 @@ class Uploads(Stack(Upload)):
         return len(files or [])
 
 
+class KeptUploads(Stack(BaseModel)):
+    """Endpoints that let a test look at the upload after the response."""
+
+    __tablename__ = "kept_uploads"
+
+    @POST(auth=False)
+    def kept(self, file: UploadFile, fail: bool = False) -> str:
+        RECEIVED.append(file)
+        if fail:
+            raise RuntimeError("the endpoint failed")
+        return file.file.read().decode()
+
+    @STREAM
+    @POST(auth=False)
+    async def streamed(self, file: UploadFile) -> AsyncIterator[str]:
+        RECEIVED.append(file)
+        yield "first"
+        yield file.file.read().decode()
+
+
 @pytest.fixture(params=[StarletteAdapter, FastAPIAdapter])
 def client(request: pytest.FixtureRequest, tmp_path: Path):
     app = Stackemic(
         "uploads",
-        stacks=[Uploads],
+        stacks=[Uploads, KeptUploads],
         adapters=[request.param()],
         database=SQLite(str(tmp_path / "uploads.db")),
         mode="dev",
@@ -85,6 +107,21 @@ def test_an_upload_list_can_have_a_limit_and_be_optional(client) -> None:
     assert refused.json()["detail"]["details"]["errors"][0]["code"] == "too_long"
     assert [send("optional_list", count).json() for count in (1, 2)] == [1, 2]
     assert client.post("/uploads/optional_list").json() == 0
+
+
+def test_an_upload_is_closed_after_the_response(client) -> None:
+    RECEIVED.clear()
+    assert client.post("/kept_uploads/kept", files={"file": FILE}).json() == "hi"
+    failed = client.post("/kept_uploads/kept", files={"file": FILE}, data={"fail": "true"})
+    assert failed.status_code == 500
+    assert [upload.file.closed for upload in RECEIVED] == [True, True]
+
+
+def test_a_streamed_response_can_read_its_upload_until_it_ends(client) -> None:
+    RECEIVED.clear()
+    answer = client.post("/kept_uploads/streamed", files={"file": FILE})
+    assert "hi" in answer.text
+    assert [upload.file.closed for upload in RECEIVED] == [True]
 
 
 def _application(tmp_path: Path, *adapters: Any) -> Stackemic:
