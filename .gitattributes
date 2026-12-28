@@ -1,1 +1,2 @@
-packages/stackemic/tests/fixtures/migrations/** text eol=lf
+# Tools and tests read exact bytes, so a checkout on Windows also uses LF.
+* text=auto eol=lf
