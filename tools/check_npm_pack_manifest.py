@@ -10,16 +10,16 @@ from typing import Any, Iterable
 ALLOWED_ROOT_FILES = {"LICENSE", "README.md", "package.json"}
 # The build folders that each package publishes, next to its README.md and LICENSE.
 RELEASE_FOLDERS = {
-    "@stackemic/typescript": {"dist", "wasm"},
-    "@stackemic/webmcp": {"dist"},
-    "@stackemic/tanstack": {"dist"},
-    "@stackemic/devtools": {"dist"},
+    "@lunisticai/stackemic": {"dist", "wasm"},
+    "@lunisticai/stackemic-webmcp": {"dist"},
+    "@lunisticai/stackemic-tanstack": {"dist"},
+    "@lunisticai/stackemic-devtools": {"dist"},
 }
 RELEASE_BINS = {
-    "@stackemic/typescript": {"stackemic-client": "./dist/cli.js"},
-    "@stackemic/webmcp": None,
-    "@stackemic/tanstack": None,
-    "@stackemic/devtools": {"stackemic-devtools": "./dist/server/cli.js"},
+    "@lunisticai/stackemic": {"stackemic-client": "./dist/cli.js"},
+    "@lunisticai/stackemic-webmcp": None,
+    "@lunisticai/stackemic-tanstack": None,
+    "@lunisticai/stackemic-devtools": {"stackemic-devtools": "./dist/server/cli.js"},
 }
 
 

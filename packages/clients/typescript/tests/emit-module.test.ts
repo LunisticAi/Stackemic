@@ -89,8 +89,8 @@ afterEach(async () => {
 /** A consumer project that installs this package the way npm links a local dependency. */
 async function consumerProject(packageType: 'commonjs' | 'module'): Promise<string> {
   const root = await workspace('stackemic-consumer-')
-  await fs.mkdir(path.join(root, 'node_modules', '@stackemic'), { recursive: true })
-  await fs.symlink(PACKAGE_ROOT, path.join(root, 'node_modules', '@stackemic', 'typescript'), 'dir')
+  await fs.mkdir(path.join(root, 'node_modules', '@lunisticai'), { recursive: true })
+  await fs.symlink(PACKAGE_ROOT, path.join(root, 'node_modules', '@lunisticai', 'stackemic'), 'dir')
   await fs.writeFile(
     path.join(root, 'package.json'),
     JSON.stringify({ name: 'consumer', private: true, type: packageType }),

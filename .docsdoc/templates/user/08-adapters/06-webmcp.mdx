@@ -24,14 +24,14 @@ the tools in Python. Each tool call is an HTTP request to your application.
 ## Purpose and ownership {#purpose}
 
 ```text
-webmcp.py ─▶ client artifact ─▶ @stackemic/webmcp ─▶ document.modelContext
+webmcp.py ─▶ client artifact ─▶ @lunisticai/stackemic-webmcp ─▶ document.modelContext
                                                              │ agent calls
                                                              ▼
                                                    HTTP routes of app.py
 ```
 
 `stackemic-webmcp` publishes the list of tools in the client artifact, a JSON file that describes your
-endpoints. The npm package `@stackemic/webmcp` registers them in
+endpoints. The npm package `@lunisticai/stackemic-webmcp` registers them in
 the browser.
 
 ## Install {#install}
@@ -40,7 +40,7 @@ In the Python project, then in the frontend project:
 
 ```bash
 uv add 'stackemic[starlette]' stackemic-webmcp
-npm add @stackemic/webmcp @stackemic/typescript
+npm add @lunisticai/stackemic-webmcp @lunisticai/stackemic
 ```
 
 
@@ -145,8 +145,8 @@ A `"<Factory>.*"` surface follows each Factory refresh. All selector forms:
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
-import { webmcp } from "@stackemic/webmcp";
-import { stackemic } from "@stackemic/typescript/vite";
+import { webmcp } from "@lunisticai/stackemic-webmcp";
+import { stackemic } from "@lunisticai/stackemic/vite";
 
 export default defineConfig({
   plugins: [

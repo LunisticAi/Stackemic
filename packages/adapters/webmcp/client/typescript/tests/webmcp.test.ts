@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { webmcp } from '../src/plugin.js'
 import { validateWebMCPArtifact } from '../src/artifacts.js'
-import type { StackemicClientArtifacts } from '@stackemic/typescript/browser'
+import type { StackemicClientArtifacts } from '@lunisticai/stackemic/browser'
 
 type TestArtifacts = StackemicClientArtifacts & {
   client_surfaces: {

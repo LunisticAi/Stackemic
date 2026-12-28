@@ -126,7 +126,7 @@ async function startVite(
     configFile: false,
     cacheDir: path.join(workRoot, 'vite-cache'),
     appType: 'custom',
-    resolve: { alias: { '@stackemic/typescript/browser': BROWSER_ENTRY } },
+    resolve: { alias: { '@lunisticai/stackemic/browser': BROWSER_ENTRY } },
     customLogger: {
       ...logger,
       error(message) {

@@ -163,10 +163,10 @@ function clientModuleDeclarations(
     '    StackemicClientBundle,',
     '    StackemicClientOptions,',
     '    StackemicRuntimeEndpointMap,',
-    '  } from "@stackemic/typescript/browser"',
+    '  } from "@lunisticai/stackemic/browser"',
     ...(payload.peer_routes && Object.keys(payload.peer_routes).length > 0
       ? [
-          '  import type { StackemicPeerClient as __StackemicPeerClient } from "@stackemic/typescript/peer"',
+          '  import type { StackemicPeerClient as __StackemicPeerClient } from "@lunisticai/stackemic/peer"',
         ]
       : []),
     ...pluginImports.flatMap((entry) => [

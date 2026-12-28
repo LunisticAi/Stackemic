@@ -8,7 +8,7 @@ def test_editor_support_docs_contract() -> None:
     )
     for token in [
         "stackemic-lsp",
-        "@stackemic/vscode",
+        "stackemic.stackemic",
         "method contracts",
         "STACKEMIC_METHOD_EXTERNAL_PARAM_ANY_FORBIDDEN",
         "Field-backed endpoint parameters",

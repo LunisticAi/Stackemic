@@ -45,7 +45,7 @@ describe('published devtools runtime', () => {
       const version = await fetch(`http://127.0.0.1:${address.port}/stackemic/version`)
       expect(version.status).toBe(200)
       const payload = (await version.json()) as { name: string }
-      expect(payload.name).toBe('@stackemic/devtools')
+      expect(payload.name).toBe('@lunisticai/stackemic-devtools')
     } finally {
       await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())))
       await fs.rm(staticRoot, { recursive: true, force: true })

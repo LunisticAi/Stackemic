@@ -54,7 +54,7 @@ from stackemic.tooling.terminal import INPUT_ENDED, no_input_message, prompt_blo
 _GENERATED_ADAPTERS = ("cli", "fastmcp", "swagger")
 # The project-local npm package of the TypeScript client. The DevTools and the global
 # developer tools (lsp, mcp) come from ``stackemic setup``, not from init.
-_TYPESCRIPT_PACKAGE = "@stackemic/typescript"
+_TYPESCRIPT_PACKAGE = "@lunisticai/stackemic"
 _WORKER_POOLS_URL = (
     "https://github.com/LunisticAi/Stackemic/blob/main/docs/user/06-capabilities/23-worker-pools.md"
 )
@@ -366,7 +366,7 @@ _WEB_PACKAGES = (_TYPESCRIPT_PACKAGE,)
 
 def _unsafe_web_install_path(target: Path) -> Path | None:
     node_modules = target / "node_modules"
-    candidates = [node_modules, node_modules / "@stackemic"]
+    candidates = [node_modules, node_modules / _TYPESCRIPT_PACKAGE.split("/")[0]]
     for package in _WEB_PACKAGES:
         package_path = node_modules / package
         candidates.extend((package_path, package_path / "package.json"))
@@ -747,7 +747,7 @@ def _render_readme(options: InitOptions) -> str:
         guidance.append("".join(section))
     if options.typescript:
         guidance.append(
-            "## TypeScript client\n\n`@stackemic/typescript` is a local npm development "
+            "## TypeScript client\n\n`@lunisticai/stackemic` is a local npm development "
             "dependency. Node 24.18.x and npm 11.5.x are required.\n\n"
             "Install it with:\n\n```bash\nnpm install\n```\n\n"
             "The DevTools (`stackemic-devtools`), the language server, and the developer MCP "

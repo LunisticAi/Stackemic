@@ -262,7 +262,7 @@ def main() -> int:
     for package in LINKED_CLIENT_PACKAGES:
         lock_relative = package.package_root.relative_to(ROOT) / "package-lock.json"
         lock_path = ROOT / lock_relative
-        local_key = _package_lock_key(lock_path, "@stackemic/typescript")
+        local_key = _package_lock_key(lock_path, "@lunisticai/stackemic")
         versions[f"{lock_relative.as_posix()}:local-typescript"] = _package_lock_version(
             lock_path,
             local_key,

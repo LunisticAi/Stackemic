@@ -150,7 +150,8 @@ Python distributions publish in three stages. Each stage is verified on PyPI bef
 
 Each has one wheel and one sdist, with the exact license bytes and PEP 639 `MPL-2.0` metadata. The release also ships:
 
-- npm: `@stackemic/typescript`, `webmcp`, `tanstack`, and `devtools`;
+- npm: `@lunisticai/stackemic`, `@lunisticai/stackemic-webmcp`, `@lunisticai/stackemic-tanstack`, and
+  `@lunisticai/stackemic-devtools`;
 - VSIX: Linux x64, Windows x64, Intel and Apple Silicon macOS, for Python 3.11–3.14;
 - a container at `ghcr.io/<owner>/<repository>`.
 
@@ -306,8 +307,8 @@ each. The PyPI projects are:
 - `stackemic-timestamps`
 - `stackemic-webmcp`
 
-The npm packages are `@stackemic/typescript`, `@stackemic/webmcp`, `@stackemic/tanstack`, and
-`@stackemic/devtools`.
+The npm packages are `@lunisticai/stackemic`, `@lunisticai/stackemic-webmcp`, `@lunisticai/stackemic-tanstack`, and
+`@lunisticai/stackemic-devtools`.
 
 `stackemic-fastmcp-relay` is not in this list: it has its own release and its own workflow,
 `relay-release.yml`. The MCP adapter needs `stackemic-fastmcp-relay>=2,<3`.
@@ -398,7 +399,7 @@ The first upload of 30 new PyPI projects needs a token, because PyPI accepts at 
 | --- | --- | --- |
 | Repository variable | `FIRST_RELEASE_VERSION` | The version without `v`, such as `0.3.0` |
 | Secret of the `pypi` environment | `PYPI_FIRST_RELEASE_TOKEN` | A PyPI token for the whole account |
-| Secret of the `npm` environment | `NPM_FIRST_RELEASE_TOKEN` | An npm token that can publish in the `@stackemic` scope |
+| Secret of the `npm` environment | `NPM_FIRST_RELEASE_TOKEN` | An npm token that can publish in the `@lunisticai` scope |
 
 
 

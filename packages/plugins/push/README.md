@@ -51,7 +51,7 @@ A payload over the limit of any target raises `PushPayloadTooLarge` with `platfo
 
 ## Encryption
 
-RFC 8291 (Web Push message encryption) with the `aes128gcm` content coding of RFC 8188, one record. The receiver generates a P-256 key pair and a 16 byte auth secret (`generatePushKeys` in `@stackemic/typescript/push`) and registers `p256dh` and `auth`.
+RFC 8291 (Web Push message encryption) with the `aes128gcm` content coding of RFC 8188, one record. The receiver generates a P-256 key pair and a 16 byte auth secret (`generatePushKeys` in `@lunisticai/stackemic/push`) and registers `p256dh` and `auth`.
 
 The plaintext is UTF-8 JSON: `{"v": 1, "kind": "notify" | "clear", "tag": <collapse_key>, "data": <JSON or null>, "data_b64": <base64url or null>}`. APNs and FCM carry the record as `{"v": 1, "c": "<base64url record>"}`. The TypeScript client decrypts with `decryptPushRecord` and reads the plaintext with `parsePushEnvelope`. Python and TypeScript tests read the same vectors in `src/vectors/push-vectors.json`.
 
@@ -85,7 +85,7 @@ Rotation deletes every `webpush` registration, because a subscription is bound t
 
 ## Relay contract
 
-APNs and FCM need credentials of the application owner. A relay holds them and exposes one endpoint, `POST /v1/push`. The JSON schema is `src/contract/relay-v1.schema.json`, the example frames are in `src/contract/examples/`, and the TypeScript types are in `@stackemic/typescript/push`. The package `stackemic-push-relay` is a reference relay.
+APNs and FCM need credentials of the application owner. A relay holds them and exposes one endpoint, `POST /v1/push`. The JSON schema is `src/contract/relay-v1.schema.json`, the example frames are in `src/contract/examples/`, and the TypeScript types are in `@lunisticai/stackemic/push`. The package `stackemic-push-relay` is a reference relay.
 
 | Answer | Meaning |
 | --- | --- |

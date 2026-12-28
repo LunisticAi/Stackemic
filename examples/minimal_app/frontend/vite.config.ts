@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { stackemic } from '@stackemic/typescript/vite';
+import { stackemic } from '@lunisticai/stackemic/vite';
 
 export default defineConfig({
   plugins: [stackemic({ projectKey: 'minimal-app' })],

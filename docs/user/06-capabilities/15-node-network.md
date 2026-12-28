@@ -1156,7 +1156,7 @@ record also has `network_state` and `reason`.
 
 A light member is a call-only client, such as a browser page, a Node.js service, or a mobile
 app. It holds a key and a certificate but runs no Stackemic application. The TypeScript
-package `@stackemic/typescript` provides it: [Generated JavaScript and TypeScript clients](10-generated-clients.md).
+package `@lunisticai/stackemic` provides it: [Generated JavaScript and TypeScript clients](10-generated-clients.md).
 
 ```text
 light member ── join.request (ticket, member "light") ──▶ admin

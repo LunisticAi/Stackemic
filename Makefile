@@ -89,7 +89,7 @@ help:
 	@echo "  make docsdoc-sync     # Regenerate Docsdoc outputs and require a clean generated diff"
 	@echo "  make gen-endpoints    # Generate endpoints Markdown for the Starlette example"
 	@echo "  make dev             # Run DevTools hot (no build)"
-	@echo "  make devtools        # Run DevTools (build @stackemic/typescript, then Vite dev)"
+	@echo "  make devtools        # Run DevTools (build @lunisticai/stackemic, then Vite dev)"
 	@echo "  make devtools-build  # Build the DevTools app for production"
 	@echo "  make devtools-preview # Preview the built DevTools app (Vite preview)"
 	@echo "  make vscode          # Install the local VSIX and open PROJECT in VS Code"
@@ -388,11 +388,11 @@ ensure-typescript-install:
 	@if not exist "$(TANSTACK_TYPESCRIPT_DIR)\node_modules" (echo [make] installing TanStack client dependencies && cd /d "$(TANSTACK_TYPESCRIPT_DIR)" && npm ci)
 
 ensure-typescript-build:
-	@echo [make] building @stackemic/typescript for workspace consumption
+	@echo [make] building @lunisticai/stackemic for workspace consumption
 	@cd /d "$(TYPESCRIPT_DIR)" && npm run build
-	@echo [make] building @stackemic/webmcp for workspace consumption
+	@echo [make] building @lunisticai/stackemic-webmcp for workspace consumption
 	@cd /d "$(WEBMCP_TYPESCRIPT_DIR)" && npm run build
-	@echo [make] building @stackemic/tanstack for workspace consumption
+	@echo [make] building @lunisticai/stackemic-tanstack for workspace consumption
 	@cd /d "$(TANSTACK_TYPESCRIPT_DIR)" && npm run build
 else
 ensure-typescript-install:
@@ -401,16 +401,16 @@ ensure-typescript-install:
 	@if [ ! -d $(TANSTACK_TYPESCRIPT_DIR)/node_modules ]; then echo "[make] installing TanStack client dependencies"; cd $(TANSTACK_TYPESCRIPT_DIR) && npm ci; fi
 
 ensure-typescript-build:
-	@echo "[make] building @stackemic/typescript for workspace consumption"
+	@echo "[make] building @lunisticai/stackemic for workspace consumption"
 	@cd $(TYPESCRIPT_DIR) && npm run build
-	@echo "[make] building @stackemic/webmcp for workspace consumption"
+	@echo "[make] building @lunisticai/stackemic-webmcp for workspace consumption"
 	@cd $(WEBMCP_TYPESCRIPT_DIR) && npm run build
-	@echo "[make] building @stackemic/tanstack for workspace consumption"
+	@echo "[make] building @lunisticai/stackemic-tanstack for workspace consumption"
 	@cd $(TANSTACK_TYPESCRIPT_DIR) && npm run build
 endif
 
 ensure-devtools-install:
-	@if [ ! -d $(DEVTOOLS_DIR)/node_modules ] || [ ! -f $(DEVTOOLS_DIR)/node_modules/@stackemic/typescript/package.json ]; then echo "[make] installing devtools dependencies"; rm -rf $(DEVTOOLS_DIR)/node_modules; cd $(DEVTOOLS_DIR) && npm ci; fi
+	@if [ ! -d $(DEVTOOLS_DIR)/node_modules ] || [ ! -f $(DEVTOOLS_DIR)/node_modules/@lunisticai/stackemic/package.json ]; then echo "[make] installing devtools dependencies"; rm -rf $(DEVTOOLS_DIR)/node_modules; cd $(DEVTOOLS_DIR) && npm ci; fi
 
 ensure-vscode-install:
 	@if [ ! -d $(VSCODE_DIR)/node_modules ] || [ ! -x $(VSCODE_DIR)/node_modules/.bin/vsce ]; then \
@@ -433,7 +433,7 @@ bootstrap-clean:
 
 # Hot dev: use already installed dependencies and built client; never install or build.
 dev:
-	@if [ ! -x $(DEVTOOLS_DIR)/node_modules/.bin/vite ] || [ ! -f $(DEVTOOLS_DIR)/node_modules/@stackemic/typescript/package.json ] || [ ! -f $(DEVTOOLS_DIR)/node_modules/@stackemic/typescript/dist/node.js ]; then \
+	@if [ ! -x $(DEVTOOLS_DIR)/node_modules/.bin/vite ] || [ ! -f $(DEVTOOLS_DIR)/node_modules/@lunisticai/stackemic/package.json ] || [ ! -f $(DEVTOOLS_DIR)/node_modules/@lunisticai/stackemic/dist/node.js ]; then \
 		echo "[make] DevTools dependencies or client artifacts missing; run make devtools to prepare them"; \
 		exit 1; \
 	fi
@@ -447,21 +447,21 @@ devtools:
 	@find packages/apps/devtools/src -path packages/apps/devtools/src/generated -prune -o -type f -name "*.js" -delete || true
 	@$(MAKE) ensure-typescript-install
 	@$(MAKE) ensure-devtools-install
-	@echo "[make] building @stackemic/typescript for workspace consumption"
+	@echo "[make] building @lunisticai/stackemic for workspace consumption"
 	@cd $(TYPESCRIPT_DIR) && npm run build
 	@cd $(DEVTOOLS_DIR) && PORT="$(PORT)" npm run dev -- --host
 
 devtools-build:
 	@$(MAKE) ensure-typescript-install
 	@$(MAKE) ensure-devtools-install
-	@echo "[make] building @stackemic/typescript"
+	@echo "[make] building @lunisticai/stackemic"
 	@cd $(TYPESCRIPT_DIR) && npm run build
 	@cd $(DEVTOOLS_DIR) && npm run build
 
 devtools-preview:
 	@$(MAKE) ensure-typescript-install
 	@$(MAKE) ensure-devtools-install
-	@echo "[make] building @stackemic/typescript"
+	@echo "[make] building @lunisticai/stackemic"
 	@cd $(TYPESCRIPT_DIR) && npm run build
 	@cd $(DEVTOOLS_DIR) && npm run preview -- --port $(PORT)
 
@@ -479,7 +479,7 @@ clean-cache:
 	@echo "[clean] removing test cache ./.test-data/stackemic-cache"
 	@rm -rf .test-data/stackemic-cache || true
 	@mkdir -p .test-data/stackemic-cache
-	@echo "[clean] removing user cache projects via @stackemic/typescript"
+	@echo "[clean] removing user cache projects via @lunisticai/stackemic"
 	@cd $(TYPESCRIPT_DIR) && npm run build >/dev/null 2>&1
 	@node -e "(async ()=>{try{const m=await import('./packages/clients/typescript/dist/node.js');const fs=require('fs');const p=m.getProjectsDir();console.log('[clean] '+p);fs.rmSync(p,{recursive:true,force:true});}catch(e){console.error(String(e&&e.message||e))}})()"
 	@echo "[clean] done"

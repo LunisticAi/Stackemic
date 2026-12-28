@@ -98,9 +98,9 @@ The scripts of your project, such as `quickstart-serve`, exist only after you in
 
 | Package | Folder in the checkout | Tarball |
 | --- | --- | --- |
-| `@stackemic/typescript` | `packages/clients/typescript` | `stackemic-typescript-*.tgz` |
-| `@stackemic/webmcp` | `packages/adapters/webmcp/client/typescript` | `stackemic-webmcp-*.tgz` |
-| `@stackemic/tanstack` | `packages/clients/plugins/tanstack` | `stackemic-tanstack-*.tgz` |
+| `@lunisticai/stackemic` | `packages/clients/typescript` | `lunisticai-stackemic-[0-9]*.tgz` |
+| `@lunisticai/stackemic-webmcp` | `packages/adapters/webmcp/client/typescript` | `lunisticai-stackemic-webmcp-*.tgz` |
+| `@lunisticai/stackemic-tanstack` | `packages/clients/plugins/tanstack` | `lunisticai-stackemic-tanstack-*.tgz` |
 
 ```bash
 uv pip install --python "$STACKEMIC_SOURCE/.venv" --no-deps -e .
@@ -130,7 +130,7 @@ The DevTools and the VS Code extension need a build first. See "From a source ch
 
 ## Build the TypeScript client from the checkout
 
-Use this instead of `npm install @stackemic/typescript`. You need Node.js `>=24.18 <25` and npm `>=11.5.1 <12`. `npm pack` builds the package and writes a local tarball; it publishes nothing.
+Use this instead of `npm install @lunisticai/stackemic`. You need Node.js `>=24.18 <25` and npm `>=11.5.1 <12`. `npm pack` builds the package and writes a local tarball; it publishes nothing.
 
 ```bash
 export FRONTEND_ROOT=/path/to/frontend   # the folder of your package.json
@@ -141,10 +141,10 @@ npm install
 npm pack --pack-destination "$FRONTEND_ROOT/.stackemic-packages"
 
 cd "$FRONTEND_ROOT"
-npm install ./.stackemic-packages/stackemic-typescript-*.tgz
+npm install ./.stackemic-packages/lunisticai-stackemic-[0-9]*.tgz
 ```
 
-The tarball gives the same imports as the public package, such as `@stackemic/typescript/vite`. It has no WebAssembly module: for the browser peer transport, run `npm run build:wasm` before `npm pack` (see [Generated JavaScript and TypeScript clients](../06-capabilities/10-generated-clients.md)).
+The tarball gives the same imports as the public package, such as `@lunisticai/stackemic/vite`. It has no WebAssembly module: for the browser peer transport, run `npm run build:wasm` before `npm pack` (see [Generated JavaScript and TypeScript clients](../06-capabilities/10-generated-clients.md)).
 
 ## Add the TanStack Query or WebMCP package
 
@@ -154,8 +154,8 @@ Pack each one after the base package, from the same checkout.
 
 | Package | Folder in the checkout | Install in `$FRONTEND_ROOT` |
 | --- | --- | --- |
-| `@stackemic/tanstack` | `packages/clients/plugins/tanstack` | `npm install ./.stackemic-packages/stackemic-tanstack-0.3.0.tgz @tanstack/react-query` |
-| `@stackemic/webmcp` | `packages/adapters/webmcp/client/typescript` | `npm install ./.stackemic-packages/stackemic-webmcp-0.3.0.tgz` |
+| `@lunisticai/stackemic-tanstack` | `packages/clients/plugins/tanstack` | `npm install ./.stackemic-packages/lunisticai-stackemic-tanstack-0.3.0.tgz @tanstack/react-query` |
+| `@lunisticai/stackemic-webmcp` | `packages/adapters/webmcp/client/typescript` | `npm install ./.stackemic-packages/lunisticai-stackemic-webmcp-0.3.0.tgz` |
 
 
 
@@ -167,7 +167,7 @@ npm install
 npm pack --pack-destination "$FRONTEND_ROOT/.stackemic-packages"
 
 cd "$FRONTEND_ROOT"
-npm install ./.stackemic-packages/stackemic-tanstack-*.tgz @tanstack/react-query
+npm install ./.stackemic-packages/lunisticai-stackemic-tanstack-*.tgz @tanstack/react-query
 ```
 
 After a change in the checkout, pack again and install the new tarball.

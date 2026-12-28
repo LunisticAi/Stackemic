@@ -29,7 +29,7 @@ You need Node.js `>=24.18 <25` and npm `>=11.5.1 <12`. From `tracker`:
 npm create vite@latest frontend -- --template vanilla-ts
 cd frontend
 npm install
-npm install @stackemic/typescript
+npm install @lunisticai/stackemic
 ```
 
 The backend and client packages must describe the same artifact contract.
@@ -40,7 +40,7 @@ Create `frontend/vite.config.ts`:
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
-import { stackemic } from "@stackemic/typescript/vite";
+import { stackemic } from "@lunisticai/stackemic/vite";
 
 export default defineConfig({
   plugins: [stackemic({ projectKey: "tracker" })],

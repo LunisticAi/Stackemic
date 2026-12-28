@@ -1,5 +1,5 @@
-import type { StackemicClientArtifacts } from '@stackemic/typescript/browser'
-import type { StackemicClientPlugin } from '@stackemic/typescript/sdk'
+import type { StackemicClientArtifacts } from '@lunisticai/stackemic/browser'
+import type { StackemicClientPlugin } from '@lunisticai/stackemic/sdk'
 
 import { createWebMCPController } from './controller.js'
 import type { StackemicWebMCPController, StackemicWebMCPTool } from './controller.js'
@@ -21,14 +21,14 @@ export function webmcp(
   return {
     name: `webmcp:${surface}`,
     generatedImport: {
-      module: '@stackemic/webmcp',
+      module: '@lunisticai/stackemic-webmcp',
       exportName: 'webmcp',
       arguments: [options],
     },
     generation: {
       exports: ['webmcp'],
       resultType: {
-        module: '@stackemic/webmcp',
+        module: '@lunisticai/stackemic-webmcp',
         exportName: 'StackemicWebMCPPluginResult',
         typeArguments: [],
       },
@@ -45,7 +45,7 @@ export function webmcp(
 export const StackemicWebMCP: StackemicClientPlugin<AnyArtifacts, StackemicWebMCPPluginResult> = {
   ...webmcp(),
   generatedImport: {
-    module: '@stackemic/webmcp',
+    module: '@lunisticai/stackemic-webmcp',
     exportName: 'StackemicWebMCP',
   },
 }

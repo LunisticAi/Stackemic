@@ -102,25 +102,25 @@ def test_cyclonedx_license_names_are_mapped_without_word_tokenization(
 def test_spdx_iterator_skips_only_the_document_root() -> None:
     tool = _load_tool()
     document = {
-        "name": "@stackemic/devtools@0.3.0",
+        "name": "@lunisticai/stackemic-devtools@0.3.0",
         "documentDescribes": ["SPDXRef-root"],
         "packages": [
             {
                 "SPDXID": "SPDXRef-root",
-                "name": "@stackemic/devtools",
+                "name": "@lunisticai/stackemic-devtools",
                 "versionInfo": "0.3.0",
                 "licenseDeclared": "NOASSERTION",
             },
             {
                 "SPDXID": "SPDXRef-client",
-                "name": "@stackemic/typescript",
+                "name": "@lunisticai/stackemic",
                 "versionInfo": "0.3.0",
                 "licenseDeclared": "MPL-2.0",
                 "externalRefs": [
                     {
                         "referenceCategory": "PACKAGE-MANAGER",
                         "referenceType": "purl",
-                        "referenceLocator": ("pkg:npm/%40stackemic/typescript@0.3.0"),
+                        "referenceLocator": ("pkg:npm/%40lunisticai/stackemic@0.3.0"),
                     }
                 ],
             },
@@ -129,9 +129,9 @@ def test_spdx_iterator_skips_only_the_document_root() -> None:
 
     assert tool._iter_spdx_packages(document) == [
         (
-            "@stackemic/typescript",
+            "@lunisticai/stackemic",
             "0.3.0",
-            "pkg:npm/%40stackemic/typescript@0.3.0",
+            "pkg:npm/%40lunisticai/stackemic@0.3.0",
             {"MPL-2.0"},
         )
     ]

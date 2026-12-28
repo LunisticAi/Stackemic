@@ -405,7 +405,7 @@ def test_init_interactive_flow_uses_selected_options(tmp_path: Path, monkeypatch
     assert f'"stackemic-auth{RELEASE_LINE}"' in pyproject
     assert "stackemic-fastmcp" not in pyproject
     package = json.loads((target / "package.json").read_text(encoding="utf-8"))
-    assert set(package["devDependencies"]) == {"@stackemic/typescript"}
+    assert set(package["devDependencies"]) == {"@lunisticai/stackemic"}
 
 
 def test_init_requires_yes_when_input_is_not_interactive(
@@ -636,7 +636,7 @@ def test_web_package_merge_preserves_content_and_detects_conflict(tmp_path: Path
     data = json.loads(manifest.read_text(encoding="utf-8"))
     assert data["scripts"] == {"test": "x"}
     # Only the TypeScript client: the DevTools are a global tool from stackemic setup.
-    assert set(data["devDependencies"]) == {"@stackemic/typescript"}
+    assert set(data["devDependencies"]) == {"@lunisticai/stackemic"}
 
 
 def test_web_package_merge_rejects_malformed_and_symlink(tmp_path: Path) -> None:
@@ -661,16 +661,16 @@ def test_web_package_merge_rejects_malformed_and_symlink(tmp_path: Path) -> None
 def test_web_status_requires_installed_node_modules(tmp_path: Path) -> None:
     manifest = tmp_path / "package.json"
     manifest.write_text(
-        json.dumps({"devDependencies": {"@stackemic/typescript": f"^{__version__}"}}),
+        json.dumps({"devDependencies": {"@lunisticai/stackemic": f"^{__version__}"}}),
         encoding="utf-8",
     )
     assert _inspect_typescript(tmp_path).status is ToolStatus.MISSING
-    for package in ("@stackemic/typescript",):
+    for package in ("@lunisticai/stackemic",):
         package_manifest = tmp_path / "node_modules" / package / "package.json"
         package_manifest.parent.mkdir(parents=True, exist_ok=True)
         package_manifest.write_text(json.dumps({"version": __version__}), encoding="utf-8")
     assert _inspect_typescript(tmp_path).status is ToolStatus.COMPATIBLE
-    (tmp_path / "node_modules" / "@stackemic" / "typescript" / "package.json").write_text(
+    (tmp_path / "node_modules" / "@lunisticai" / "stackemic" / "package.json").write_text(
         json.dumps({"version": "0.2.0"}), encoding="utf-8"
     )
     assert _inspect_typescript(tmp_path).status is ToolStatus.OUTDATED
@@ -681,7 +681,7 @@ def test_web_status_accepts_missing_or_partial_configuration_as_missing(tmp_path
     manifest.write_text(json.dumps({"name": "demo"}), encoding="utf-8")
     assert _inspect_typescript(tmp_path).status is ToolStatus.MISSING
     manifest.write_text(
-        json.dumps({"devDependencies": {"@stackemic/typescript": f"^{__version__}"}}),
+        json.dumps({"devDependencies": {"@lunisticai/stackemic": f"^{__version__}"}}),
         encoding="utf-8",
     )
     assert _inspect_typescript(tmp_path).status is ToolStatus.MISSING
@@ -690,7 +690,7 @@ def test_web_status_accepts_missing_or_partial_configuration_as_missing(tmp_path
 def test_web_status_rejects_malformed_or_contradictory_package_data(tmp_path: Path) -> None:
     manifest = tmp_path / "package.json"
     manifest.write_text(
-        json.dumps({"dependencies": {"@stackemic/typescript": "file:local"}}), encoding="utf-8"
+        json.dumps({"dependencies": {"@lunisticai/stackemic": "file:local"}}), encoding="utf-8"
     )
     assert _inspect_typescript(tmp_path).status is ToolStatus.CONFLICTING
     manifest.write_text("{", encoding="utf-8")
@@ -702,17 +702,17 @@ def test_web_merge_preserves_existing_dependency_sections(tmp_path: Path) -> Non
     manifest.write_text(
         json.dumps(
             {
-                "dependencies": {"@stackemic/typescript": f"^{__version__}"},
+                "dependencies": {"@lunisticai/stackemic": f"^{__version__}"},
                 "devDependencies": {"unrelated": "1.0.0"},
-                "optionalDependencies": {"@stackemic/devtools": __version__},
+                "optionalDependencies": {"@lunisticai/stackemic-devtools": __version__},
             }
         ),
         encoding="utf-8",
     )
     _merge_web_package_json(manifest)
     data = json.loads(manifest.read_text(encoding="utf-8"))
-    assert data["dependencies"]["@stackemic/typescript"] == f"^{__version__}"
-    assert data["optionalDependencies"]["@stackemic/devtools"] == __version__
+    assert data["dependencies"]["@lunisticai/stackemic"] == f"^{__version__}"
+    assert data["optionalDependencies"]["@lunisticai/stackemic-devtools"] == __version__
     assert data["devDependencies"] == {"unrelated": "1.0.0"}
 
 
@@ -748,8 +748,8 @@ def test_configured_web_project_skips_installs_when_node_modules_missing(
             {
                 "name": "configured",
                 "devDependencies": {
-                    "@stackemic/typescript": f"^{__version__}",
-                    "@stackemic/devtools": f"^{__version__}",
+                    "@lunisticai/stackemic": f"^{__version__}",
+                    "@lunisticai/stackemic-devtools": f"^{__version__}",
                 },
             }
         ),
@@ -779,14 +779,14 @@ def test_configured_web_project_skips_installs_when_node_modules_are_outdated(
             {
                 "name": "configured-old",
                 "devDependencies": {
-                    "@stackemic/typescript": f"^{__version__}",
-                    "@stackemic/devtools": f"^{__version__}",
+                    "@lunisticai/stackemic": f"^{__version__}",
+                    "@lunisticai/stackemic-devtools": f"^{__version__}",
                 },
             }
         ),
         encoding="utf-8",
     )
-    for package in ("@stackemic/typescript", "@stackemic/devtools"):
+    for package in ("@lunisticai/stackemic", "@lunisticai/stackemic-devtools"):
         package_manifest = target / "node_modules" / package / "package.json"
         package_manifest.parent.mkdir(parents=True, exist_ok=True)
         package_manifest.write_text(json.dumps({"version": "0.2.0"}), encoding="utf-8")
@@ -869,8 +869,8 @@ def test_outdated_web_specs_need_approval_before_replacement(tmp_path: Path) -> 
         {
             "name": "demo",
             "devDependencies": {
-                "@stackemic/typescript": "^0.2.0",
-                "@stackemic/devtools": "^0.2.0",
+                "@lunisticai/stackemic": "^0.2.0",
+                "@lunisticai/stackemic-devtools": "^0.2.0",
             },
         }
     )
@@ -894,8 +894,8 @@ def test_outdated_web_specs_need_approval_before_replacement(tmp_path: Path) -> 
     dependencies = json.loads(manifest.read_text(encoding="utf-8"))["devDependencies"]
     # The outdated TypeScript client is updated; init leaves other packages as they are.
     assert dependencies == {
-        "@stackemic/typescript": RELEASE_LINE.replace(",", ".0 ") + ".0",
-        "@stackemic/devtools": "^0.2.0",
+        "@lunisticai/stackemic": RELEASE_LINE.replace(",", ".0 ") + ".0",
+        "@lunisticai/stackemic-devtools": "^0.2.0",
     }
 
 
@@ -906,8 +906,8 @@ def test_web_init_merges_local_packages_without_python_tool_dependencies(
     assert main(["init", str(tmp_path / "web"), "--typescript", "--no-install", "--yes"]) == 0
     target = tmp_path / "web"
     package = json.loads((target / "package.json").read_text(encoding="utf-8"))
-    assert set(package["devDependencies"]) == {"@stackemic/typescript"}
-    assert "@stackemic" not in (target / "pyproject.toml").read_text(encoding="utf-8")
+    assert set(package["devDependencies"]) == {"@lunisticai/stackemic"}
+    assert "@lunisticai" not in (target / "pyproject.toml").read_text(encoding="utf-8")
     assert "Node 24.18.x" in (target / "README.md").read_text(encoding="utf-8")
 
 

@@ -4,7 +4,7 @@ category: changed
 audience: user
 breaking: true
 breaking_reason: "The browser transport takes the WebAssembly module from the app."
-migration: "Import `* as iroh` from `@stackemic/typescript/wasm` and call `irohBrowserTransport({ relays, module: iroh })`."
+migration: "Import `* as iroh` from `@lunisticai/stackemic/wasm` and call `irohBrowserTransport({ relays, module: iroh })`."
 version: "0.3.0"
 date: 2026-12-27
 run: "changelog"
@@ -14,4 +14,4 @@ sources:
   - "packages/clients/typescript/package.json"
 commits: []
 ---
-`irohBrowserTransport` needs the `module` option, so that Metro (Expo web) and Vite can bundle it. The `.wasm` file is also exported as `@stackemic/typescript/wasm/iroh_wasm_bg.wasm`.
+`irohBrowserTransport` needs the `module` option, so that Metro (Expo web) and Vite can bundle it. The `.wasm` file is also exported as `@lunisticai/stackemic/wasm/iroh_wasm_bg.wasm`.

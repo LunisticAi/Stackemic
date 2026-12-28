@@ -10,5 +10,5 @@ export default defineConfig({
   dts: false,
   sourcemap: false,
   splitting: false,
-  noExternal: ['@stackemic/typescript'],
+  noExternal: ['@lunisticai/stackemic'],
 })

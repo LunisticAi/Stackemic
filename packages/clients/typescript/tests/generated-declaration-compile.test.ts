@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
-import { StackemicTanstack } from '@stackemic/tanstack';
+import { StackemicTanstack } from '@lunisticai/stackemic-tanstack';
 
 import { generateStackemicDeclarations } from '../src/declarations.js';
 import { makeStrictArtifact } from './helpers/strict-fixture.js';
@@ -410,7 +410,7 @@ describe('generated declaration compilation', () => {
       path.join(root, 'consumer.ts'),
       `
 import { createStackemic, stackemic } from "stackemic";
-import type { StackemicEventStream } from "@stackemic/typescript/browser";
+import type { StackemicEventStream } from "@lunisticai/stackemic/browser";
 
 const configured = createStackemic({
   baseUrl: "https://example.test",
@@ -508,8 +508,8 @@ void valuedSearchRequest;
         ignoreDeprecations: '6.0',
         baseUrl: PACKAGE_ROOT,
         paths: {
-          '@stackemic/typescript/browser': ['./dist/browser.d.ts'],
-          '@stackemic/tanstack': ['./node_modules/@stackemic/tanstack/dist/index.d.ts'],
+          '@lunisticai/stackemic/browser': ['./dist/browser.d.ts'],
+          '@lunisticai/stackemic-tanstack': ['./node_modules/@lunisticai/stackemic-tanstack/dist/index.d.ts'],
         },
         lib: ['lib.es2020.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
         types: [],
@@ -563,8 +563,8 @@ void listKey;
         ignoreDeprecations: '6.0',
         baseUrl: PACKAGE_ROOT,
         paths: {
-          '@stackemic/typescript/browser': ['./dist/browser.d.ts'],
-          '@stackemic/tanstack': ['./node_modules/@stackemic/tanstack/dist/index.d.ts'],
+          '@lunisticai/stackemic/browser': ['./dist/browser.d.ts'],
+          '@lunisticai/stackemic-tanstack': ['./node_modules/@lunisticai/stackemic-tanstack/dist/index.d.ts'],
         },
         lib: ['lib.es2020.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
         types: [],
@@ -581,11 +581,11 @@ void listKey;
     await fs.writeFile(
       path.join(root, 'consumer.ts'),
       `
-import { createStackemicClient } from "@stackemic/typescript/browser";
-import type { StackemicClientArtifacts } from "@stackemic/typescript/browser";
-import type { StackemicClientPlugin } from "@stackemic/typescript/sdk";
-import { webmcp } from "@stackemic/webmcp";
-import { StackemicTanstack } from "@stackemic/tanstack";
+import { createStackemicClient } from "@lunisticai/stackemic/browser";
+import type { StackemicClientArtifacts } from "@lunisticai/stackemic/browser";
+import type { StackemicClientPlugin } from "@lunisticai/stackemic/sdk";
+import { webmcp } from "@lunisticai/stackemic-webmcp";
+import { StackemicTanstack } from "@lunisticai/stackemic-tanstack";
 
 const artifact = {
   version: 3,
@@ -637,10 +637,10 @@ void example;
         ignoreDeprecations: '6.0',
         baseUrl: PACKAGE_ROOT,
         paths: {
-          '@stackemic/typescript/browser': ['./dist/browser.d.ts'],
-          '@stackemic/typescript/sdk': ['./dist/sdk/index.d.ts'],
-          '@stackemic/webmcp': ['./node_modules/@stackemic/webmcp/dist/index.d.ts'],
-          '@stackemic/tanstack': ['./node_modules/@stackemic/tanstack/dist/index.d.ts'],
+          '@lunisticai/stackemic/browser': ['./dist/browser.d.ts'],
+          '@lunisticai/stackemic/sdk': ['./dist/sdk/index.d.ts'],
+          '@lunisticai/stackemic-webmcp': ['./node_modules/@lunisticai/stackemic-webmcp/dist/index.d.ts'],
+          '@lunisticai/stackemic-tanstack': ['./node_modules/@lunisticai/stackemic-tanstack/dist/index.d.ts'],
         },
         lib: ['lib.es2020.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
         types: [],
@@ -705,8 +705,8 @@ void got;
         ignoreDeprecations: '6.0',
         baseUrl: PACKAGE_ROOT,
         paths: {
-          '@stackemic/typescript/browser': ['./dist/browser.d.ts'],
-          '@stackemic/tanstack': ['./node_modules/@stackemic/tanstack/dist/index.d.ts'],
+          '@lunisticai/stackemic/browser': ['./dist/browser.d.ts'],
+          '@lunisticai/stackemic-tanstack': ['./node_modules/@lunisticai/stackemic-tanstack/dist/index.d.ts'],
         },
         lib: ['lib.es2020.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
         types: [],

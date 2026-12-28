@@ -219,7 +219,7 @@ describe('browser entrypoint', () => {
         ],
         resolve: {
           alias: {
-            '@stackemic/typescript/browser': path.join(
+            '@lunisticai/stackemic/browser': path.join(
               DIST_DIR,
               'browser.js',
             ),

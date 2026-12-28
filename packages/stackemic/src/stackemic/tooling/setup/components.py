@@ -21,7 +21,7 @@ VSCODE_EXTENSION = "vscode"
 
 CLI_DISTRIBUTION = "stackemic-core"
 BASE_DISTRIBUTION = "stackemic"
-DEVTOOLS_PACKAGE = "@stackemic/devtools"
+DEVTOOLS_PACKAGE = "@lunisticai/stackemic-devtools"
 EXTENSION_ID = "stackemic.stackemic"
 
 

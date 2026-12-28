@@ -184,7 +184,7 @@ def test_ts_tarball_consumer_contract(monkeypatch, request) -> None:
             script_path.write_text(
                 (
                     "import fs from 'node:fs';\n"
-                    "import { createStackemicClient } from '@stackemic/typescript/browser';\n"
+                    "import { createStackemicClient } from '@lunisticai/stackemic/browser';\n"
                     "const artifacts = JSON.parse(fs.readFileSync(process.env.ARTIFACTS_PATH, 'utf8'));\n"
                     "const endpointId = process.env.ENDPOINT_ID;\n"
                     "const baseUrl = process.env.BASE_URL;\n"

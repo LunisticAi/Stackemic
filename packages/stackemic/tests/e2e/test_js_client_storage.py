@@ -1,6 +1,6 @@
 """E2E tests: JS client performs storage upload → download → delete lifecycle.
 
-Tests verify that the @stackemic/typescript can drive storage operations through
+Tests verify that the @lunisticai/stackemic can drive storage operations through
 Stackemic HTTP routes backed by MemoryStorage.
 """
 

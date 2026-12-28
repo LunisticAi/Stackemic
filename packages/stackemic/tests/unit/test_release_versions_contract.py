@@ -190,8 +190,19 @@ def test_internal_requirements_follow_the_release_version() -> None:
         'dependencies = ["stackemic-core[setup]==0.4.1", "stackemic-fastapi>=0.4,<0.5", '
         '"stackemic-fastmcp-relay>=2,<3", "httpx>=0.28.1,<1"]\n'
     )
-    package = '{"peerDependencies": {"@stackemic/typescript": "0.3.0", "react": "19.0.0"}}'
+    package = '{"peerDependencies": {"@lunisticai/stackemic": "0.3.0", "react": "19.0.0"}}'
     assert sync_release_versions.package_text(package, "0.4.1") == package.replace("0.3.0", "0.4.1")
+
+
+def test_other_packages_of_the_npm_scope_keep_their_own_version() -> None:
+    package = (
+        '{"dependencies": {"@lunisticai/ui": "0.3.0", "@lunisticai/stackemic-webmcp": "0.3.0"}}'
+    )
+    expected = package.replace('webmcp": "0.3.0"', 'webmcp": "0.4.1"')
+
+    assert sync_release_versions.package_text(package, "0.4.1") == expected
+    lock = json.loads(sync_release_versions.package_lock_text(package, "0.4.1"))
+    assert lock == json.loads(expected)
 
 
 def test_the_lock_file_follows_the_release_version() -> None:

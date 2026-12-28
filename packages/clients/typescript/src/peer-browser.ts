@@ -49,7 +49,7 @@ interface WasmEndpoint {
   close(): Promise<void>;
 }
 
-/** The module `@stackemic/typescript/wasm`, which `wasm-pack` builds from `native/iroh-wasm`. */
+/** The module `@lunisticai/stackemic/wasm`, which `wasm-pack` builds from `native/iroh-wasm`. */
 export interface IrohWasmModule {
   default(input?: unknown): Promise<unknown>;
   WasmEndpoint: {
@@ -193,7 +193,7 @@ export interface IrohBrowserOptions {
   /** HTTPS or WSS-capable URLs of the relays that the browser reaches. */
   relays: string[];
   /**
-   * The WebAssembly module: `import * as iroh from '@stackemic/typescript/wasm'`. The host imports
+   * The WebAssembly module: `import * as iroh from '@lunisticai/stackemic/wasm'`. The host imports
    * it, so that its bundler finds the module and its `.wasm` file.
    */
   module: IrohWasmModule;
@@ -209,7 +209,7 @@ export function irohBrowserTransport(
   const { module, relays } = options;
   if (!module) {
     throw new ProtocolError(
-      "the browser transport needs the module of '@stackemic/typescript/wasm'"
+      "the browser transport needs the module of '@lunisticai/stackemic/wasm'"
     );
   }
   return {

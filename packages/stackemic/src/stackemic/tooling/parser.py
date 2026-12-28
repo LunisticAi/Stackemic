@@ -676,7 +676,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--typescript",
         action=argparse.BooleanOptionalAction,
         default=None,
-        help="Add the TypeScript client (@stackemic/typescript) to the project (default: no). "
+        help="Add the TypeScript client (@lunisticai/stackemic) to the project (default: no). "
         "Global tools such as the DevTools come from stackemic setup",
     )
     p_init.add_argument(

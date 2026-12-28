@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -478,3 +479,34 @@ def test_release_guide_lists_every_published_package() -> None:
     assert f"{len(names)} Python distributions" in guide
     assert f"{2 * len(names)} Python artifacts" in guide
     assert all(f"`{project}`" in guide for project in NPM_PROJECTS)
+
+
+def test_npm_publication_selects_one_tarball_for_each_package(tmp_path: Path) -> None:
+    """The name of one package starts the names of the others, so a loose pattern finds four."""
+    root = Path(__file__).resolve().parents[4]
+    jobs = _load_workflow(root / ".github/workflows/release.yml")["jobs"]
+    script = next(
+        step["run"] for step in jobs["publish-npm"]["steps"] if "npm publish" in step.get("run", "")
+    ).replace("${{ steps.plan.outputs.missing_projects }}", ",".join(NPM_PROJECTS))
+    tarballs = tmp_path / "publish-npm"
+    tarballs.mkdir()
+    names = [f"{name.removeprefix('@').replace('/', '-')}-0.3.0.tgz" for name in NPM_PROJECTS]
+    for name in names:
+        (tarballs / name).touch()
+    published = tmp_path / "published"
+    npm = tmp_path / "bin" / "npm"
+    npm.parent.mkdir()
+    npm.write_text(f'#!/bin/sh\nbasename "$2" >> "{published}"\n', encoding="utf-8")
+    npm.chmod(0o755)
+
+    subprocess.run(
+        ["bash", "-c", script],
+        check=True,
+        env={
+            "PATH": f"{npm.parent}:/usr/bin:/bin",
+            "GITHUB_WORKSPACE": str(tmp_path),
+            "FIRST_RELEASE_TOKEN": "",
+        },
+    )
+
+    assert sorted(published.read_text(encoding="utf-8").split()) == sorted(names)

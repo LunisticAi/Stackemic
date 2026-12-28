@@ -331,8 +331,8 @@ def _typecheck_generated_client(project: Path, artifact: dict[str, object]) -> N
                 "compilerOptions": {
                     "baseUrl": str(ROOT / "packages/clients/typescript"),
                     "paths": {
-                        "@stackemic/typescript/browser": ["dist/browser.d.ts"],
-                        "@stackemic/tanstack": ["../plugins/tanstack/dist/index.d.ts"],
+                        "@lunisticai/stackemic/browser": ["dist/browser.d.ts"],
+                        "@lunisticai/stackemic-tanstack": ["../plugins/tanstack/dist/index.d.ts"],
                         "@tanstack/react-query": [
                             "../plugins/tanstack/node_modules/@tanstack/react-query/build/modern/index.d.ts"
                         ],

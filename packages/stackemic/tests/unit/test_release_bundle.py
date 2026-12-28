@@ -112,7 +112,7 @@ def _complete_artifact_tree(root: Path) -> None:
         (python_dir / f"{stem}-{VERSION}.tar.gz").write_bytes(f"{project}:sdist".encode())
     for project in NPM_PROJECTS:
         _write_npm_tarball(
-            npm_dir / f"stackemic-{project.removeprefix('@stackemic/')}-{VERSION}.tgz",
+            npm_dir / f"{project.removeprefix('@').replace('/', '-')}-{VERSION}.tgz",
             project=project,
         )
 
@@ -197,7 +197,7 @@ def test_release_bundle_is_complete_checksummed_and_sbom_described(
     assert {
         artifact["path"] for artifact in manifest["artifacts"] if artifact["ecosystem"] == "npm"
     } == {
-        f"npm/stackemic-{project.removeprefix('@stackemic/')}-{VERSION}.tgz"
+        f"npm/{project.removeprefix('@').replace('/', '-')}-{VERSION}.tgz"
         for project in NPM_PROJECTS
     }
     assert (tmp_path / "checksums.sha256").is_file()

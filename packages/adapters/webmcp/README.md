@@ -3,7 +3,7 @@
 WebMCP client-surface integration for Stackemic applications.
 
 Install `stackemic-webmcp` with `stackemic` and an HTTP adapter. Install the
-browser package with `npm add @stackemic/webmcp`.
+browser package with `npm add @lunisticai/stackemic-webmcp`.
 
 Register the adapter in `app.py`, then select browser tools in `webmcp.py`:
 

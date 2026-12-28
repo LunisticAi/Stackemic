@@ -30,7 +30,7 @@ const bundle = await build({
         contents: generated,
         resolveDir: clientRoot,
       }));
-      builder.onResolve({ filter: /^@stackemic\/typescript\/browser$/ }, () => ({
+      builder.onResolve({ filter: /^@lunisticai\/stackemic\/browser$/ }, () => ({
         path: path.join(clientRoot, 'dist/browser.js'),
       }));
     },

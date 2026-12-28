@@ -29,7 +29,7 @@ def _write_fixture(
     package_json.write_text(
         json.dumps(
             {
-                "name": "@stackemic/typescript",
+                "name": "@lunisticai/stackemic",
                 "version": "0.3.0",
                 "exports": {
                     "./browser": {
@@ -47,7 +47,7 @@ def _write_fixture(
         json.dumps(
             [
                 {
-                    "name": "@stackemic/typescript",
+                    "name": "@lunisticai/stackemic",
                     "version": "0.3.0",
                     "files": [{"path": path, "size": 1} for path in files],
                 }
@@ -129,10 +129,10 @@ def test_npm_pack_manifest_requires_every_export_and_cli_file(
 def test_every_published_package_meets_the_release_contract() -> None:
     tool = _load_tool()
     published = {
-        "@stackemic/typescript": "packages/clients/typescript",
-        "@stackemic/webmcp": "packages/adapters/webmcp/client/typescript",
-        "@stackemic/tanstack": "packages/clients/plugins/tanstack",
-        "@stackemic/devtools": "packages/apps/devtools",
+        "@lunisticai/stackemic": "packages/clients/typescript",
+        "@lunisticai/stackemic-webmcp": "packages/adapters/webmcp/client/typescript",
+        "@lunisticai/stackemic-tanstack": "packages/clients/plugins/tanstack",
+        "@lunisticai/stackemic-devtools": "packages/apps/devtools",
     }
     assert set(published) == set(tool.RELEASE_BINS) == set(tool.RELEASE_FOLDERS)
 
@@ -150,6 +150,8 @@ def test_only_the_typescript_client_publishes_a_wasm_folder(tmp_path: Path) -> N
 
     for path in (manifest, package_json):
         text = path.read_text(encoding="utf-8")
-        path.write_text(text.replace("@stackemic/typescript", "@stackemic/webmcp"), "utf-8")
+        path.write_text(
+            text.replace("@lunisticai/stackemic", "@lunisticai/stackemic-webmcp"), "utf-8"
+        )
     with pytest.raises(RuntimeError, match="wasm/iroh_wasm.js"):
         tool.check_pack_manifest(manifest, package_json)

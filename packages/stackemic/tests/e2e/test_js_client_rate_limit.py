@@ -1,6 +1,6 @@
 """E2E tests: JS client receives 429 for rate-limited requests.
 
-Tests verify that the @stackemic/typescript correctly handles rate limit errors
+Tests verify that the @lunisticai/stackemic correctly handles rate limit errors
 from the Starlette adapter when rate limit hooks are configured.
 """
 

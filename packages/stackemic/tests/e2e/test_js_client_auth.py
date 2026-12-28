@@ -1,6 +1,6 @@
 """E2E tests: JS client receives 403 for denied auth and 200 for allowed.
 
-Tests verify that the @stackemic/typescript correctly handles permission errors
+Tests verify that the @lunisticai/stackemic correctly handles permission errors
 from the Starlette adapter when permission hooks are configured.
 """
 

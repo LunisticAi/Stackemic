@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { StackemicTanstack } from '@stackemic/tanstack'
+import { StackemicTanstack } from '@lunisticai/stackemic-tanstack'
 
 import { generateStackemicDeclarations } from '../src/declarations.js'
 import { makeStrictArtifact } from './helpers/strict-fixture.js'

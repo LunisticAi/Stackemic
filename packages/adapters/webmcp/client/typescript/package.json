@@ -1,5 +1,5 @@
 {
-  "name": "@stackemic/webmcp",
+  "name": "@lunisticai/stackemic-webmcp",
   "version": "0.3.0",
   "description": "WebMCP client-surface plugin for Stackemic",
   "type": "module",
@@ -22,10 +22,10 @@
   "author": "Lunistic Labs",
   "license": "MPL-2.0",
   "peerDependencies": {
-    "@stackemic/typescript": "0.3.0"
+    "@lunisticai/stackemic": "0.3.0"
   },
   "devDependencies": {
-    "@stackemic/typescript": "file:../../../../clients/typescript",
+    "@lunisticai/stackemic": "file:../../../../clients/typescript",
     "@types/node": "25.9.9",
     "tsup": "9.0.0",
     "typescript": "6.0.3",

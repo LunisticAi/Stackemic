@@ -472,7 +472,7 @@ is owned by the runtime of application 'users-api' (the default profile, pid 412
 | `STACKEMIC_DEVTOOLS_ORIGIN` | unset | DevTools origin of a server that you start |
 | `STACKEMIC_APPLICATION_CONTEXT_FILE`, `…_FD` | unset | Credentials of a CLI or MCP call |
 | `STACKEMIC_SCHEMA_LOG_STYLE`, `STACKEMIC_LOG_STYLE` | color | `plain`, `none`, `off`, `no_color`, or `no-colors` turns off color of schema logs. The first wins. `NO_COLOR` too |
-| `STACKEMIC_DISABLE_AUTO_SYNC` | unset | `1` skips `ensureGeneratedClient` of `@stackemic/typescript/node` |
+| `STACKEMIC_DISABLE_AUTO_SYNC` | unset | `1` skips `ensureGeneratedClient` of `@lunisticai/stackemic/node` |
 | `STACKEMIC_NO_INPUT`, `STACKEMIC_THEME` | unset | Prompts and colors of [Install, update, and uninstall the global tools](../01-start/02-global-tools.md) |
 
 

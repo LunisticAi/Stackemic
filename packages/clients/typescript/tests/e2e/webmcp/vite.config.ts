@@ -2,7 +2,7 @@ import path from 'node:path'
 
 import { defineConfig } from 'vite'
 import { stackemic } from '../../../src/vite.js'
-import { webmcp } from '@stackemic/webmcp'
+import { webmcp } from '@lunisticai/stackemic-webmcp'
 
 export default defineConfig({
   root: __dirname,
@@ -32,8 +32,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@stackemic/typescript/browser': path.resolve(__dirname, '../../../src/browser.ts'),
-      '@stackemic/webmcp': path.resolve(__dirname, '../../../../../adapters/webmcp/client/typescript/src/index.ts'),
+      '@lunisticai/stackemic/browser': path.resolve(__dirname, '../../../src/browser.ts'),
+      '@lunisticai/stackemic-webmcp': path.resolve(__dirname, '../../../../../adapters/webmcp/client/typescript/src/index.ts'),
     },
   },
   cacheDir: path.resolve(process.env.STACKEMIC_CACHE_DIR || __dirname, 'vite'),

@@ -1,4 +1,4 @@
-# @stackemic/typescript
+# @lunisticai/stackemic
 
 Type-safe JavaScript/TypeScript client tooling for Stackemic. This package consumes strict
 `stackemic.artifacts.json` payloads and exposes a strict runtime SDK.
@@ -8,7 +8,7 @@ Published artifacts include the repository `LICENSE` and share the repository ve
 ## Quick Start
 
 ```bash
-npm add -D @stackemic/typescript
+npm add -D @lunisticai/stackemic
 ```
 
 Use the Vite plugin with the same explicit project key as the backend:
@@ -17,8 +17,8 @@ Use the Vite plugin with the same explicit project key as the backend:
 // vite.config.ts
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { StackemicTanstack } from '@stackemic/tanstack'
-import { stackemic } from '@stackemic/typescript/vite'
+import { StackemicTanstack } from '@lunisticai/stackemic-tanstack'
+import { stackemic } from '@lunisticai/stackemic/vite'
 
 export default defineConfig({
   plugins: [
@@ -60,13 +60,13 @@ Dev-server startup is strict but resilient:
 
 The package root is not exported. Use one explicit environment boundary:
 
-- `@stackemic/typescript/browser` for the fetch runtime, bundle types, errors,
+- `@lunisticai/stackemic/browser` for the fetch runtime, bundle types, errors,
   strict validation, and SSE support
-- `@stackemic/typescript/node` for sync, cache, declaration, and watcher APIs
-- `@stackemic/typescript/sdk` for generic client-plugin authoring contracts
-- `@stackemic/typescript/vite` for the Vite plugin
-- `@stackemic/tanstack` for the optional TanStack Query plugin
-- `@stackemic/webmcp` for the optional WebMCP plugin
+- `@lunisticai/stackemic/node` for sync, cache, declaration, and watcher APIs
+- `@lunisticai/stackemic/sdk` for generic client-plugin authoring contracts
+- `@lunisticai/stackemic/vite` for the Vite plugin
+- `@lunisticai/stackemic-tanstack` for the optional TanStack Query plugin
+- `@lunisticai/stackemic-webmcp` for the optional WebMCP plugin
 
 WebMCP selection is explicit in the Python application:
 
@@ -87,7 +87,7 @@ webmcp = api.webmcp.surface("public", endpoints=["Item.list"])
 Register the same named surface in Vite:
 
 ```ts
-import { webmcp } from '@stackemic/webmcp'
+import { webmcp } from '@lunisticai/stackemic-webmcp'
 
 stackemic({
   projectKey: 'opera',
@@ -155,7 +155,7 @@ Usage in generated-client tooling:
 
 ```ts
 import artifacts from './stackemic.artifacts.json'
-import { createStackemicClient } from '@stackemic/typescript/browser'
+import { createStackemicClient } from '@lunisticai/stackemic/browser'
 
 export const stackemic = createStackemicClient(artifacts)
 export const { client, plugin, ItemStack } = stackemic
@@ -199,7 +199,7 @@ Domain fields never collide with request options, including fields named `body`,
 ## API
 
 ```ts
-import { sync } from '@stackemic/typescript/node'
+import { sync } from '@lunisticai/stackemic/node'
 
 const { changed, drifted } = await sync({
   projectKey: 'opera',
@@ -267,7 +267,7 @@ An endpoint with `response_transport: "sse"` returns a typed
 `StackemicEventStream<T>`, not buffered JSON:
 
 ```ts
-import { StackemicStreamError } from '@stackemic/typescript/browser'
+import { StackemicStreamError } from '@lunisticai/stackemic/browser'
 import { EventStack } from 'stackemic'
 
 const stream = await EventStack.follow({ topic: 'orders' })

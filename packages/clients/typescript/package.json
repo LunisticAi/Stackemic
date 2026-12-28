@@ -1,5 +1,5 @@
 {
-  "name": "@stackemic/typescript",
+  "name": "@lunisticai/stackemic",
   "version": "0.3.0",
   "description": "TypeScript client generator for Stackemic projects",
   "type": "module",
@@ -110,8 +110,8 @@
   "devDependencies": {
     "@number0/iroh": "1.2.0",
     "@playwright/test": "1.65.1",
-    "@stackemic/tanstack": "file:../../clients/plugins/tanstack",
-    "@stackemic/webmcp": "file:../../adapters/webmcp/client/typescript",
+    "@lunisticai/stackemic-tanstack": "file:../../clients/plugins/tanstack",
+    "@lunisticai/stackemic-webmcp": "file:../../adapters/webmcp/client/typescript",
     "@types/node": "25.9.9",
     "@types/react": "19.3.0",
     "@typescript-eslint/parser": "8.77.0",

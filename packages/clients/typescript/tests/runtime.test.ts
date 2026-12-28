@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach } from 'vitest';
 
 import { createStackemicClient } from '../src/bundle.js';
 import { StackemicHttpError, StackemicNetworkError } from '../src/runtime.js';
-import { StackemicTanstack } from '@stackemic/tanstack';
+import { StackemicTanstack } from '@lunisticai/stackemic-tanstack';
 import { makeStrictArtifact } from './helpers/strict-fixture.js';
 import type { StackemicClientArtifacts } from '../src/types.js';
 

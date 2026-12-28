@@ -1,7 +1,7 @@
 """Write the version of ``version.txt`` into the requirements between Stackemic packages.
 
 ``docsdoc bump`` updates the version of each package. It cannot update the requirements that one
-package has on another, such as ``stackemic-core==0.3.0`` or ``@stackemic/typescript`` in a
+package has on another, such as ``stackemic-core==0.3.0`` or ``@lunisticai/stackemic`` in a
 ``package-lock.json``, or the versions in ``uv.lock``. ``make release-sync`` runs this script after
 the bump, and ``check_release_versions.py`` fails until every requirement matches. It needs only
 Python: ``uv lock`` fails in a linked worktree, because setmyvibe names ``../Stackemic``.
@@ -29,10 +29,13 @@ LOCKED_PACKAGE = re.compile(
     r'(\[\[package\]\]\nname = "stackemic(?!-fastmcp-relay")[a-z-]*"\nversion = )"[^"]*"'
     r'(\nsource = \{ editable = "(?!\.\.))'
 )
-NPM_SCOPE = "@stackemic/"
+# The scope also holds packages of other projects, which have their own versions.
+NPM_PACKAGE = re.compile(r"@lunisticai/stackemic(?:-[a-z-]+)?")
 VSCODE_EXTENSION = "stackemic"
 EXACT = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\S*")
-NPM_REQUIREMENT = re.compile(r'("@stackemic/[a-z-]+": )"[0-9]+\.[0-9]+\.[0-9]+[^"\s]*"')
+NPM_REQUIREMENT = re.compile(
+    r'("@lunisticai/stackemic(?:-[a-z-]+)?": )"[0-9]+\.[0-9]+\.[0-9]+[^"\s]*"'
+)
 
 
 def _release_line(version: str) -> str:
@@ -63,11 +66,11 @@ def lock_text(text: str, version: str) -> str:
 
 def _update_npm_package(package: dict[str, Any], version: str) -> None:
     name = str(package.get("name", ""))
-    if (name == VSCODE_EXTENSION or name.startswith(NPM_SCOPE)) and "version" in package:
+    if (name == VSCODE_EXTENSION or NPM_PACKAGE.fullmatch(name)) and "version" in package:
         package["version"] = version
     for group in ("dependencies", "peerDependencies", "optionalDependencies"):
         for required, wanted in package.get(group, {}).items():
-            if required.startswith(NPM_SCOPE) and EXACT.fullmatch(wanted):
+            if NPM_PACKAGE.fullmatch(required) and EXACT.fullmatch(wanted):
                 package[group][required] = version
 
 

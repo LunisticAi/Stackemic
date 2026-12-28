@@ -196,7 +196,7 @@ def test_readme_uses_project_key_vite_dx() -> None:
     )
 
     assert 'projectKey: "tasks"' in readme
-    assert "@stackemic/typescript/vite" in readme
+    assert "@lunisticai/stackemic/vite" in readme
     assert "devServerUrl:" not in readme
     assert 'projectKey: "users-api"' in js_client
     assert "stackemic({ project_key:" not in readme
@@ -903,4 +903,6 @@ def test_adapter_documentation_reference_contract() -> None:
     assert "native_contract" in sdk
     assert "docs/developer/02-extensions/02-sdk-reference.md" in sdk_readme
     assert "docs/user/06-capabilities/13-developer-tools.md" in devtools_readme
-    assert "npm add --save-dev @stackemic/typescript @stackemic/devtools" in devtools_readme
+    assert (
+        "npm add --save-dev @lunisticai/stackemic @lunisticai/stackemic-devtools" in devtools_readme
+    )

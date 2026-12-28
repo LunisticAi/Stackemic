@@ -15,7 +15,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@stackemic/typescript": "file:../../../packages/clients/typescript"
+    "@lunisticai/stackemic": "file:../../../packages/clients/typescript"
   },
   "devDependencies": {
     "typescript": "7.0.2",

@@ -1,4 +1,4 @@
-# @stackemic/devtools
+# @lunisticai/stackemic-devtools
 
 React-based DevTools for Stackemic. Built with React, TailwindCSS, and React Aria.
 
@@ -7,7 +7,7 @@ React-based DevTools for Stackemic. Built with React, TailwindCSS, and React Ari
 Install DevTools from npm:
 
 ```bash
-npm add --save-dev @stackemic/typescript @stackemic/devtools
+npm add --save-dev @lunisticai/stackemic @lunisticai/stackemic-devtools
 npm exec stackemic-devtools
 ```
 

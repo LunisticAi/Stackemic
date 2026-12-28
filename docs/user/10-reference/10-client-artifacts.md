@@ -217,7 +217,7 @@ companions gives their methods too, under the namespace (`Stack.comments.list`).
 not an npm package: only the Vite plugin or `--emit-module` supplies it.
 
 For method types, write `Parameters<typeof UserStack.create>[0]` and
-`Awaited<ReturnType<typeof UserStack.create>>`. `@stackemic/typescript/browser` exports
+`Awaited<ReturnType<typeof UserStack.create>>`. `@lunisticai/stackemic/browser` exports
 `StackemicMethodInit<Artifacts, ExportName, Method>`, `StackemicMethodResult` (same arguments)
 and `StackemicClientBundle`.
 
@@ -288,7 +288,7 @@ and `resetAt`.
 A page can also build its client at run time:
 
 ```js title="load.mjs"
-import { createArtifactsStackemicClient } from "@stackemic/typescript/browser";
+import { createArtifactsStackemicClient } from "@lunisticai/stackemic/browser";
 
 const api = await createArtifactsStackemicClient({
   endpoint: "http://127.0.0.1:8000/_stackemic/artifacts",
@@ -303,7 +303,7 @@ console.log((await api.UserStack.list()).map((user) => user.name));
 
 
 
-| `@stackemic/typescript/browser` | Use |
+| `@lunisticai/stackemic/browser` | Use |
 |---|---|
 | `createStackemicClient(artifacts, options)` | Client from an artifact object. `options` also takes `plugins`. |
 | `loadStrictArtifactsV3(options)` | Fetch and validate |
@@ -316,7 +316,7 @@ The fetch options are `endpoint` (default `/stackemic/artifacts`, so pass the ru
 `/_stackemic/artifacts`), `query`, `fetchImpl`, `requestInit` and `expectedSha256`. The URL must
 be `https:`, or `http:` to a loopback host.
 
-`@stackemic/typescript/node` adds these:
+`@lunisticai/stackemic/node` adds these:
 
 
 

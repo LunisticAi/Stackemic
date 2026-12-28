@@ -48,7 +48,7 @@ console.log((await UserStack.list()).map((user) => user.name));
 ```
 
 ```bash
-npm add @stackemic/typescript
+npm add @lunisticai/stackemic
 uvicorn app:api.app &
 npx stackemic-client sync --out src/stackemic --emit-module esm
 node calls.mjs
@@ -82,7 +82,7 @@ commit no generated file.
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
-import { stackemic } from "@stackemic/typescript/vite";
+import { stackemic } from "@lunisticai/stackemic/vite";
 
 export default defineConfig({
   plugins: [stackemic({ projectKey: "users-api" })],

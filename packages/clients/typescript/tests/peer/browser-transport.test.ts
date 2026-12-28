@@ -87,7 +87,7 @@ describe('browser transport', () => {
       irohBrowserTransport({ relays } as Parameters<
         typeof irohBrowserTransport
       >[0])
-    ).toThrow('@stackemic/typescript/wasm');
+    ).toThrow('@lunisticai/stackemic/wasm');
   });
 });
 

@@ -189,7 +189,7 @@ More in [Swagger](../08-adapters/05-swagger.md).
 
 ## Give a browser agent tools
 
-`WebMCPAdapter` turns selected routes into client files. `@stackemic/webmcp` registers them with the
+`WebMCPAdapter` turns selected routes into client files. `@lunisticai/stackemic-webmcp` registers them with the
 browser's `document.modelContext` and calls them over the generated HTTP client.
 
 ```python title="app.py (the last lines)"

@@ -1,10 +1,10 @@
 import {
   assertStrictArtifactV3,
-} from '@stackemic/typescript/browser'
+} from '@lunisticai/stackemic/browser'
 import type {
   StackemicClientArtifacts,
   StackemicEndpointArtifactV3,
-} from '@stackemic/typescript/browser'
+} from '@lunisticai/stackemic/browser'
 
 const NAME_SAFE = /^[A-Za-z0-9_.-]{1,128}$/
 

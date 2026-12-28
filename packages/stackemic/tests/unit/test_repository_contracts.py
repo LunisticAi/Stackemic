@@ -135,10 +135,10 @@ def test_registry_tokens_work_only_for_the_named_first_release() -> None:
 def test_release_npm_publishes_each_exact_tarball_with_provenance() -> None:
     workflow_text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert (
-        "for project in @stackemic/typescript @stackemic/webmcp @stackemic/tanstack @stackemic/devtools"
+        "for project in @lunisticai/stackemic @lunisticai/stackemic-webmcp @lunisticai/stackemic-tanstack @lunisticai/stackemic-devtools"
         in workflow_text
     )
-    assert 'TARBALLS=("$GITHUB_WORKSPACE"/publish-npm/"$stem"-*.tgz)' in workflow_text
+    assert 'TARBALLS=("$GITHUB_WORKSPACE"/publish-npm/"$stem"-[0-9]*.tgz)' in workflow_text
     assert 'test "${#TARBALLS[@]}" -eq 1' in workflow_text
     assert 'npm publish "${TARBALLS[0]}" --provenance --access public' in workflow_text
 

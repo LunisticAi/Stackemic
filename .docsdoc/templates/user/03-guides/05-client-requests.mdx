@@ -63,7 +63,7 @@ Make the backend refuse to complete a task twice. In `app.py`, import `ConflictE
 `complete` on a completed task, such as task 1 of chapter 1, then throws `StackemicHttpError`:
 
 ```ts
-import { StackemicHttpError } from "@stackemic/typescript/browser";
+import { StackemicHttpError } from "@lunisticai/stackemic/browser";
 import { TaskStack } from "stackemic";
 
 try {
@@ -111,7 +111,7 @@ A retryable failure was rolled back, so the same request can run again. Decide o
 
 </Card>
 
-The named classes come from `@stackemic/typescript/browser`.
+The named classes come from `@lunisticai/stackemic/browser`.
 
 ## Cancel or time out a request
 

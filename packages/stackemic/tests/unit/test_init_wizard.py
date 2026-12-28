@@ -250,9 +250,9 @@ def test_dry_run_plan_finishes_without_creating() -> None:
 
 def test_an_outdated_dependency_needs_a_choice_before_create() -> None:
     screens = FakeScreens([*ALL_DEFAULTS, "back", "create", "update"])
-    answers = _run(screens, outdated=("@stackemic/typescript (outside the release line)",))
+    answers = _run(screens, outdated=("@lunisticai/stackemic (outside the release line)",))
     assert answers is not None and answers.upgrade is True
     assert screens.steps.count("7/7 Plan") == 2
     assert any(
-        "@stackemic/typescript" in message for kind, message in screens.prompts if kind == "select"
+        "@lunisticai/stackemic" in message for kind, message in screens.prompts if kind == "select"
     )

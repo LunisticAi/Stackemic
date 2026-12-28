@@ -537,7 +537,7 @@ def _write_client_fixture(
             {
                 "name": package_name,
                 "version": __version__,
-                "peerDependencies": {"@stackemic/typescript": sdk_peer},
+                "peerDependencies": {"@lunisticai/stackemic": sdk_peer},
                 "exports": {
                     ".": {
                         "import": "./dist/index.js",
@@ -553,7 +553,9 @@ def _write_client_fixture(
         (package_root / "src" / "index.ts").write_text(source, encoding="utf-8")
 
 
-@pytest.mark.parametrize("package_name", ["@stackemic/webmcp", "@stackemic/tanstack"])
+@pytest.mark.parametrize(
+    "package_name", ["@lunisticai/stackemic-webmcp", "@lunisticai/stackemic-tanstack"]
+)
 def test_linked_client_peer_guard_rejects_wrong_sdk_for_independent_owners(
     tmp_path: Path, package_name: str
 ) -> None:
@@ -569,7 +571,9 @@ def test_linked_client_peer_guard_rejects_wrong_sdk_for_independent_owners(
         )
 
 
-@pytest.mark.parametrize("package_name", ["@stackemic/webmcp", "@stackemic/tanstack"])
+@pytest.mark.parametrize(
+    "package_name", ["@lunisticai/stackemic-webmcp", "@lunisticai/stackemic-tanstack"]
+)
 def test_linked_client_public_import_guard_rejects_base_private_modules(
     tmp_path: Path, package_name: str
 ) -> None:
@@ -578,7 +582,7 @@ def test_linked_client_public_import_guard_rejects_base_private_modules(
         owner,
         package_name=package_name,
         sdk_peer=__version__,
-        source="import { value } from '@stackemic/typescript/src/private';\n",
+        source="import { value } from '@lunisticai/stackemic/src/private';\n",
     )
     with pytest.raises(AssertionError, match="non-public SDK import"):
         _assert_client_package(owner, "client")
@@ -588,7 +592,7 @@ def test_linked_client_guard_rejects_relative_base_client_import(tmp_path: Path)
     owner = tmp_path / "relative-base-import"
     _write_client_fixture(
         owner,
-        package_name="@stackemic/tanstack",
+        package_name="@lunisticai/stackemic-tanstack",
         sdk_peer=__version__,
         source="import { bundle } from '../../../../clients/typescript/src/bundle';\n",
     )

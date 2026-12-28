@@ -1,7 +1,7 @@
 import type {
   StackemicClientArtifacts,
   StackemicEndpointArtifactV3,
-} from '@stackemic/typescript/browser'
+} from '@lunisticai/stackemic/browser'
 import {
   selectedWebMCPSurface,
 } from './artifacts.js'

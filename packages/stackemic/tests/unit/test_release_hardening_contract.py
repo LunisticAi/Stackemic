@@ -130,7 +130,7 @@ def _write_wheel(path: Path, *, name: str = "stackemic", version: str = "1.2.3")
 def _write_npm_tarball(path: Path) -> bytes:
     package = json.dumps(
         {
-            "name": "@stackemic/typescript",
+            "name": "@lunisticai/stackemic",
             "version": "1.2.3",
             "license": "MPL-2.0",
             "dependencies": {"chokidar": "5.0.0"},
@@ -201,7 +201,7 @@ def _write_component_sbom(path: Path) -> None:
 
 def test_artifact_sbom_describes_exact_components_and_bytes(tmp_path: Path) -> None:
     wheel = tmp_path / "stackemic-1.2.3-py3-none-any.whl"
-    tarball = tmp_path / "stackemic-typescript-1.2.3.tgz"
+    tarball = tmp_path / "lunisticai-stackemic-1.2.3.tgz"
     wheel_bytes = _write_wheel(wheel)
     _write_npm_tarball(tarball)
     components = tmp_path / "components.spdx.json"
@@ -232,7 +232,7 @@ def test_artifact_sbom_describes_exact_components_and_bytes(tmp_path: Path) -> N
     assert result.returncode == 0, result.stdout + result.stderr
     payload = json.loads(output.read_text(encoding="utf-8"))
     packages = {item["name"].lower(): item for item in payload["packages"]}
-    assert {"stackemic", "@stackemic/typescript", "sqlalchemy", "chokidar"} <= set(packages)
+    assert {"stackemic", "@lunisticai/stackemic", "sqlalchemy", "chokidar"} <= set(packages)
     assert packages["stackemic"]["checksums"] == [
         {"algorithm": "SHA256", "checksumValue": hashlib.sha256(wheel_bytes).hexdigest()}
     ]

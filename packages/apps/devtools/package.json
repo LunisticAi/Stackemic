@@ -1,5 +1,5 @@
 {
-  "name": "@stackemic/devtools",
+  "name": "@lunisticai/stackemic-devtools",
   "version": "0.3.0",
   "private": false,
   "publishConfig": {
@@ -36,7 +36,7 @@
   ],
   "dependencies": {},
   "devDependencies": {
-    "@stackemic/typescript": "file:../../clients/typescript",
+    "@lunisticai/stackemic": "file:../../clients/typescript",
     "clsx": "2.1.1",
     "prismjs": "1.30.0",
     "react": "19.3.1",

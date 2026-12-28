@@ -1,15 +1,15 @@
-# @stackemic/webmcp
+# @lunisticai/stackemic-webmcp
 
 WebMCP client-surface plugin for Stackemic. Install it with the base
-`@stackemic/typescript` client, then activate one named server surface:
+`@lunisticai/stackemic` client, then activate one named server surface:
 
 ```bash
-npm add @stackemic/typescript @stackemic/webmcp
+npm add @lunisticai/stackemic @lunisticai/stackemic-webmcp
 ```
 
 ```ts
-import { webmcp } from '@stackemic/webmcp'
-import { stackemic } from '@stackemic/typescript/vite'
+import { webmcp } from '@lunisticai/stackemic-webmcp'
+import { stackemic } from '@lunisticai/stackemic/vite'
 
 stackemic({
   projectKey: 'opera',

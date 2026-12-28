@@ -125,7 +125,7 @@ registration replaces the old one. Tokens have up to 4096 bytes.
 In JavaScript:
 
 ```ts
-import { decryptPushRecord, generatePushKeys, parsePushEnvelope } from "@stackemic/typescript/push";
+import { decryptPushRecord, generatePushKeys, parsePushEnvelope } from "@lunisticai/stackemic/push";
 const keys = await generatePushKeys();
 const message = parsePushEnvelope(await decryptPushRecord(record, keys));
 ```

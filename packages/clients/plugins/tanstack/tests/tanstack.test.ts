@@ -7,7 +7,7 @@ const endpointMap = {
   'Item.create': { pathParams: [], queryParams: [] },
 } as const;
 
-describe('@stackemic/tanstack', () => {
+describe('@lunisticai/stackemic-tanstack', () => {
   it('builds stable query keys and executes query options', async () => {
     const request = vi.fn().mockResolvedValue({ items: [{ id: 1 }] });
     const helpers = createTanstackHelpersFactory(endpointMap)(

@@ -40,12 +40,12 @@ The descriptions come from the method docstrings.
 
 ## Register the tools in the browser
 
-In `frontend`, run `npm install @stackemic/webmcp`. Then name the surface in Vite:
+In `frontend`, run `npm install @lunisticai/stackemic-webmcp`. Then name the surface in Vite:
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
-import { webmcp } from "@stackemic/webmcp";
-import { stackemic } from "@stackemic/typescript/vite";
+import { webmcp } from "@lunisticai/stackemic-webmcp";
+import { stackemic } from "@lunisticai/stackemic/vite";
 
 export default defineConfig({
   plugins: [
@@ -57,8 +57,8 @@ export default defineConfig({
 Write the type declarations with the same plugin. Run `node sync-client.mjs` while the backend runs, and again when the surface changes:
 
 ```js title="sync-client.mjs"
-import { sync } from "@stackemic/typescript/node";
-import { webmcp } from "@stackemic/webmcp";
+import { sync } from "@lunisticai/stackemic/node";
+import { webmcp } from "@lunisticai/stackemic-webmcp";
 
 await sync({
   projectKey: "tracker",

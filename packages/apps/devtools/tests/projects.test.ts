@@ -156,7 +156,7 @@ describe('/stackemic/projects live runtime catalog', () => {
 
   it('reuses canonical typescript cache helpers', async () => {
     const source = await fs.readFile(path.resolve(APP_ROOT, 'runtimeCatalog.ts'), 'utf8')
-    expect(source).toContain("from '@stackemic/typescript/node'")
+    expect(source).toContain("from '@lunisticai/stackemic/node'")
     expect(source).toContain('listRuntimeRegistrations')
     expect(source).not.toContain("'runtimes'")
     expect(source).not.toContain("from '../../clients/typescript/src/cache'")

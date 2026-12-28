@@ -253,7 +253,7 @@ To give the MCP servers of the project or of the installed app to your coding ag
 | `--packs` | pack ids | recommended packs | Packs to add |
 | `--adapters` | `starlette`, `fastapi`, `cli`, `fastmcp`, `swagger`, `webmcp`, `lancedb`, `sqlite-vectors`, `iroh` | from packs | More adapters |
 | `--plugins` | `auth`, `caching`, `idempotency`, `telemetry` | from packs | Plugins |
-| `--typescript`, `--no-typescript` | flag | no | Add `@stackemic/typescript` ([Generated JavaScript and TypeScript clients](../06-capabilities/10-generated-clients.md)) |
+| `--typescript`, `--no-typescript` | flag | no | Add `@lunisticai/stackemic` ([Generated JavaScript and TypeScript clients](../06-capabilities/10-generated-clients.md)) |
 | `--upgrade-typescript` | flag | off | Approve the update of an outdated TypeScript client dependency |
 | `--package-manager` | `uv`, `pip` | `uv` if on `PATH` | Installer; `pip` uses a `.venv` in the project |
 | `--no-install` | flag | off | Create files only; `init` prints the install commands |

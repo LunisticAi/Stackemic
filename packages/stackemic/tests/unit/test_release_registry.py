@@ -86,7 +86,7 @@ def _manifest(root: Path) -> dict:
 
     for project in NPM_PROJECTS:
         content = project.encode()
-        filename = f"stackemic-{project.removeprefix('@stackemic/')}-0.3.0.tgz"
+        filename = f"{project.removeprefix('@').replace('/', '-')}-0.3.0.tgz"
         npm = root / "npm" / filename
         npm.parent.mkdir(exist_ok=True)
         npm.write_bytes(content)
@@ -303,8 +303,8 @@ def test_npm_plan_and_verification_require_exact_bytes_and_provenance(
         ]
         for project in NPM_PROJECTS
     }
-    registry.npm["@stackemic/typescript"] = [
-        _remote_release(registry, tmp_path, entries["@stackemic/typescript"])
+    registry.npm["@lunisticai/stackemic"] = [
+        _remote_release(registry, tmp_path, entries["@lunisticai/stackemic"])
     ]
     registry.npm_calls.clear()
     with pytest.raises(RegistryPending, match="no provenance attestation"):
@@ -315,11 +315,11 @@ def test_npm_plan_and_verification_require_exact_bytes_and_provenance(
             outdir=tmp_path / "npm-provenance-missing",
         )
 
-    registry.npm["@stackemic/typescript"] = [
+    registry.npm["@lunisticai/stackemic"] = [
         _remote_release(
             registry,
             tmp_path,
-            entries["@stackemic/typescript"],
+            entries["@lunisticai/stackemic"],
             provenance=_release_provenance(),
         )
     ]
@@ -332,23 +332,23 @@ def test_npm_plan_and_verification_require_exact_bytes_and_provenance(
         outdir=tmp_path / "npm-provenance-pending",
     )
     assert resumed_plan.missing_projects == tuple(
-        project for project in NPM_PROJECTS if project != "@stackemic/typescript"
+        project for project in NPM_PROJECTS if project != "@lunisticai/stackemic"
     )
-    assert resumed_plan.complete_projects == ("@stackemic/typescript",)
+    assert resumed_plan.complete_projects == ("@lunisticai/stackemic",)
     assert registry.npm_order == list(NPM_PROJECTS)
     assert sorted(path.name for path in (tmp_path / "npm-provenance-pending").iterdir()) == sorted(
-        f"stackemic-{project.removeprefix('@stackemic/')}-0.3.0.tgz"
+        f"{project.removeprefix('@').replace('/', '-')}-0.3.0.tgz"
         for project in NPM_PROJECTS
-        if project != "@stackemic/typescript"
+        if project != "@lunisticai/stackemic"
     )
 
-    registry.npm["@stackemic/typescript"] = [
-        _remote_release(registry, tmp_path, entries["@stackemic/typescript"]),
-        _remote_release(registry, tmp_path, entries["@stackemic/typescript"]),
+    registry.npm["@lunisticai/stackemic"] = [
+        _remote_release(registry, tmp_path, entries["@lunisticai/stackemic"]),
+        _remote_release(registry, tmp_path, entries["@lunisticai/stackemic"]),
         _remote_release(
             registry,
             tmp_path,
-            entries["@stackemic/typescript"],
+            entries["@lunisticai/stackemic"],
             provenance=_release_provenance(),
         ),
     ]
@@ -378,11 +378,11 @@ def test_npm_plan_and_verification_require_exact_bytes_and_provenance(
     assert registry.npm_order == [project for project in NPM_PROJECTS for _ in range(3)]
     assert len(urls) == len(NPM_PROJECTS)
 
-    registry.npm["@stackemic/typescript"] = [
-        _remote_release(registry, tmp_path, entries["@stackemic/typescript"])
+    registry.npm["@lunisticai/stackemic"] = [
+        _remote_release(registry, tmp_path, entries["@lunisticai/stackemic"])
     ]
-    registry.npm["@stackemic/devtools"] = [
-        _remote_release(registry, tmp_path, entries["@stackemic/devtools"])
+    registry.npm["@lunisticai/stackemic-devtools"] = [
+        _remote_release(registry, tmp_path, entries["@lunisticai/stackemic-devtools"])
     ]
     registry.bytes[urls[1]] = b"tampered"
     registry.npm_calls.clear()
@@ -397,19 +397,19 @@ def test_npm_plan_and_verification_require_exact_bytes_and_provenance(
             require_provenance=False,
         )
 
-    registry.npm["@stackemic/typescript"] = [
+    registry.npm["@lunisticai/stackemic"] = [
         _remote_release(
             registry,
             tmp_path,
-            entries["@stackemic/typescript"],
+            entries["@lunisticai/stackemic"],
             provenance=_release_provenance(workflow=".github/workflows/other.yml"),
         )
     ]
-    registry.npm["@stackemic/devtools"] = [
+    registry.npm["@lunisticai/stackemic-devtools"] = [
         _remote_release(
             registry,
             tmp_path,
-            entries["@stackemic/devtools"],
+            entries["@lunisticai/stackemic-devtools"],
             provenance=_release_provenance(),
         )
     ]

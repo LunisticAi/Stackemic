@@ -175,8 +175,8 @@ Run `stackemic network init --app app:api` once and serve the app. Make a ticket
 `stackemic network invite --app app:api --roles device`, and run `sync` again.
 
 ```js title="member.mjs: node member.mjs <ticket>"
-import { LightMember, MemoryMemberStore, createPeerClient } from "@stackemic/typescript/peer";
-import { irohNodeTransport } from "@stackemic/typescript/peer-node";
+import { LightMember, MemoryMemberStore, createPeerClient } from "@lunisticai/stackemic/peer";
+import { irohNodeTransport } from "@lunisticai/stackemic/peer-node";
 import { stackemicArtifacts } from "./src/stackemic/client.mjs";
 
 const store = new MemoryMemberStore();
@@ -206,7 +206,7 @@ A stream or WebSocket route gives a `PeerChannel` with `sendText`, `sendBytes`, 
 
 
 
-| Host | Import from `@stackemic/typescript/` | Transport |
+| Host | Import from `@lunisticai/stackemic/` | Transport |
 |---|---|---|
 | Node.js (needs `@number0/iroh`) | `peer-node` | `irohNodeTransport({ relays, bindAddress, allowInsecureRelays })` |
 | Browser (relays only) | `peer-browser` | `irohBrowserTransport({ relays, module })` |
@@ -222,8 +222,8 @@ the ticket has no relay that a browser can reach (`https` only;
 gives the relays too: `relaysOf({ admin: state.adminAddress })` with the state of `store.load()`.
 
 ```ts
-import { decodeTicket, irohBrowserTransport, relaysOf } from "@stackemic/typescript/peer-browser";
-import * as iroh from "@stackemic/typescript/wasm";
+import { decodeTicket, irohBrowserTransport, relaysOf } from "@lunisticai/stackemic/peer-browser";
+import * as iroh from "@lunisticai/stackemic/wasm";
 
 const relays = relaysOf(decodeTicket(ticket));
 const transport = irohBrowserTransport({ relays, module: iroh });
@@ -273,7 +273,7 @@ A call that runs at that moment can have run already. It raises `CertificateSupe
 member does not repeat it:
 
 ```ts
-import { CertificateSupersededError } from "@stackemic/typescript/peer";
+import { CertificateSupersededError } from "@lunisticai/stackemic/peer";
 
 try {
   await member.call(nodeId, routeId, payload);
@@ -315,7 +315,7 @@ When the transport ends, for example when the app goes to the background, the se
 A `RecoveringStream` opens a stream again after a loss:
 
 ```ts
-import { RecoveringStream, recoversOn, withFullMember } from "@stackemic/typescript/peer";
+import { RecoveringStream, recoversOn, withFullMember } from "@lunisticai/stackemic/peer";
 
 const stream = new RecoveringStream({
   open: () => withFullMember(member, (nodeId) => peers.Changes.follow(nodeId)),
@@ -360,7 +360,7 @@ The app imports the WebAssembly module and gives it to the transport, so its bun
 
 ```mermaid
 flowchart LR
-    A["App"] -->|"import"| W["@stackemic/typescript/wasm"] --> F["iroh_wasm_bg.wasm"]
+    A["App"] -->|"import"| W["@lunisticai/stackemic/wasm"] --> F["iroh_wasm_bg.wasm"]
     A -->|"module"| T["irohBrowserTransport"]
     W --> T
 ```
@@ -373,9 +373,9 @@ flowchart LR
 Metro has no `import.meta.url`. Add `wasm` to `resolver.assetExts` in `metro.config.js`, then pass the file:
 
 ```ts
-import * as iroh from "@stackemic/typescript/wasm";
-import wasmFile from "@stackemic/typescript/wasm/iroh_wasm_bg.wasm";
-import { irohBrowserTransport } from "@stackemic/typescript/peer-browser";
+import * as iroh from "@lunisticai/stackemic/wasm";
+import wasmFile from "@lunisticai/stackemic/wasm/iroh_wasm_bg.wasm";
+import { irohBrowserTransport } from "@lunisticai/stackemic/peer-browser";
 
 const module = {
   default: () => iroh.default({ module_or_path: wasmFile }),

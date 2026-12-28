@@ -86,7 +86,7 @@ Every target is the release of the setup that runs.
 | `cli` | Stackemic CLI | uv tool `stackemic-core[setup]` with `stackemic` | uv |
 | `mcp` | Developer MCP server | uv tool `stackemic-mcp` | uv |
 | `lsp` | Language server for editors other than VS Code | uv tool `stackemic-lsp` | uv |
-| `devtools` | Web DevTools | global npm package `@stackemic/devtools` | Node.js `>=24.18 <25`, npm `>=11.5.1 <12` |
+| `devtools` | Web DevTools | global npm package `@lunisticai/stackemic-devtools` | Node.js `>=24.18 <25`, npm `>=11.5.1 <12` |
 | `vscode` | VS Code extension | `stackemic.stackemic`, from the release VSIX | `code` 1.116.0 or newer and Python 3.11 to 3.14 on `PATH` |
 
 

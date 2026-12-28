@@ -99,8 +99,8 @@ A published version cannot be replaced. Fix the source, then release a new patch
 
 
 ```bash
-for package in typescript webmcp tanstack devtools; do
-  npm deprecate "@stackemic/$package@<version>" "<reason>"
+for package in stackemic stackemic-webmcp stackemic-tanstack stackemic-devtools; do
+  npm deprecate "@lunisticai/$package@<version>" "<reason>"
 done
 ```
 

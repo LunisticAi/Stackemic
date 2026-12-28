@@ -147,7 +147,7 @@ const address = TaskStack.get.url({ done: false }); // no request is sent
 ## Handle a failed call
 
 ```ts
-import { StackemicHttpError } from "@stackemic/typescript/browser";
+import { StackemicHttpError } from "@lunisticai/stackemic/browser";
 import { TaskStack } from "stackemic";
 
 try {
@@ -196,7 +196,7 @@ again only when that cannot run it twice. The rules and
 
 ```ts
 import { createStackemic } from "stackemic";
-import { parseRateLimit } from "@stackemic/typescript/browser";
+import { parseRateLimit } from "@lunisticai/stackemic/browser";
 
 export const api = createStackemic({
   defaultHeaders: { "X-App": "tracker" },
@@ -287,8 +287,8 @@ apps.billing.InvoiceStack; // child "billing"
 ```
 
 A named client of `clients.py` gives a smaller module, see
-[Serve and sync client artifacts](../06-capabilities/11-client-artifacts.md). `@stackemic/tanstack`
-adds query-cache helpers, and `@stackemic/webmcp` serves browser agents.
+[Serve and sync client artifacts](../06-capabilities/11-client-artifacts.md). `@lunisticai/stackemic-tanstack`
+adds query-cache helpers, and `@lunisticai/stackemic-webmcp` serves browser agents.
 
 Next: [Build the tracker frontend](../02-tutorial/02-frontend.md), or
 [Use the client with React Query](../03-guides/03-react-query.md).

@@ -124,7 +124,7 @@ describe('End-to-End: project-key cache virtual module', () => {
     const content = await (plugin as any).load('/@id/virtual:stackemic')
 
     expect(content).toContain(
-      "import { createStackemicClient } from '@stackemic/typescript/browser'"
+      "import { createStackemicClient } from '@lunisticai/stackemic/browser'"
     )
     expect(content).toContain('export function createStackemic(options = {})')
     expect(content).toContain('export const stackemic = createStackemic()')

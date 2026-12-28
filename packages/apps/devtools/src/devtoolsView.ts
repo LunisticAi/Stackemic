@@ -1,4 +1,4 @@
-import type { StackemicClientArtifacts } from '@stackemic/typescript/browser'
+import type { StackemicClientArtifacts } from '@lunisticai/stackemic/browser'
 import { adapterDocumentationId, assertAdapterDocument, type AdapterDocument, type AdapterEntity } from './adapterDocumentation'
 
 export interface DevtoolsAdapterExposure {

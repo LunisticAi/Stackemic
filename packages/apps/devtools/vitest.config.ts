@@ -9,7 +9,7 @@ export default defineConfig({
       'react-dom': fileURLToPath(new URL('./node_modules/react-dom', import.meta.url)),
       'react/jsx-runtime': fileURLToPath(new URL('./node_modules/react/jsx-runtime.js', import.meta.url)),
       'react/jsx-dev-runtime': fileURLToPath(new URL('./node_modules/react/jsx-dev-runtime.js', import.meta.url)),
-      '@stackemic/typescript/node': fileURLToPath(new URL('../../clients/typescript/src/node.ts', import.meta.url)),
+      '@lunisticai/stackemic/node': fileURLToPath(new URL('../../clients/typescript/src/node.ts', import.meta.url)),
     },
   },
   test: {

@@ -887,10 +887,10 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/*.tgz)
-          TYPESCRIPT_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/stackemic-typescript-*.tgz)
-          WEBMCP_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/stackemic-webmcp-*.tgz)
-          TANSTACK_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/stackemic-tanstack-*.tgz)
-          DEVTOOLS_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/stackemic-devtools-*.tgz)
+          TYPESCRIPT_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/lunisticai-stackemic-[0-9]*.tgz)
+          WEBMCP_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/lunisticai-stackemic-webmcp-*.tgz)
+          TANSTACK_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/lunisticai-stackemic-tanstack-*.tgz)
+          DEVTOOLS_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/lunisticai-stackemic-devtools-*.tgz)
           test "${#TARBALLS[@]}" -eq 4
           test "${#TYPESCRIPT_TARBALLS[@]}" -eq 1
           test "${#WEBMCP_TARBALLS[@]}" -eq 1
@@ -906,7 +906,7 @@ jobs:
             "${WEBMCP_TARBALLS[0]}" \
             "${TANSTACK_TARBALLS[0]}" \
             "${DEVTOOLS_TARBALLS[0]}"
-          node -e "Promise.all([import('@stackemic/typescript/browser'), import('@stackemic/typescript/node'), import('@stackemic/typescript/vite'), import('@stackemic/webmcp'), import('@stackemic/tanstack')]).catch((error) => { console.error(error); process.exit(1); })"
+          node -e "Promise.all([import('@lunisticai/stackemic/browser'), import('@lunisticai/stackemic/node'), import('@lunisticai/stackemic/vite'), import('@lunisticai/stackemic-webmcp'), import('@lunisticai/stackemic-tanstack')]).catch((error) => { console.error(error); process.exit(1); })"
           ./node_modules/.bin/stackemic-client --help
           ./node_modules/.bin/stackemic-devtools --help
 
@@ -1279,18 +1279,18 @@ jobs:
           fi
           shopt -s nullglob
           MISSING_PROJECTS=",${{ steps.plan.outputs.missing_projects }},"
-          for project in @stackemic/typescript @stackemic/webmcp @stackemic/tanstack @stackemic/devtools; do
+          for project in @lunisticai/stackemic @lunisticai/stackemic-webmcp @lunisticai/stackemic-tanstack @lunisticai/stackemic-devtools; do
             if [[ "$MISSING_PROJECTS" != *",$project,"* ]]; then
               continue
             fi
             case "$project" in
-              @stackemic/typescript) stem=stackemic-typescript ;;
-              @stackemic/webmcp) stem=stackemic-webmcp ;;
-              @stackemic/tanstack) stem=stackemic-tanstack ;;
-              @stackemic/devtools) stem=stackemic-devtools ;;
+              @lunisticai/stackemic) stem=lunisticai-stackemic ;;
+              @lunisticai/stackemic-webmcp) stem=lunisticai-stackemic-webmcp ;;
+              @lunisticai/stackemic-tanstack) stem=lunisticai-stackemic-tanstack ;;
+              @lunisticai/stackemic-devtools) stem=lunisticai-stackemic-devtools ;;
               *) echo "unexpected npm project: $project" >&2; exit 1 ;;
             esac
-            TARBALLS=("$GITHUB_WORKSPACE"/publish-npm/"$stem"-*.tgz)
+            TARBALLS=("$GITHUB_WORKSPACE"/publish-npm/"$stem"-[0-9]*.tgz)
             test "${#TARBALLS[@]}" -eq 1
             npm publish "${TARBALLS[0]}" --provenance --access public
           done
@@ -1514,12 +1514,12 @@ jobs:
           npm install --save-exact \
             react@19.2.5 \
             @tanstack/react-query@5.99.0 \
-            "@stackemic/typescript@${RELEASE_TAG#v}" \
-            "@stackemic/webmcp@${RELEASE_TAG#v}" \
-            "@stackemic/tanstack@${RELEASE_TAG#v}" \
-            "@stackemic/devtools@${RELEASE_TAG#v}"
-          node -e "Promise.all([import('@stackemic/typescript/browser'), import('@stackemic/typescript/node'), import('@stackemic/typescript/vite'), import('@stackemic/webmcp'), import('@stackemic/tanstack')]).catch((error) => { console.error(error); process.exit(1); })"
-          test -f node_modules/@stackemic/devtools/package.json
+            "@lunisticai/stackemic@${RELEASE_TAG#v}" \
+            "@lunisticai/stackemic-webmcp@${RELEASE_TAG#v}" \
+            "@lunisticai/stackemic-tanstack@${RELEASE_TAG#v}" \
+            "@lunisticai/stackemic-devtools@${RELEASE_TAG#v}"
+          node -e "Promise.all([import('@lunisticai/stackemic/browser'), import('@lunisticai/stackemic/node'), import('@lunisticai/stackemic/vite'), import('@lunisticai/stackemic-webmcp'), import('@lunisticai/stackemic-tanstack')]).catch((error) => { console.error(error); process.exit(1); })"
+          test -f node_modules/@lunisticai/stackemic-devtools/package.json
           ./node_modules/.bin/stackemic-client --help
           ./node_modules/.bin/stackemic-devtools --help
           npm audit signatures

@@ -9,7 +9,7 @@ import type {
   StackemicEndpointResult,
   StackemicEndpointMap,
   StackemicRequestInitFor,
-} from '@stackemic/typescript/browser';
+} from '@lunisticai/stackemic/browser';
 
 type PathParamsFor<T extends readonly string[]> = T[number] extends never
   ? Record<string, never>

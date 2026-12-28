@@ -125,7 +125,7 @@ describe('peer declarations', () => {
     expect(exposed).toContain(
       'export interface StackemicPeerClient extends __StackemicPeerClient<'
     );
-    expect(exposed).toContain('from "@stackemic/typescript/peer"');
+    expect(exposed).toContain('from "@lunisticai/stackemic/peer"');
     expect(exposed).toContain(
       'export const stackemicArtifacts: StackemicGeneratedArtifacts'
     );

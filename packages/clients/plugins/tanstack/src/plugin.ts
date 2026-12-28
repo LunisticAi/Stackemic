@@ -5,13 +5,13 @@ import type {
 import type {
   StackemicClientPlugin,
   StackemicClientPluginContext,
-} from '@stackemic/typescript/sdk';
-import { toRuntimeEndpointMap } from '@stackemic/typescript/browser';
+} from '@lunisticai/stackemic/sdk';
+import { toRuntimeEndpointMap } from '@lunisticai/stackemic/browser';
 import type {
   StackemicClientArtifacts,
   StackemicClient,
   StackemicEndpointMap,
-} from '@stackemic/typescript/browser';
+} from '@lunisticai/stackemic/browser';
 
 export * from './helpers.js';
 
@@ -36,13 +36,13 @@ export const StackemicTanstack: StackemicClientPlugin<
 > = {
   name: 'tanstack',
   generatedImport: {
-    module: '@stackemic/tanstack',
+    module: '@lunisticai/stackemic-tanstack',
     exportName: 'StackemicTanstack',
   },
   generation: {
     exports: ['helpers', 'queryOptions', 'mutationOptions', 'invalidate', 'prefetch'],
     resultType: {
-      module: '@stackemic/tanstack',
+      module: '@lunisticai/stackemic-tanstack',
       exportName: 'StackemicTanstackPluginResult',
       typeArguments: ['endpointMap', 'schemas'],
     },

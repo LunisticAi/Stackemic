@@ -75,7 +75,7 @@ export async function handleStackemicRequest(
       res.setHeader('content-type', 'application/json')
       res.end(
         JSON.stringify({
-          name: '@stackemic/devtools',
+          name: '@lunisticai/stackemic-devtools',
           version: DEVTOOLS_VERSION,
           features: {
             source: 'project-catalog',

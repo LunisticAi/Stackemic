@@ -1,16 +1,16 @@
-# @stackemic/tanstack
+# @lunisticai/stackemic-tanstack
 
 TanStack Query helpers for Stackemic. Install this package with matching
-`@stackemic/typescript` and `@tanstack/react-query` releases, then configure
+`@lunisticai/stackemic` and `@tanstack/react-query` releases, then configure
 the plugin explicitly:
 
 ```bash
-npm add @stackemic/typescript @stackemic/tanstack @tanstack/react-query
+npm add @lunisticai/stackemic @lunisticai/stackemic-tanstack @tanstack/react-query
 ```
 
 ```ts
-import { StackemicTanstack } from '@stackemic/tanstack'
-import { stackemic } from '@stackemic/typescript/vite'
+import { StackemicTanstack } from '@lunisticai/stackemic-tanstack'
+import { stackemic } from '@lunisticai/stackemic/vite'
 
 stackemic({
   projectKey: 'opera',

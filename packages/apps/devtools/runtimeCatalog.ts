@@ -3,7 +3,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 
-import { listProjects, listRuntimeRegistrations, type CachedProject } from '@stackemic/typescript/node'
+import { listProjects, listRuntimeRegistrations, type CachedProject } from '@lunisticai/stackemic/node'
 
 import { assertDevtoolsViewV5, type DevtoolsViewV5 } from './src/devtoolsView.js'
 

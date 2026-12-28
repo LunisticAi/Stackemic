@@ -215,13 +215,17 @@ class FakeMachine:
             return CommandResult(0)
         if argv[:2] == ["npm", "ls"]:
             dependencies = (
-                {"@stackemic/devtools": {"version": self.devtools}} if self.devtools else {}
+                {"@lunisticai/stackemic-devtools": {"version": self.devtools}}
+                if self.devtools
+                else {}
             )
             return CommandResult(0, json.dumps({"dependencies": dependencies}))
         if argv[:3] == ["npm", "install", "--global"]:
             if "devtools" in self.fail:
                 return CommandResult(1)
-            self.devtools = argv[3].rpartition("@")[2] if "@stackemic" in argv[3] else TARGET
+            self.devtools = (
+                argv[3].rpartition("@")[2] if argv[3].startswith("@lunisticai/") else TARGET
+            )
             return CommandResult(0)
         if argv[:3] == ["npm", "uninstall", "--global"]:
             self.devtools = None
@@ -1350,7 +1354,7 @@ def test_capture_of_absent_components_and_vscode_storage(tmp_path: Path) -> None
         "npm",
         "install",
         "--global",
-        "@stackemic/devtools@0.1.0",
+        "@lunisticai/stackemic-devtools@0.1.0",
     )
     assert capture(machine, environment, "vscode") == Before(version="0.1.0", storage=False)
     vscode_storage_dir("linux").mkdir(parents=True)

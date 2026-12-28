@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { chromium } from '@playwright/test';
-import { stackemic } from '@stackemic/typescript/vite';
+import { stackemic } from '@lunisticai/stackemic/vite';
 
 const [projectKey, origin, pageDirectory] = process.argv.slice(2);
 const packageRoot = path.resolve(
@@ -55,8 +55,8 @@ const output = await build({
           resolveDir: packageRoot,
         }));
         builder.onResolve(
-          { filter: /^@stackemic\/typescript\/browser$/ },
-          () => ({ path: require.resolve('@stackemic/typescript/browser') })
+          { filter: /^@lunisticai\/stackemic\/browser$/ },
+          () => ({ path: require.resolve('@lunisticai/stackemic/browser') })
         );
       },
     },

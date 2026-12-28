@@ -32,7 +32,7 @@ it('compiles generated socket methods with required inputs, inferred messages, a
       consumer,
       `
 import { ChangesStack, createStackemic } from 'virtual:stackemic';
-import type { StackemicSubscription, StackemicConnectionState } from '@stackemic/typescript/browser';
+import type { StackemicSubscription, StackemicConnectionState } from '@lunisticai/stackemic/browser';
 const subscription: StackemicSubscription = ChangesStack.live_changes({ workspace: 'one' }, {
   onMessage(change) {
     const revision: number = change.revision;
@@ -67,7 +67,7 @@ createStackemic({ websocket: { getToken: async () => 'token' } }).ChangesStack.l
         moduleResolution: ts.ModuleResolutionKind.Bundler,
         ignoreDeprecations: '6.0',
         baseUrl: path.resolve(__dirname, '..'),
-        paths: { '@stackemic/typescript/browser': ['./dist/browser.d.ts'] },
+        paths: { '@lunisticai/stackemic/browser': ['./dist/browser.d.ts'] },
         lib: ['lib.es2020.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
         types: [],
       },

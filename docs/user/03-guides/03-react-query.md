@@ -10,7 +10,7 @@ Keep the chapter 1 `tracker` backend of [Build the tracker frontend](../02-tutor
 npm create vite@latest frontend-react -- --template react-ts
 cd frontend-react
 npm install
-npm install @stackemic/typescript @stackemic/tanstack @tanstack/react-query
+npm install @lunisticai/stackemic @lunisticai/stackemic-tanstack @tanstack/react-query
 ```
 
 Use matching Stackemic package versions. For a source checkout, install both as tarballs ([Install from a source checkout](../01-start/03-install-from-source-checkout.md)): a `file:` link loads a second copy of TanStack Query.
@@ -18,8 +18,8 @@ Use matching Stackemic package versions. For a source checkout, install both as 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { StackemicTanstack } from "@stackemic/tanstack";
-import { stackemic } from "@stackemic/typescript/vite";
+import { StackemicTanstack } from "@lunisticai/stackemic-tanstack";
+import { stackemic } from "@lunisticai/stackemic/vite";
 
 export default defineConfig({
   plugins: [
@@ -90,8 +90,8 @@ The browser page runs without type declarations. The `stackemic-client` CLI take
 with a script:
 
 ```js title="sync-client.mjs"
-import { sync } from "@stackemic/typescript/node";
-import { StackemicTanstack } from "@stackemic/tanstack";
+import { sync } from "@lunisticai/stackemic/node";
+import { StackemicTanstack } from "@lunisticai/stackemic-tanstack";
 
 await sync({
   projectKey: "tracker",

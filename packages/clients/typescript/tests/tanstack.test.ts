@@ -61,7 +61,7 @@ describe('TanStack helpers', () => {
     const stackemic = createStackemicClient(bundle);
     let helpers: any = (stackemic as any).plugin?.helpers;
     if (!helpers) {
-      const mod = await import('@stackemic/tanstack');
+      const mod = await import('@lunisticai/stackemic-tanstack');
       helpers = mod.createTanstackHelpersFactory(toRuntimeEndpointMap(bundle))(stackemic.client);
     }
     let called = false;

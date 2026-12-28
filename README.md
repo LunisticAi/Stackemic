@@ -102,7 +102,7 @@ A frontend needs one plugin. The key is the name that you give to `Stackemic(...
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
-import { stackemic } from "@stackemic/typescript/vite";
+import { stackemic } from "@lunisticai/stackemic/vite";
 
 export default defineConfig({ plugins: [stackemic({ projectKey: "tasks" })] });
 ```

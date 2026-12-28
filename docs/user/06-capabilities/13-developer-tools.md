@@ -71,7 +71,7 @@ curl http://127.0.0.1:8931/items     # []
 (Node.js `>=24.18 <25`, npm `>=11.5.1 <12`):
 
 ```bash
-npm add --save-dev @stackemic/typescript @stackemic/devtools
+npm add --save-dev @lunisticai/stackemic @lunisticai/stackemic-devtools
 npm exec stackemic-devtools -- --port 5931
 ```
 
@@ -270,7 +270,7 @@ the `args` of the server to get `runtime_start`, `runtime_stop`, and `runtime_re
 
 ## Catch mistakes in your editor
 
-Install the **Stackemic** VS Code extension, `@stackemic/vscode` (with `stackemic setup`, or **Extensions: Install
+Install the **Stackemic** VS Code extension, `stackemic.stackemic` (with `stackemic setup`, or **Extensions: Install
 from VSIX...** with a `.vsix` from a release you trust). Grant Workspace Trust, then misspell an
 option:
 

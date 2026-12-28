@@ -643,7 +643,7 @@ PeerAddress      node_id (64 lowercase hex), relay_url,
 
 ### TypeScript client plugin
 
-A `StackemicClientPlugin` from `@stackemic/typescript/sdk` adds values to a generated client.
+A `StackemicClientPlugin` from `@lunisticai/stackemic/sdk` adds values to a generated client.
 
 | Property | Content |
 | --- | --- |

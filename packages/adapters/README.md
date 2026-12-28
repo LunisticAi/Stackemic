@@ -18,7 +18,7 @@ registration.
 | `stackemic-lancedb` | `stackemic.adapters.lancedb` | `vector-provider` profile | Pass `LanceDB(...)` as `vectors=` |
 | `stackemic-sqlite-vectors` | `stackemic.adapters.sqlite_vectors` | `vector-provider` profile | Pass `SQLiteVectors(...)` as `vectors=` |
 | `stackemic-iroh` | `stackemic.adapters.iroh` | `peer-transport` profile | Pass `Iroh(...)` as `Network(transport=...)` |
-| `stackemic-webmcp` | `stackemic.adapters.webmcp` | `client-adapter` profile, artifact version 3 | Pass `WebMCPAdapter()` and define `api.webmcp.surface(...)`; install `@stackemic/webmcp` for the browser |
+| `stackemic-webmcp` | `stackemic.adapters.webmcp` | `client-adapter` profile, artifact version 3 | Pass `WebMCPAdapter()` and define `api.webmcp.surface(...)`; install `@lunisticai/stackemic-webmcp` for the browser |
 
 Install only packages used by an application. Installed packages are not
 activated until the application configuration selects them.
@@ -109,12 +109,12 @@ WebMCP is a client adapter, not a server transport. Python selects the
 backend-resolved allowlist. The matching browser plugin is explicit:
 
 ```bash
-npm add @stackemic/typescript @stackemic/webmcp
+npm add @lunisticai/stackemic @lunisticai/stackemic-webmcp
 ```
 
 ```ts
-import { webmcp } from "@stackemic/webmcp";
-import { stackemic } from "@stackemic/typescript/vite";
+import { webmcp } from "@lunisticai/stackemic-webmcp";
+import { stackemic } from "@lunisticai/stackemic/vite";
 
 stackemic({
   projectKey: "users-browser",
@@ -125,12 +125,12 @@ stackemic({
 TanStack Query is independent of adapter ownership:
 
 ```bash
-npm add @stackemic/typescript @stackemic/tanstack @tanstack/react-query
+npm add @lunisticai/stackemic @lunisticai/stackemic-tanstack @tanstack/react-query
 ```
 
 ```ts
-import { StackemicTanstack } from "@stackemic/tanstack";
-import { stackemic } from "@stackemic/typescript/vite";
+import { StackemicTanstack } from "@lunisticai/stackemic-tanstack";
+import { stackemic } from "@lunisticai/stackemic/vite";
 
 stackemic({ projectKey: "users-api", plugins: [StackemicTanstack] });
 ```
@@ -199,7 +199,7 @@ Linked Python plugins live below the adapter owner in `plugins/`. A linked
 client package is declared by its owner manifest and imports only public base
 client or SDK entry points. WebMCP publishes a `client` adapter output, owns
 Python projection and validation, and links `client/typescript` to
-`@stackemic/webmcp`. LanceDB uses the `vector-provider`
+`@lunisticai/stackemic-webmcp`. LanceDB uses the `vector-provider`
 profile and is never an HTTP or server entry point.
 
 Adapter package roots export only approved user-facing classes and configuration

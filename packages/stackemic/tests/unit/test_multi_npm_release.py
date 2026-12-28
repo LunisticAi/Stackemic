@@ -18,7 +18,7 @@ VERSION = "0.3.0"
 def _npm_manifest(root: Path) -> dict:
     artifacts = []
     for project in NPM_PROJECTS:
-        filename = f"stackemic-{project.removeprefix('@stackemic/')}-0.3.0.tgz"
+        filename = f"{project.removeprefix('@').replace('/', '-')}-0.3.0.tgz"
         path = root / "npm" / filename
         path.parent.mkdir(exist_ok=True)
         package_json = json.dumps(
@@ -46,10 +46,10 @@ def _npm_manifest(root: Path) -> dict:
 
 def test_npm_projects_have_explicit_publish_order() -> None:
     assert NPM_PROJECTS == (
-        "@stackemic/typescript",
-        "@stackemic/webmcp",
-        "@stackemic/tanstack",
-        "@stackemic/devtools",
+        "@lunisticai/stackemic",
+        "@lunisticai/stackemic-webmcp",
+        "@lunisticai/stackemic-tanstack",
+        "@lunisticai/stackemic-devtools",
     )
 
 
@@ -57,7 +57,7 @@ def test_bundle_npm_inventory_requires_both_projects(tmp_path: Path) -> None:
     _npm_manifest(tmp_path)
     assert [item["project"] for item in _npm_artifacts(tmp_path, VERSION)] == list(NPM_PROJECTS)
 
-    (tmp_path / "npm" / "stackemic-webmcp-0.3.0.tgz").unlink()
+    (tmp_path / "npm" / "lunisticai-stackemic-webmcp-0.3.0.tgz").unlink()
     with pytest.raises(ReleaseBundleError, match="expected 4 npm tarballs"):
         _npm_artifacts(tmp_path, VERSION)
 
@@ -65,14 +65,14 @@ def test_bundle_npm_inventory_requires_both_projects(tmp_path: Path) -> None:
 def test_bundle_npm_inventory_rejects_duplicate_project_identity(tmp_path: Path) -> None:
     _npm_manifest(tmp_path)
     duplicate = tmp_path / "npm" / "stackemic-devtools-duplicate.tgz"
-    duplicate.write_bytes((tmp_path / "npm" / "stackemic-typescript-0.3.0.tgz").read_bytes())
+    duplicate.write_bytes((tmp_path / "npm" / "lunisticai-stackemic-0.3.0.tgz").read_bytes())
     with pytest.raises(ReleaseBundleError, match="duplicate npm tarball"):
         _npm_artifacts(tmp_path, VERSION)
 
 
 def test_devtools_release_contract_accepts_public_bin_and_empty_dependencies() -> None:
     package = {
-        "name": "@stackemic/devtools",
+        "name": "@lunisticai/stackemic-devtools",
         "private": False,
         "license": "MPL-2.0",
         "publishConfig": {"access": "public"},
@@ -80,10 +80,10 @@ def test_devtools_release_contract_accepts_public_bin_and_empty_dependencies() -
         "files": ["dist", "README.md", "LICENSE"],
         "dependencies": {},
     }
-    assert check_package_release_contract(package, "@stackemic/devtools") == []
-    package["dependencies"] = {"@stackemic/typescript": "file:../../clients/typescript"}
-    assert check_package_release_contract(package, "@stackemic/devtools") == [
-        "@stackemic/devtools: dependencies.@stackemic/typescript must not use a local path"
+    assert check_package_release_contract(package, "@lunisticai/stackemic-devtools") == []
+    package["dependencies"] = {"@lunisticai/stackemic": "file:../../clients/typescript"}
+    assert check_package_release_contract(package, "@lunisticai/stackemic-devtools") == [
+        "@lunisticai/stackemic-devtools: dependencies.@lunisticai/stackemic must not use a local path"
     ]
 
 
@@ -107,7 +107,7 @@ def test_pack_manifest_accepts_prepare_output_before_json(tmp_path: Path) -> Non
     package_json.write_text(
         json.dumps(
             {
-                "name": "@stackemic/devtools",
+                "name": "@lunisticai/stackemic-devtools",
                 "version": VERSION,
                 "bin": {"stackemic-devtools": "./dist/server/cli.js"},
             }
@@ -120,7 +120,7 @@ def test_pack_manifest_accepts_prepare_output_before_json(tmp_path: Path) -> Non
         + json.dumps(
             [
                 {
-                    "name": "@stackemic/devtools",
+                    "name": "@lunisticai/stackemic-devtools",
                     "version": VERSION,
                     "files": [
                         {"path": "package.json"},

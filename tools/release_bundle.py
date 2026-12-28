@@ -85,10 +85,10 @@ PYTHON_PROJECT_STAGES = {
 ROOT = Path(__file__).resolve().parents[1]
 LINKED_CLIENT_PACKAGES = discover_linked_client_packages(ROOT)
 NPM_PROJECTS = (
-    "@stackemic/typescript",
+    "@lunisticai/stackemic",
     *(package.name for package in LINKED_CLIENT_PACKAGES),
-    "@stackemic/tanstack",
-    "@stackemic/devtools",
+    "@lunisticai/stackemic-tanstack",
+    "@lunisticai/stackemic-devtools",
 )
 _CONTROL_FILES = (MANIFEST_NAME, SBOM_NAME, CHECKSUMS_NAME)
 _COMMIT_PATTERN = re.compile(r"^[0-9a-f]{40}$")
