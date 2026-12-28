@@ -201,3 +201,36 @@ async def test_a_server_with_its_own_hosts_publishes_its_metadata() -> None:
             metadata = await http.get(urlsplit(match.group(1)).path, headers=host)
             assert metadata.status_code == 200, metadata.text
             assert (await http.get("/mcp_metadata_orders", headers=host)).status_code == 421
+
+
+@pytest.mark.parametrize("listener", ["application", "public_app"])
+@pytest.mark.asyncio
+async def test_the_provider_routes_check_host_and_origin(listener: str) -> None:
+    api = _app()
+    api.fastmcp.server("support", access="public", auth=_proxy("/mcp/support"))
+    api.fastmcp.server(
+        "listed",
+        access="public",
+        auth=_proxy("/mcp/listed"),
+        http_app_options={"allowed_hosts": ["shop.example.com"]},
+    )
+    app = api.app if listener == "application" else api.fastmcp.public_app("support", "listed")
+    registration = {"redirect_uris": ["http://127.0.0.1:9/callback"]}
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url=ORIGIN
+        ) as http:
+            foreign = await http.post(
+                "/mcp/support/register",
+                json=registration,
+                headers={"origin": "https://other.example.com"},
+            )
+            assert foreign.status_code == 403, foreign.text
+            own = await http.post(
+                "/mcp/support/register", json=registration, headers={"origin": ORIGIN}
+            )
+            assert own.status_code == 201, own.text
+            listed = await http.get(
+                "/mcp/listed/authorize", headers={"host": "other.example.com"}
+            )
+            assert listed.status_code == 421, listed.text

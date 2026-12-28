@@ -691,7 +691,9 @@ class FastMCPEntrypointRegistry:
         bundle = self._bundle
         installed_auth = _effective_installed_auth(self._ctx, spec, mappings)
         transports = _client_transports(config, name)
+        http_config = _hardened_config(config, self._max_body_bytes(), self._instance)
         publication = ServerPublication(
+            http_options=http_config.http_app_options,
             owner=self._instance,
             name=name,
             access=spec.auth,
@@ -708,7 +710,6 @@ class FastMCPEntrypointRegistry:
                 _transport_mount_path(config.mount, name, "streamable-http"),
                 getattr(self._instance, "_primary_adapter_target", None),
             )
-        http_config = _hardened_config(config, self._max_body_bytes(), self._instance)
         runtime_app = None
         runtime_mounts: list[Any] = []
         mounts: list[Any] = []

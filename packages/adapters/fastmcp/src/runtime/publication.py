@@ -97,6 +97,7 @@ class ServerPublication:
         auth: Any,
         mount_paths: tuple[str, ...],
         mappings: Callable[[], tuple[Any, ...]],
+        http_options: Mapping[str, Any],
     ) -> None:
         self.owner = owner
         self.name = name
@@ -104,6 +105,7 @@ class ServerPublication:
         self.auth = auth
         self.mount_paths = mount_paths
         self.mappings = mappings
+        self.http_options = http_options
         self._providers: dict[str, tuple[Any, tuple[Any, ...]]] = {}
 
     def validate(self, server_path: str, target: Any) -> None:
@@ -183,12 +185,27 @@ class ServerPublication:
         """Return the public form of one transport app. The private mount keeps ``app``."""
 
         if self.auth is not None:
-            gated = ProviderGate(app, self)
+            gated = self._guarded(ProviderGate(app, self))
         elif self.access == "required":
             gated = PolicyGate(app, self)
         else:
             return app
         return GatedApp(gated, app)
+
+    def _guarded(self, gate: Any) -> Any:
+        """Give the provider routes the Host and Origin rule of the server."""
+
+        from fastmcp.server.http import HostOriginGuardMiddleware
+
+        protection = self.http_options["host_origin_protection"]
+        if protection is False:
+            return gate
+        return HostOriginGuardMiddleware(
+            gate,
+            allowed_hosts=self.http_options.get("allowed_hosts"),
+            allowed_origins=self.http_options.get("allowed_origins"),
+            mode="strict" if protection is True else "auto",
+        )
 
     def native_middleware(self) -> MiddlewareSpec | None:
         """The gate of a native launch. An auth provider already protects those."""
