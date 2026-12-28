@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Literal, cast
+from urllib.parse import urlsplit
 
 from fastmcp import FastMCP
 from stackemic.adapters.sdk import (
@@ -36,6 +37,7 @@ from stackemic.adapters.sdk import (
     stack_documentation_instructions,
 )
 from stackemic.adapters.sdk.mcp_names import MCPNameWarning, mcp_name_problem
+from stackemic.runtime.http.public_origin import public_base_url
 
 from ..config import _ServerTransportConfig
 from ..content import MCPToolContentPolicy, ToolContentSnapshotStore
@@ -44,7 +46,7 @@ from ..projection.options import MCP_EXTENSION_FIELDS
 from ..specs import FastMCPServerSpec
 from .body_limit import DEFAULT_MAX_BODY_BYTES, body_limit_middleware
 from .catalog import catalog_value
-from .publication import ServerPublication
+from .publication import OAuthIssuer, ServerPublication, verifies_any_audience
 from .refresh import McpRefresh, ServerRefresh
 from .servers import (
     _client_transports,
@@ -95,23 +97,39 @@ def _warn_unportable_names(mappings: Sequence[Any], server_name: str, *, stackle
         )
 
 
-def _hardened_http_options(options: Mapping[str, Any], max_body_bytes: int) -> dict[str, Any]:
+_HOST_POLICY_OPTIONS = ("allowed_hosts", "host_origin_protection")
+
+
+def _hardened_http_options(
+    options: Mapping[str, Any], max_body_bytes: int, instance: Any = None
+) -> dict[str, Any]:
     """Add the Host/Origin guard and the request body limit to HTTP app options."""
 
     hardened = dict(options)
     hardened.setdefault("host_origin_protection", True)
+    public_origin = getattr(instance, "public_origin", None)
+    hosts = list(getattr(instance, "allowed_hosts", ()) or ())
+    if public_origin:
+        hosts.insert(0, str(urlsplit(public_origin).hostname))
+        hardened.setdefault("allowed_origins", [public_origin])
+    if hosts:
+        hardened.setdefault("allowed_hosts", hosts)
     middleware = list(hardened.get("middleware") or ())
     middleware.append(body_limit_middleware(max_body_bytes))
     hardened["middleware"] = middleware
     return hardened
 
 
-def _hardened_config(config: _ServerTransportConfig, max_body_bytes: int) -> _ServerTransportConfig:
+def _hardened_config(
+    config: _ServerTransportConfig, max_body_bytes: int, instance: Any
+) -> _ServerTransportConfig:
     """Return a launch-private copy of the server config with hardened HTTP app options."""
 
     return replace(
         config,
-        http_app_options=_hardened_http_options(config.http_app_options, max_body_bytes),
+        http_app_options=_hardened_http_options(
+            config.http_app_options, max_body_bytes, instance
+        ),
     )
 
 
@@ -189,6 +207,47 @@ class FastMCPEntrypointRegistry:
 
     def names(self) -> tuple[str, ...]:
         return tuple(self._bundle.servers)
+
+    def _checked_auth(
+        self,
+        name: str,
+        auth: Any,
+        config: _ServerTransportConfig,
+        *,
+        access: str,
+        allow_anonymous: bool,
+    ) -> Any:
+        """The provider of ``auth``; an unsafe definition stops here."""
+
+        public_origin = getattr(self._instance, "public_origin", None)
+        transports = _client_transports(config, name)
+        paths = [transports[kind].path for kind in ("streamable-http", "sse") if kind in transports]
+        if (
+            public_origin
+            and paths
+            and auth is None
+            and access == "inherit"
+            and not allow_anonymous
+        ):
+            raise ValueError(
+                f"MCP server '{name}' is open to anonymous clients on {public_origin}. Set "
+                "access='required', auth=..., access='public', or allow_anonymous=True."
+            )
+        if isinstance(auth, OAuthIssuer):
+            if not public_origin:
+                raise ValueError(
+                    f"MCP server '{name}' uses OAuthIssuer: set Stackemic(public_origin=...)."
+                )
+            base = public_base_url(self._instance)
+            urls = [f"{base}{path}" for path in paths]
+            server_url = base + _transport_mount_path(config.mount, name, "streamable-http")
+            return auth.provider(server_url, urls or [server_url])
+        if auth is not None and public_origin and paths and verifies_any_audience(auth):
+            raise ValueError(
+                f"MCP server '{name}' auth accepts a token for any audience. Set audience= on "
+                "the JWTVerifier, or use OAuthIssuer."
+            )
+        return auth
 
     def _well_known(self, kind: str, local_path: str, public_path: str) -> Any:
         for publication in self._publications.values():
@@ -292,7 +351,7 @@ class FastMCPEntrypointRegistry:
     def _gated_options(self, name: str, options: Mapping[str, Any]) -> dict[str, Any]:
         """HTTP app options of a native launch of one server."""
 
-        hardened = _hardened_http_options(options, self._max_body_bytes())
+        hardened = _hardened_http_options(options, self._max_body_bytes(), self._instance)
         gate = self._publications[name].native_middleware()
         if gate is not None:
             hardened["middleware"].append(gate)
@@ -342,6 +401,8 @@ class FastMCPEntrypointRegistry:
         endpoints: EndpointSelection[McpEndpointFields] | None = None,
         *,
         access: str = "inherit",
+        auth: Any | None = None,
+        allow_anonymous: bool = False,
         common: Mapping[str, CommonEndpointFields] | None = None,
         extend: Mapping[str, McpEndpointFields] | None = None,
         installed_auth: str = "application-context",
@@ -397,6 +458,11 @@ class FastMCPEntrypointRegistry:
         if credential is not None and not callable(credential):
             raise TypeError("FastMCP credential must be a function that takes the account.")
         server_options = _server_options(options)
+        provider = self._checked_auth(
+            server_name, auth, config, access=access, allow_anonymous=allow_anonymous
+        )
+        if provider is not None:
+            server_options["auth"] = provider
         resolved = resolve_endpoint_definitions(
             self._ctx,
             endpoints,
@@ -450,6 +516,7 @@ class FastMCPEntrypointRegistry:
             content_policy,
             built.components,
             credential,
+            auth if isinstance(auth, OAuthIssuer) else provider,
         )
         self._definitions[server_name] = _ServerDefinition(
             endpoints=endpoints,
@@ -548,6 +615,7 @@ class FastMCPEntrypointRegistry:
         content_policy: MCPToolContentPolicy,
         components: tuple[Any, ...],
         credential: CredentialIssuer | None,
+        auth: Any,
     ) -> None:
         bundle = self._bundle
         installed_auth = _effective_installed_auth(self._ctx, spec, mappings)
@@ -556,7 +624,7 @@ class FastMCPEntrypointRegistry:
             owner=self._instance,
             name=name,
             access=spec.auth,
-            auth=server.auth,
+            auth=auth,
             mount_paths=tuple(
                 endpoint.path
                 for transport, endpoint in transports.items()
@@ -569,7 +637,7 @@ class FastMCPEntrypointRegistry:
                 _transport_mount_path(config.mount, name, "streamable-http"),
                 getattr(self._instance, "_primary_adapter_target", None),
             )
-        http_config = _hardened_config(config, self._max_body_bytes())
+        http_config = _hardened_config(config, self._max_body_bytes(), self._instance)
         runtime_app = None
         runtime_mounts: list[Any] = []
         mounts: list[Any] = []
@@ -797,7 +865,14 @@ class FastMCPEntrypointRegistry:
             AdapterMount(
                 path=m.path,
                 app=m.app,
-                metadata={"client": m.client, "transport": m.transport, "server": m.server},
+                metadata={
+                    "client": m.client,
+                    "transport": m.transport,
+                    "server": m.server,
+                    "own_host_policy": any(
+                        option in config.http_app_options for option in _HOST_POLICY_OPTIONS
+                    ),
+                },
             )
             for m in mounts
         )

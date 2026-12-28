@@ -477,6 +477,12 @@ def mount_preserved_applications(instance: Any) -> None:
             )
         existing_paths.add(mount_path)
         child_lifespans.append((child_target, child_lifespan))
+        if instance.public_origin and child.public_origin != instance.public_origin:
+            if _publishes_mcp_over_http(child):
+                raise ValueError(
+                    f"Preserved application '{contribution.name}' publishes MCP over HTTP: give "
+                    f"it public_origin='{instance.public_origin}', like the root."
+                )
         mount(mount_path, child_target)
         child._preserving_parent = (instance, mount_path)
 
@@ -489,6 +495,14 @@ def mount_preserved_applications(instance: Any) -> None:
             yield
 
     router.lifespan_context = _combined_lifespan
+
+
+def _publishes_mcp_over_http(instance: Any) -> bool:
+    return any(
+        mount.metadata.get("transport") in {"streamable-http", "sse"}
+        for output in getattr(instance, "outputs", {}).values()
+        for mount in output.mounts
+    )
 
 
 def application_topology(instance: Any) -> dict[str, dict[str, Any]]:

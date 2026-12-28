@@ -312,6 +312,7 @@ def build_fastmcp_bundle(ctx: Any) -> FastMCPBundle:
     clients_facade = FastMCPClientsFacade(
         app_name=str(getattr(ctx, "app_name", None) or "stackemic"),
         generated_clients=generated_clients,
+        owner=getattr(getattr(ctx, "bindings", None), "owner_app", None),
     )
     return FastMCPBundle(
         servers=servers,

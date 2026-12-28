@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -15,6 +16,68 @@ WELL_KNOWN_KINDS = (
     "oauth-authorization-server",
     "openid-configuration",
 )
+
+
+@dataclass(frozen=True)
+class OAuthIssuer:
+    """One external identity provider that signs the access tokens of a server.
+
+    The audience of a token is the public URL of the server, unless ``audience`` names
+    another one. Needs ``Stackemic(public_origin=...)``.
+    """
+
+    issuer: str
+    jwks_uri: str
+    algorithm: str = "RS256"
+    required_scopes: Sequence[str] = ()
+    audience: str | Sequence[str] | None = None
+
+    def __post_init__(self) -> None:
+        if str(self.algorithm).upper().startswith("HS"):
+            raise ValueError(
+                f"OAuthIssuer algorithm '{self.algorithm}' uses a shared secret. Use an "
+                "algorithm with a public key, such as RS256 or ES256."
+            )
+        for name, url in (("issuer", self.issuer), ("jwks_uri", self.jwks_uri)):
+            parts = urlsplit(str(url))
+            loopback = parts.hostname in {"localhost", "127.0.0.1", "::1"}
+            if not parts.hostname or not (
+                parts.scheme == "https" or (parts.scheme == "http" and loopback)
+            ):
+                raise ValueError(f"OAuthIssuer {name} '{url}' must be an https URL.")
+
+    def provider(self, base_url: str, audience: Sequence[str]) -> Any:
+        """The FastMCP provider of the server at ``base_url``."""
+
+        from fastmcp.server.auth import RemoteAuthProvider
+        from fastmcp.server.auth.providers.jwt import JWTVerifier
+
+        accepted = self.audience
+        if accepted is None:
+            accepted = list(audience)
+        elif not isinstance(accepted, str):
+            accepted = list(accepted)
+        verifier = JWTVerifier(
+            jwks_uri=self.jwks_uri,
+            issuer=self.issuer,
+            algorithm=self.algorithm,
+            required_scopes=list(self.required_scopes),
+            audience=accepted,
+        )
+        return RemoteAuthProvider(
+            token_verifier=verifier,
+            authorization_servers=[self.issuer],
+            base_url=base_url,
+        )
+
+
+def verifies_any_audience(auth: Any) -> bool:
+    """Whether ``auth`` is a JWT check that accepts a token made for another service."""
+
+    from fastmcp.server.auth.providers.jwt import JWTVerifier
+
+    verifier = getattr(auth, "token_verifier", auth)
+    return isinstance(verifier, JWTVerifier) and not verifier.audience
 
 
 class ServerPublication:
@@ -47,12 +110,12 @@ class ServerPublication:
         """Refuse an auth provider whose metadata this application cannot publish."""
 
         base_url = getattr(self.auth, "base_url", None)
-        if base_url is None:
-            return
-        parts = urlsplit(str(base_url))
         origin = getattr(self.owner, "public_origin", None)
-        if not parts.path.rstrip("/").endswith(server_path) or (
-            origin is not None and _origin_of(str(base_url)) != origin
+        if base_url is None and not isinstance(self.auth, OAuthIssuer):
+            return
+        if base_url is not None and (
+            not urlsplit(str(base_url)).path.rstrip("/").endswith(server_path)
+            or (origin is not None and _origin_of(str(base_url)) != origin)
         ):
             raise ValueError(
                 f"MCP server '{self.name}' auth base_url '{base_url}' is not the address of the "
@@ -75,7 +138,10 @@ class ServerPublication:
 
         cached = self._providers.get(public_path)
         if cached is None:
-            provider = copy.copy(self.auth)
+            if isinstance(self.auth, OAuthIssuer):
+                provider = self._issuer_provider(public_path)
+            else:
+                provider = copy.copy(self.auth)
             base_url = getattr(provider, "base_url", None)
             if base_url is not None:
                 from pydantic import AnyHttpUrl
@@ -85,6 +151,20 @@ class ServerPublication:
             routes = tuple(provider.get_routes(mcp_path=public_path))
             cached = self._providers[public_path] = (provider, routes)
         return cached
+
+    def _issuer_provider(self, public_path: str) -> Any:
+        """A provider whose audience is every public URL of this server."""
+
+        # A preserved application is served below the mount paths of its parents.
+        local = next(
+            path for path in sorted(self.mount_paths, key=len, reverse=True)
+            if public_path.endswith(path)
+        )
+        prefix = public_path[: -len(local)]
+        base = str(self.owner.public_origin) + prefix
+        return self.auth.provider(
+            base + self.mount_paths[0], [base + path for path in self.mount_paths]
+        )
 
     def well_known(self, kind: str, local_path: str, public_path: str) -> Any:
         """The metadata app for one resource path of this server, or ``None``."""
@@ -256,4 +336,11 @@ def _at(app: Any, path: str) -> Any:
     return serve
 
 
-__all__ = ["GatedApp", "PolicyGate", "ProviderGate", "ServerPublication"]
+__all__ = [
+    "GatedApp",
+    "OAuthIssuer",
+    "PolicyGate",
+    "ProviderGate",
+    "ServerPublication",
+    "verifies_any_audience",
+]
