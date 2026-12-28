@@ -251,6 +251,38 @@ async def test_a_job_is_taken_before_its_deadline_when_the_better_node_becomes_f
         assert node_of(origin, job_id) == other.network.node_id
 
 
+async def test_a_node_that_becomes_full_during_a_request_is_not_the_better_one_any_more(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(dispatch_module, "WAIT_SECONDS", 60.0)
+    pinned_only = Admission(lambda offer: offer.queue.startswith("node:"))
+    (origin,), (better, other) = cluster(
+        tmp_path, [Load(CALM), Load(LOADED)], networks=[{"admission": pinned_only}, {}]
+    )
+    async with running(origin, better, other):
+        await settled([origin], [better, other])
+        client = other.network.dispatch_client
+        ask = client._offers_from
+        late: list[bool] = []
+
+        async def ask_while_the_better_node_becomes_full(asked, *rest):
+            offers = await ask(asked, *rest)
+            if asked is not None and offers and not late:
+                late.append(True)
+                await submit(origin, "held", queue=f"node:{better.network.node_id}")
+                await eventually(lambda: sees(other, better).resources.slots_free == 0, timeout=15)
+            return offers
+
+        GATES["held"] = asyncio.Event()
+        STARTED["held"] = asyncio.Event()
+        monkeypatch.setattr(client, "_offers_from", ask_while_the_better_node_becomes_full)
+        job_id = await submit(origin, "left")
+        await done(origin, job_id, timeout=15)
+
+        assert late == [True]
+        assert node_of(origin, job_id) == other.network.node_id
+
+
 async def test_two_origins_and_two_runners_run_each_job_once(tmp_path):
     origins, runners = cluster(tmp_path, [Load(CALM), Load(LOADED)], origins=2)
     async with running(*origins, *runners):

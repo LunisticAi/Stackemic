@@ -930,7 +930,6 @@ class DispatchClient:
         queues = [*runtime.config.queues, f"node:{runtime.node_id}"]
         labels = list(runtime.config.labels)
         operations = sorted(self._jobs.routable_operation_ids())
-        nodes = runtime.peers.nodes() if runtime.ledger is not None else ()
         origins = self._origins()
         start = self._cursor % len(origins)
         self._cursor += 1
@@ -983,6 +982,9 @@ class DispatchClient:
                 # admission would share its release key and release the claim as not_claimed.
                 if (name, offer.dispatch_id) in self._admitted:
                     continue
+                # Read the nodes here, not before the request: one that became full during the
+                # request must not make this job wait, because nothing would wake it again.
+                nodes = runtime.peers.nodes() if runtime.ledger is not None else ()
                 if not self._admit(offer, nodes):
                     continue
                 try:
