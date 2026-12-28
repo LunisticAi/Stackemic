@@ -9,7 +9,7 @@ def test_repository_validation_builds_all_client_packages_before_python_tests() 
     root = Path(__file__).resolve().parents[4]
     workflow_path = root / ".github/workflows/reusable-validate.yml"
     workflow = yaml.load(workflow_path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
-    job = workflow["jobs"]["repository-validation"]
+    job = workflow["jobs"]["python-tests"]
     steps = job["steps"]
     names = [step.get("name", "") for step in steps]
 
