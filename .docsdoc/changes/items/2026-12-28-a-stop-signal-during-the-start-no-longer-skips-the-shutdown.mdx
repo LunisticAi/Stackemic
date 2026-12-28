@@ -1,0 +1,17 @@
+---
+title: "A stop signal during the start no longer skips the shutdown"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "01b7de83"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/adapters/sdk/lifespan.py"
+  - "packages/stackemic/tests/unit/test_application_lifespan_coordinator.py"
+commits:
+  - "e965f74e"
+---
+When a stop signal reached an MCP server over stdio directly after its start, the process could end before the plugins and hooks of the application ran their shutdown. A cancelled start now waits for its own shutdown, for at most `shutdown_timeout_seconds`, and logs a warning when that time is not sufficient.

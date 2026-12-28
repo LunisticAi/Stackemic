@@ -1,0 +1,79 @@
+{
+  "base": "005273552f966e191bf95160ff5ab8be6c2d5b20",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "e965f74e53575fce071aa85b46d416a8e916ad45"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/stackemic/src/stackemic/adapters/sdk/lifespan.py": "sha256:d7c4424239d4cc7e0ed95b596868c5c6485165396f4b857bbc2d3c5b1b9cd2d1",
+    "packages/stackemic/tests/unit/test_application_lifespan_coordinator.py": "sha256:044eff84ab25a411a6e1436a7235df4b776a91a734a0ed656d3d93a067eff9a7"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "e965f74e53575fce071aa85b46d416a8e916ad45"
+      ],
+      "commits": [
+        "e965f74e"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-stop-signal-during-the-start-no-longer-skips-the-shutdown.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/adapters/sdk/lifespan.py",
+        "packages/stackemic/tests/unit/test_application_lifespan_coordinator.py"
+      ],
+      "title": "A stop signal during the start no longer skips the shutdown"
+    }
+  ],
+  "head": "e965f74e53575fce071aa85b46d416a8e916ad45",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:b1421631f7a74e7b3b1b607083a35ee742e047bc4feb53b8712b23bd5ab53dd2",
+    "patch:c4f40101e3df8aa98564506acb1eb1e0ac85ca78058bf16ecfe91794158e62f7"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/05-application-graph": "unaffected",
+    "developer/02-extensions/01-author-extensions": "unaffected",
+    "developer/02-extensions/02-sdk-reference": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/13-endpoint-projections": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}
