@@ -53,6 +53,31 @@ def apply_exception_handlers(instance: Any, app: Any) -> None:
         app.add_exception_handler(exc_type, handler)
 
 
+# The request headers of the generated clients and of MCP clients.
+_CORS_REQUEST_HEADERS = (
+    "Authorization",
+    "Content-Type",
+    "X-Request-ID",
+    "X-API-Key",
+    "Idempotency-Key",
+    "Last-Event-ID",
+    "Mcp-Method",
+    "Mcp-Name",
+    "Mcp-Protocol-Version",
+    "Mcp-Session-Id",
+)
+# The response headers that those clients read. A browser hides the others from a page.
+_CORS_RESPONSE_HEADERS = (
+    "Content-Disposition",
+    "ETag",
+    "Location",
+    "Mcp-Session-Id",
+    "Retry-After",
+    "WWW-Authenticate",
+    "X-Request-ID",
+)
+
+
 def apply_cors(instance: Any, app: Any) -> None:
     if instance.cors is False or instance.cors is None:
         return
@@ -75,10 +100,8 @@ def apply_cors(instance: Any, app: Any) -> None:
         "allow_methods",
         ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     )
-    allow_headers = instance.cors.get(
-        "allow_headers",
-        ["Authorization", "Content-Type", "X-Request-ID", "X-API-Key"],
-    )
+    allow_headers = instance.cors.get("allow_headers", _CORS_REQUEST_HEADERS)
+    expose_headers = instance.cors.get("expose_headers", _CORS_RESPONSE_HEADERS)
 
     app.add_middleware(
         CORSMiddleware,
@@ -86,6 +109,7 @@ def apply_cors(instance: Any, app: Any) -> None:
         allow_credentials=allow_credentials,
         allow_methods=allow_methods,
         allow_headers=allow_headers,
+        expose_headers=expose_headers,
     )
 
 

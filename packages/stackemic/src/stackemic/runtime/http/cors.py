@@ -1,9 +1,16 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
+
+_ORIGIN = b"access-control-allow-origin"
+_CREDENTIALS = b"access-control-allow-credentials"
+_EXPOSE = b"access-control-expose-headers"
 
 
 class CORSMiddleware:
+    """Let the pages of the named origins call the application and read its answers."""
+
     def __init__(
         self,
         app: Any,
@@ -12,12 +19,14 @@ class CORSMiddleware:
         allow_credentials: bool = False,
         allow_methods: list[str] | tuple[str, ...] = (),
         allow_headers: list[str] | tuple[str, ...] = (),
+        expose_headers: list[str] | tuple[str, ...] = (),
     ) -> None:
         self.app = app
         self.allow_origins = tuple(str(origin) for origin in allow_origins)
         self.allow_credentials = allow_credentials
         self.allow_methods = tuple(str(method).upper() for method in allow_methods)
         self.allow_headers = tuple(str(header) for header in allow_headers)
+        self.expose_headers = tuple(str(header) for header in expose_headers)
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
         if scope.get("type") != "http":
@@ -29,35 +38,69 @@ class CORSMiddleware:
             for key, value in scope.get("headers", [])
         }
         origin = headers.get("origin")
-        if origin not in self.allow_origins:
-            await self.app(scope, receive, send)
-            return
-
-        if scope.get("method") == "OPTIONS" and "access-control-request-method" in headers:
-            await self._send_preflight(origin, send)
+        allowed = origin if origin in self.allow_origins else None
+        if (
+            allowed is not None
+            and scope.get("method") == "OPTIONS"
+            and "access-control-request-method" in headers
+        ):
+            await self._send_preflight(allowed, send)
             return
 
         async def send_with_cors(message: Any) -> None:
             if message.get("type") == "http.response.start":
-                response_headers = list(message.get("headers", []))
-                response_headers.append((b"access-control-allow-origin", origin.encode("latin-1")))
-                if self.allow_credentials:
-                    response_headers.append((b"access-control-allow-credentials", b"true"))
-                message = {**message, "headers": response_headers}
+                message = {
+                    **message,
+                    "headers": self._response_headers(message.get("headers", ()), allowed),
+                }
             await send(message)
 
         await self.app(scope, receive, send_with_cors)
 
+    def _response_headers(
+        self, headers: Iterable[tuple[bytes, bytes]], origin: str | None
+    ) -> list[tuple[bytes, bytes]]:
+        result = _vary_on_origin(headers)
+        if origin is None:
+            return result
+        # A browser refuses an answer with two origin values, so this rule replaces the
+        # value that a mounted application set.
+        rule = self._origin_headers(origin)
+        if self.expose_headers:
+            rule.append((_EXPOSE, ", ".join(self.expose_headers).encode("latin-1")))
+        replaced = {_ORIGIN, _CREDENTIALS, _EXPOSE}
+        return [item for item in result if item[0].lower() not in replaced] + rule
+
+    def _origin_headers(self, origin: str) -> list[tuple[bytes, bytes]]:
+        headers = [(_ORIGIN, origin.encode("latin-1"))]
+        if self.allow_credentials:
+            headers.append((_CREDENTIALS, b"true"))
+        return headers
+
     async def _send_preflight(self, origin: str, send: Any) -> None:
         response_headers = [
-            (b"access-control-allow-origin", origin.encode("latin-1")),
+            *self._origin_headers(origin),
             (b"access-control-allow-methods", ", ".join(self.allow_methods).encode("latin-1")),
+            (b"vary", b"Origin"),
         ]
         if self.allow_headers:
             response_headers.append(
                 (b"access-control-allow-headers", ", ".join(self.allow_headers).encode("latin-1"))
             )
-        if self.allow_credentials:
-            response_headers.append((b"access-control-allow-credentials", b"true"))
         await send({"type": "http.response.start", "status": 200, "headers": response_headers})
         await send({"type": "http.response.body", "body": b""})
+
+
+def _vary_on_origin(headers: Iterable[tuple[bytes, bytes]]) -> list[tuple[bytes, bytes]]:
+    """Add ``Origin`` to ``Vary``, so a cache keeps the answers of two origins apart."""
+
+    kept: list[tuple[bytes, bytes]] = []
+    names: list[bytes] = []
+    for name, value in headers:
+        if name.lower() == b"vary":
+            names.extend(part.strip() for part in value.split(b",") if part.strip())
+        else:
+            kept.append((name, value))
+    if not {b"*", b"origin"} & {name.lower() for name in names}:
+        names.append(b"Origin")
+    return [*kept, (b"vary", b", ".join(names))]
