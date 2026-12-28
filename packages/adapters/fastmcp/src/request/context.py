@@ -2,19 +2,44 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, cast
 
 from stackemic.core.context.values import Ctx, to_ctx
+from stackemic.core.errors import StackemicError
 
 from ..runtime.state import MCPSessionState
+from .roots import _accepted
 from .transport import mcp_request_state
 
 
 class MCPWorkspacesManager:
     """Read-only view of the workspace roots carried by the current MCP request."""
 
-    def __init__(self, workspace_paths: list[str]) -> None:
+    def __init__(
+        self, workspace_paths: list[str], trusted_roots: tuple[Path, ...] | None = ()
+    ) -> None:
         self._workspace_paths = tuple(dict.fromkeys(workspace_paths))
+        # The roots that a path argument must stay inside; None when unrestricted.
+        self._trusted_roots = trusted_roots
+
+    def resolve(self, path: str | Path) -> Path:
+        """Return the real path of one absolute path argument that this request may use.
+
+        Over HTTP it must stay inside ``workspace_roots`` of the server, after ``..`` and
+        symbolic links are resolved. Raises ``StackemicError`` 403 otherwise.
+        """
+
+        candidate = Path(path)
+        if candidate.is_absolute():
+            accepted = _accepted(candidate.resolve(), self._trusted_roots)
+            if accepted is not None:
+                return accepted
+        raise StackemicError(
+            "The path is not inside a workspace that this server accepts.",
+            status=403,
+            code="workspace_path_refused",
+        )
 
     @property
     def enabled(self) -> bool:
@@ -65,6 +90,7 @@ def build_mcp_ctx(
     mapping: Any,
     request_context: Any,
     current_workspace_path: str | None = None,
+    trusted_roots: tuple[Path, ...] | None = (),
 ) -> Ctx:
     if mapping is None:
         return disabled_mcp_context()
@@ -74,7 +100,7 @@ def build_mcp_ctx(
         if current_workspace_path is not None
         else [_root_workspace_path(root) for root in roots]
     )
-    workspaces = MCPWorkspacesManager(workspace_paths)
+    workspaces = MCPWorkspacesManager(workspace_paths, trusted_roots)
     session_state = getattr(request_context, "session_state", None)
     if not isinstance(session_state, MCPSessionState):
         session_state = MCPSessionState.disabled(

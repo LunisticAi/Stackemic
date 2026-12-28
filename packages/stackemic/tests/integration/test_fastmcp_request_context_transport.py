@@ -294,16 +294,22 @@ async def test_real_streamable_http_transport_uses_fallback_but_roots_override_i
 @pytest.mark.parametrize("token", [None, "wrong-token"])
 async def test_standard_adapter_rejects_missing_or_wrong_streamable_http_bearer(token) -> None:
     app = _runtime()
+    headers = {"accept": "application/json, text/event-stream"}
+    if token is not None:
+        headers["authorization"] = f"Bearer {token}"
 
     async with app.app.router.lifespan_context(app.app):
-        async with _client(
-            app,
-            transport="streamable-http",
-            token=token,
-            correlation="denied",
-        ) as client:
-            with pytest.raises(Exception, match="Authentication required"):
-                await client.call_tool("requestcontextsurface_inspect", {})
+        async with httpx2.AsyncClient(
+            transport=httpx2.ASGITransport(app=app.app), base_url="http://testserver"
+        ) as http:
+            response = await http.post(
+                "/mcp/default",
+                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                headers=headers,
+            )
+
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"].startswith("Bearer")
 
 
 @pytest.mark.integration

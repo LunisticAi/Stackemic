@@ -15,7 +15,11 @@ from stackemic.adapters.sdk import (
 from stackemic.transport.routes import path_parameter_names
 
 from ..request.context import build_mcp_ctx
-from ..request.roots import configured_workspace_roots, resolve_mcp_workspace_path
+from ..request.roots import (
+    configured_workspace_roots,
+    resolve_mcp_workspace_path,
+    trusted_workspace_roots,
+)
 from ..request.transport import (
     build_mcp_transport_request,
     extract_mcp_headers,
@@ -123,6 +127,11 @@ async def _invoke(
         current_workspace_path=str(request_workspace_path)
         if request_workspace_path is not None
         else None,
+        trusted_roots=trusted_workspace_roots(
+            request_context,
+            str(getattr(request_context, "transport", "") or ""),
+            configured_workspace_roots(ctx, str(getattr(mapping, "server", "") or "")),
+        ),
     )
     request_state = mcp_request_state(request_context)
     if request_workspace_path is not None:
