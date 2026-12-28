@@ -1,0 +1,17 @@
+---
+title: "Concurrent requests can read one in-memory SQLite database"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "2b9e74e0"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/databases/sqlite.py"
+  - "packages/stackemic/tests/integration/test_sqlite_concurrency.py"
+commits:
+  - "9c89a78d"
+---
+With `SQLite(":memory:")`, two requests that ran the same query at the same time could get wrong rows, an authentication error, or stop the Python process. Each request now gets its own rows. File databases were not affected.

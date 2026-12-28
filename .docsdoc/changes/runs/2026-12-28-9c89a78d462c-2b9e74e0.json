@@ -1,0 +1,70 @@
+{
+  "base": "",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "9c89a78d462c276a75dd77764be8604cbc975f27"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/stackemic/src/stackemic/databases/sqlite.py": "sha256:6a403b7b77e4eddfd8e49a299c89b901232a2072f90c7693a315f60ab6e939df",
+    "packages/stackemic/tests/integration/test_sqlite_concurrency.py": "sha256:3049bcc30deddc43ab57448ba942fa1059224b4d92c4748ccb83cb2830742cb3"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "9c89a78d462c276a75dd77764be8604cbc975f27"
+      ],
+      "commits": [
+        "9c89a78d"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-concurrent-requests-can-read-one-in-memory-sqlite-database.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/databases/sqlite.py",
+        "packages/stackemic/tests/integration/test_sqlite_concurrency.py"
+      ],
+      "title": "Threads read one in-memory SQLite database at the same time"
+    }
+  ],
+  "head": "9c89a78d462c276a75dd77764be8604cbc975f27",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:42512a60ce0995af5e17b2a857185393d1c10fffc363048f4b27848a20241f7b",
+    "patch:98ab8b99aa481e9556fd3b1a055c94c157110865b334c34fc0400ea2a4004d9b"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/05-sqlite-options": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/11-schema-management": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}
