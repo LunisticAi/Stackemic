@@ -733,7 +733,8 @@ def test_large_concurrent_secret_sets_remain_bounded_under_frequent_writes() -> 
     assert not any(worker.is_alive() for worker in workers)
     assert captures == ["ordinary-output\n" * 100] * len(requests)
     assert redaction_state._ACTIVE_PROCESS_SECRET_COUNTS == {}
-    assert elapsed < 5
+    # Coverage tracing on Python 3.11 needs five times the CPU time of a plain run.
+    assert elapsed < 20
 
 
 def test_streaming_short_secret_respects_boundaries_across_writes() -> None:

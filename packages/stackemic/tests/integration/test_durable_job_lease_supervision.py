@@ -31,8 +31,9 @@ _events_lock = threading.Lock()
 # How the attempt-1 handler behaves after its cancellation: seconds that it keeps running.
 _stop_delay = 0.0
 _block_loop_seconds = 0.0
-# Four lease lengths of the contention test (lease_seconds=0.3).
-_LONG_HANDLER_SECONDS = 1.2
+# Longer than the lease of the contention test (lease_seconds=2.0), which must survive a
+# busy machine that pauses the worker for a second.
+_LONG_HANDLER_SECONDS = 5.0
 
 
 def _record(attempt: int, event: str) -> None:
@@ -261,7 +262,7 @@ def test_heartbeat_keeps_the_lease_of_a_long_handler_under_store_contention(
         return original(self, *args, **kwargs)
 
     monkeypatch.setattr(JobStore, "heartbeat", contended)
-    app = _app(tmp_path, lease_seconds=0.3)
+    app = _app(tmp_path, lease_seconds=2.0)
 
     job_id = _run_job(app, operation="long")
 

@@ -24,6 +24,8 @@ from ._network_helpers import (
 
 pytestmark = [pytest.mark.slow, pytest.mark.integration]
 
+# A machine with four cores needs more than two minutes when it also measures coverage.
+CONVERGENCE_SECONDS = 300.0
 NODES = 60
 VIEW = 4
 OPEN_FILES = 4096
@@ -149,7 +151,7 @@ async def test_sixty_nodes_converge_with_bounded_sessions(tmp_path):
             started.append(app)
 
         try:
-            await eventually(lambda: views_hold(apps), timeout=120.0, interval=0.25)
+            await eventually(lambda: views_hold(apps), timeout=CONVERGENCE_SECONDS, interval=0.25)
         except AssertionError as error:
             raise AssertionError(describe(apps)) from error
 
@@ -157,7 +159,9 @@ async def test_sixty_nodes_converge_with_bounded_sessions(tmp_path):
             write_note(app, f"note-{index}")
         try:
             await eventually(
-                lambda: all(note_count(app) == NODES for app in apps), timeout=120.0, interval=0.25
+                lambda: all(note_count(app) == NODES for app in apps),
+                timeout=CONVERGENCE_SECONDS,
+                interval=0.25,
             )
         except AssertionError as error:
             raise AssertionError(f"{describe_notes(apps)}; {describe(apps)}") from error
@@ -169,12 +173,14 @@ async def test_sixty_nodes_converge_with_bounded_sessions(tmp_path):
         gone = {app.network.node_id for app in stopped}
         await eventually(
             lambda: all(len(targets(app)) == VIEW and not targets(app) & gone for app in alive),
-            timeout=120.0,
+            timeout=CONVERGENCE_SECONDS,
             interval=0.25,
         )
         write_note(alive[0], "after the loss")
         await eventually(
-            lambda: all(note_count(app) == NODES + 1 for app in alive), timeout=120.0, interval=0.25
+            lambda: all(note_count(app) == NODES + 1 for app in alive),
+            timeout=CONVERGENCE_SECONDS,
+            interval=0.25,
         )
     finally:
         for app in started:
