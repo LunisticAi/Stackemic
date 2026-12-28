@@ -11,9 +11,11 @@ from __future__ import annotations
 import inspect
 import re
 import warnings
-from collections.abc import Mapping, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
+from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Literal, cast
 from urllib.parse import urlsplit
 
@@ -37,7 +39,10 @@ from stackemic.adapters.sdk import (
     stack_documentation_instructions,
 )
 from stackemic.adapters.sdk.mcp_names import MCPNameWarning, mcp_name_problem
+from stackemic.adapters.sdk.mounts import mount_application
+from stackemic.runtime.http.host_guard import HostGuardMiddleware
 from stackemic.runtime.http.public_origin import public_base_url
+from stackemic.runtime.http.well_known import WellKnownMiddleware
 
 from ..config import _ServerTransportConfig
 from ..content import MCPToolContentPolicy, ToolContentSnapshotStore
@@ -347,6 +352,72 @@ class FastMCPEntrypointRegistry:
         if show_banner is not None:
             options["show_banner"] = show_banner
         return options
+
+    def public_app(self, *names: str) -> Any:
+        """An ASGI app that serves only the named servers and their metadata.
+
+        No name means each server with an HTTP transport. It has no HTTP route and no
+        runtime tool of the application.
+        """
+
+        from starlette.applications import Starlette
+
+        selected = names or tuple(
+            name
+            for name, config in self._transports.items()
+            if _HTTP_TRANSPORTS.intersection(config.transports)
+        )
+        mounts: list[tuple[str, Any]] = []
+        publications: list[ServerPublication] = []
+        own_host_policy: set[str] = set()
+        for name in selected:
+            server = self._server(name)
+            config = self._transports[name]
+            endpoints = [
+                (transport, endpoint.path)
+                for transport, endpoint in _client_transports(config, name).items()
+                if transport in _HTTP_TRANSPORTS and endpoint.path is not None
+            ]
+            if not endpoints:
+                raise ValueError(f"FastMCP server '{name}' has no HTTP transport to publish.")
+            publication = self._publications[name]
+            publications.append(publication)
+            http_config = _hardened_config(config, self._max_body_bytes(), self._instance)
+            for transport, path in endpoints:
+                app = _transport_app(server, transport, http_config)
+                mounts.append((path, publication.gate(app)))
+                if any(option in config.http_app_options for option in _HOST_POLICY_OPTIONS):
+                    own_host_policy.add(path)
+        if not mounts:
+            raise ValueError("No FastMCP server has an HTTP transport to publish.")
+
+        @asynccontextmanager
+        async def lifespan(_app: Any) -> AsyncIterator[None]:
+            async with AsyncExitStack() as stack:
+                for _path, app in mounts:
+                    await stack.enter_async_context(app.lifespan(app))
+                yield
+
+        public = Starlette(lifespan=lifespan)
+        for path, app in sorted(mounts, key=lambda item: len(item[0]), reverse=True):
+            mount_application(public, path, app)
+
+        def resolve(kind: str, local_path: str, public_path: str) -> Any:
+            for publication in publications:
+                target = publication.well_known(kind, local_path, public_path)
+                if target is not None:
+                    return target
+            return None
+
+        view = SimpleNamespace(
+            public_origin=getattr(self._instance, "public_origin", None),
+            allowed_hosts=getattr(self._instance, "allowed_hosts", ()),
+            _own_host_policy_paths=own_host_policy,
+            _well_known_resolvers=[resolve],
+        )
+        public.add_middleware(WellKnownMiddleware, instance=view)
+        public.add_middleware(HostGuardMiddleware, instance=view)
+        return public
 
     def _gated_options(self, name: str, options: Mapping[str, Any]) -> dict[str, Any]:
         """HTTP app options of a native launch of one server."""
