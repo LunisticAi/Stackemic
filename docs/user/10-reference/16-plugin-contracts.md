@@ -223,7 +223,7 @@ Every field of `PluginContribution` is optional. Most take a tuple of items.
 A wrong item type or a missing requirement stops startup. Example:
 `Plugin requirement missing for 'need' in scope 'app': plugin='x'. Add X().`
 Node network state and typed options (`ConfiguredPlugin`):
-[Extension SDK reference](../../developer/02-extensions/02-sdk-reference.md).
+see the developer page "Extension SDK reference".
 
 ## Know what a stack scope limits
 

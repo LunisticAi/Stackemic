@@ -1,0 +1,18 @@
+---
+title: "Serve selected MCP servers on their own listener"
+category: added
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "e275137c"
+group: "g4"
+templates:
+  - "user/08-adapters/03-fastmcp"
+sources:
+  - "packages/adapters/fastmcp/src/runtime/entrypoints.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_public_app.py"
+commits:
+  - "029bd5f4"
+---
+api.fastmcp.public_app(...) returns an ASGI app with only the named servers and their metadata, without REST routes or runtime tools.

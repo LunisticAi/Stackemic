@@ -1,0 +1,19 @@
+---
+title: "Result snapshots follow the caller"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "e275137c"
+group: "g6"
+templates:
+  - "user/08-adapters/03-fastmcp"
+sources:
+  - "packages/adapters/fastmcp/src/content.py"
+  - "packages/adapters/fastmcp/src/request/transport.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_tool_content.py"
+commits:
+  - "0bd3d439"
+---
+A refreshed token keeps the snapshots of the same subject. Without a subject, such as with a Stackemic JWT, a new token starts with no snapshots.

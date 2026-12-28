@@ -1,0 +1,384 @@
+{
+  "base": "98951480580e9d2b06c8665cd295943a1c95452b",
+  "baseline": false,
+  "confirmed_templates": {
+    "user/03-guides/06-remote-mcp": "The template already describes these changes; it was written in this branch.",
+    "user/07-plugins/02-auth": "The template already describes these changes; it was written in this branch.",
+    "user/08-adapters/03-fastmcp": "The template already describes these changes; it was written in this branch.",
+    "user/09-operate/02-security": "The template already describes these changes; it was written in this branch.",
+    "user/09-operate/03-production": "The template already describes these changes; it was written in this branch.",
+    "user/09-operate/08-troubleshooting": "The template already describes these changes; it was written in this branch.",
+    "user/10-reference/13-endpoint-projections": "The template already describes these changes; it was written in this branch."
+  },
+  "covered_commits": [
+    "029bd5f4fee0494db6426a050a50bcd0994961fb",
+    "0bd3d439ec250b38aabfb295437a1cd3df34171d",
+    "0eaf5ff1b271c65f7cd59cb59112cf3492f84ea6",
+    "143be715ad9e7e9b6f4a81d6faab811a3c82d1c8",
+    "5d90697a209bcf25394487d36ef3984d97de481f",
+    "735655b5ebbcf46aaf3c25c7880a8e204bfc74e0",
+    "8c92c7fda338aea974ecf3195cb7b7cf730122f6",
+    "961f507fea2f81fdd71c7fd45559f9be7069dcfa",
+    "a5bd4ceb303982ca3370ecd7655003e4dea3e5d0",
+    "b0f901e459c67ad46d17948ed13e84162877a45a",
+    "dc1b7b52b93fbf87bc98f4d0585981b667e42455",
+    "dd873726fdb5f99a001adb04b2c1e259268d9265",
+    "e86afeafb9b837876986651502d4e68058e6bcc6",
+    "eff606be274a545e63eaad4fad59d8bb761a6483"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/adapters/fastmcp/src/__init__.py": "sha256:2b657b42fc25bdcedca3202749bf005a6d88c4ebda7045773b28d4ba160e57e6",
+    "packages/adapters/fastmcp/src/content.py": "sha256:ca95d343c466041f6e491944d159e0436eacbfd6e3111b451ea3729c7ed5bfb6",
+    "packages/adapters/fastmcp/src/request/context.py": "sha256:6bffe096c510d665b2fc105fd2a67f358dcad064b48489ee1317f6586741ee57",
+    "packages/adapters/fastmcp/src/request/roots.py": "sha256:d25a4f35d7b7418d8b5a791a7c9099c95332165871a1513bde5ea0eb0e1a2c98",
+    "packages/adapters/fastmcp/src/request/transport.py": "sha256:ebe1f161e4ac9f1456abff626ac0e34b9b72eb19d3a5bb0c2853405d24be8b07",
+    "packages/adapters/fastmcp/src/runtime/bundle.py": "sha256:3ed0680db814b6493c64f3fc1b0b17b3893b1a92b9b34645686c79bdbcb91535",
+    "packages/adapters/fastmcp/src/runtime/entrypoints.py": "sha256:0e9014ba411102c01a7018ac12de0ba2542f0fda32c09e1cd9dba040b9648384",
+    "packages/adapters/fastmcp/src/runtime/publication.py": "sha256:1c9c1db0e8594c861aa4dffaf0097acb6e305adfe62164f6bbcfc4f52872dd82",
+    "packages/adapters/fastmcp/src/runtime/refresh.py": "sha256:7f0d15ac6e389953ebd0f21619ee458369beaf4a06bac4f1031a7e77750e4ef7",
+    "packages/adapters/fastmcp/src/runtime/resources.py": "sha256:cb59237f4b702438e8f924230ed6a57eb8a13415953d4c79bab08277bc8b1208",
+    "packages/adapters/fastmcp/src/runtime/server.py": "sha256:b4598e45bfe12ac8a47d9f9c01d48288cb24c9df42a69a8bc0bdf29dd779ade0",
+    "packages/adapters/fastmcp/src/runtime/servers.py": "sha256:2378b7e813a5f2f9bccf0e3ae221b68176b5cb2ec6cf5bf2e5231b53184a06b6",
+    "packages/adapters/fastmcp/src/runtime/tools.py": "sha256:bede0ffc81d7cd5be95280c2488f951f17db3e6a6f47842a522e2da44086b6df",
+    "packages/adapters/fastmcp/tests/_issuer.py": "sha256:27d8939260b6572ea306ed440964582aabe806a1e5f99d38c6897d6c018b71fb",
+    "packages/adapters/fastmcp/tests/test_fastmcp_connection_auth.py": "sha256:05c1fdf94666beaaa3fd174bda8a5ef1f9438e031fb528803e65f767753d4ce9",
+    "packages/adapters/fastmcp/tests/test_fastmcp_entrypoints.py": "sha256:c13a4c773b16cf0f6a9c765a505fdb6ec5b1d1a6a1b652125827692f1f078e7a",
+    "packages/adapters/fastmcp/tests/test_fastmcp_external_identity.py": "sha256:0f06bfc00424b5ccae8bf96b7aa901ae6b05b1c9baf3d2ad6bb7150fb31a273c",
+    "packages/adapters/fastmcp/tests/test_fastmcp_oauth_metadata.py": "sha256:4c19afa57bfae04149f68ba41e4b645dd4e69c2e342f62062ebadaad56a15e58",
+    "packages/adapters/fastmcp/tests/test_fastmcp_oauth_sign_in.py": "sha256:7c4a5e626fc4a8ff793931acd5863a9f09e825d06b4916f1bfb329431cf50378",
+    "packages/adapters/fastmcp/tests/test_fastmcp_public_app.py": "sha256:89c7f062f6b6d069be66a005c1626cf5f6707fee4a58a44843a3f40752edec16",
+    "packages/adapters/fastmcp/tests/test_fastmcp_public_origin.py": "sha256:029f0de5c0ace6ab51fa094add0facc8ded7e36e3258d0eb9c701e3cc68c5516",
+    "packages/adapters/fastmcp/tests/test_fastmcp_tool_content.py": "sha256:7330d942b7799a02a56ad136920d8292088e53482e6928ff95b12ecf0961f053",
+    "packages/adapters/fastmcp/tests/test_fastmcp_workspace_paths.py": "sha256:20181792d928529a56ce4c0f47b37d5e51b30278434075094c3c24e40e2ced19",
+    "packages/plugins/auth/src/__init__.py": "sha256:aaf9ef5dfc745f4336865738abd5e3bd34b96c3c6a5c05cb39ddd2f07d282bb2",
+    "packages/plugins/auth/src/config.py": "sha256:282a416d36af17bdf02f2dfc16b9d5f59ae97513389a5d00d39440a7af4158c9",
+    "packages/plugins/auth/src/runtime.py": "sha256:d25600ef034de9e0a5230e12657bee52183a3bc90e89ed16eda85423b7bab369",
+    "packages/stackemic/src/stackemic/adapters/sdk/__init__.py": "sha256:2ce21c146e88c48566187c06aab4fc876f6d68b032ba2e4cc053c48181ec9d85",
+    "packages/stackemic/src/stackemic/adapters/sdk/output.py": "sha256:44a032e6d79b3964caeea6762ef03e869f069006163d52ff27223a96d4c31881",
+    "packages/stackemic/src/stackemic/adapters/sdk/well_known.py": "sha256:cbd7a2ce23aecccbab113366c02e3b25dd1227ce6fdc6e4d2091ac77dbc4f61f",
+    "packages/stackemic/src/stackemic/runtime/boot/app/adapter_outputs.py": "sha256:35883293e127e5f48d8d3af7cae414b4cb41fc1c6054f48f1d09771dab94323b",
+    "packages/stackemic/src/stackemic/runtime/boot/app/applications.py": "sha256:13dbaab4ad1c737d50e43ae0b8560080d3c36aa1b6252b002c1b140eabd7a4eb",
+    "packages/stackemic/src/stackemic/runtime/boot/orchestrator.py": "sha256:d7879c46003d725e91331c0f20f95d47309f243b7e943a95675c84860038f30b",
+    "packages/stackemic/src/stackemic/runtime/http/host_guard.py": "sha256:8a595241023dcb09de11fc1b9d9a7cccc182a7ef58ffb03c3d8bb2331593d8e2",
+    "packages/stackemic/src/stackemic/runtime/http/public_origin.py": "sha256:89008fb6b6ebd6b81caf472d1522216d6b2bbd28246e3bf89b6368e66d31020e",
+    "packages/stackemic/src/stackemic/runtime/http/well_known.py": "sha256:ac9ee7f051c2fb76ac48e0a08bfe3279271cceac457946ab106749a6e4d0240b",
+    "packages/stackemic/src/stackemic/runtime/serve/execution/executor.py": "sha256:b22c31e42a2a1fee2e67d5ce408546fcc1bec035ad511970efbee2ad2da4615e",
+    "packages/stackemic/src/stackemic/runtime/serve/startup_report.py": "sha256:0a3a055ece0269b3b3cc1669d2f0a91b2cd82e62f7fd4b0380b0cca723f65879",
+    "packages/stackemic/src/stackemic/runtime/stackemic.py": "sha256:e83e87ef824b0aeac0bb87e22e53a34d36090632535299efbd0fb6e35ee2b274",
+    "packages/stackemic/src/stackemic/tooling/commands/run.py": "sha256:b426866453bada532e8b4cb8abec03baff12141d3abcdf66afe330990ff5b6db",
+    "packages/stackemic/src/stackemic/transport/request.py": "sha256:b7366fe055e81dba41b5083fce3fefd3b0b79a7e20d27fe29ba1a38df87f294b",
+    "packages/stackemic/tests/integration/test_auth_policy_identity.py": "sha256:d83864fcda028a03da5f611b732090c0e8f617b7bf4665b537ef207aa56ace9d",
+    "packages/stackemic/tests/integration/test_fastmcp_request_context_transport.py": "sha256:64c5c8e28c49ac62f1aea565c2d79bb193861c6803d1a68092d079f71561834a",
+    "packages/stackemic/tests/integration/test_host_policy.py": "sha256:eca34d28a3c812444f41bd370e2d9ba9f8d8b97ff4faf013df7157907dd67056",
+    "packages/stackemic/tests/integration/test_installed_mcp_private_bridge.py": "sha256:265440c29e5bc4b24e59e1a1ed3950d70c76fce33d03ce06e6383ca4d774c9ec",
+    "packages/stackemic/tests/unit/test_public_origin.py": "sha256:280cd9b24eb2d6efe020fe35b5f5377f607e739981d3df0677fc3ae53ec1881c",
+    "packages/stackemic/tests/unit/test_run_server_discovery.py": "sha256:00191611e9845234a418bd2439aa4bc2ea790ca251dd170788b25a10ee85d5c6",
+    "packages/stackemic/tests/unit/test_startup_report.py": "sha256:7169f8a26aa0bfe6ae2a2579b1f24cc4a3ab83f0c7123c7c206a62682b125b07",
+    "tools/check_docs_topology.py": "sha256:65582705fbf8dd981a9792996ad21dfff94c77a4f0fdd739e5b9d05869d17692"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "143be715ad9e7e9b6f4a81d6faab811a3c82d1c8",
+        "a5bd4ceb303982ca3370ecd7655003e4dea3e5d0",
+        "b0f901e459c67ad46d17948ed13e84162877a45a"
+      ],
+      "commits": [
+        "143be715",
+        "a5bd4ceb",
+        "b0f901e4"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-set-the-public-address-once-with-public-origin-and-allowed-h.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/tests/test_fastmcp_entrypoints.py",
+        "packages/stackemic/src/stackemic/adapters/sdk/output.py",
+        "packages/stackemic/src/stackemic/runtime/boot/app/adapter_outputs.py",
+        "packages/stackemic/src/stackemic/runtime/boot/app/applications.py",
+        "packages/stackemic/src/stackemic/runtime/boot/orchestrator.py",
+        "packages/stackemic/src/stackemic/runtime/http/host_guard.py",
+        "packages/stackemic/src/stackemic/runtime/http/public_origin.py",
+        "packages/stackemic/src/stackemic/runtime/stackemic.py",
+        "packages/stackemic/tests/integration/test_host_policy.py",
+        "packages/stackemic/tests/unit/test_public_origin.py"
+      ],
+      "title": "One public origin and a host rule for every route"
+    },
+    {
+      "commit_shas": [
+        "8c92c7fda338aea974ecf3195cb7b7cf730122f6",
+        "dd873726fdb5f99a001adb04b2c1e259268d9265"
+      ],
+      "commits": [
+        "8c92c7fd",
+        "dd873726"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-protected-mcp-servers-answer-401-before-mcp-starts.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/runtime/entrypoints.py",
+        "packages/adapters/fastmcp/src/runtime/publication.py",
+        "packages/adapters/fastmcp/src/runtime/refresh.py",
+        "packages/adapters/fastmcp/src/runtime/server.py",
+        "packages/adapters/fastmcp/src/runtime/servers.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_connection_auth.py",
+        "packages/stackemic/src/stackemic/adapters/sdk/output.py",
+        "packages/stackemic/src/stackemic/runtime/boot/app/adapter_outputs.py",
+        "packages/stackemic/src/stackemic/runtime/serve/execution/executor.py",
+        "packages/stackemic/tests/integration/test_auth_policy_identity.py",
+        "packages/stackemic/tests/integration/test_installed_mcp_private_bridge.py"
+      ],
+      "title": "Protected MCP servers answer 401 before MCP starts"
+    },
+    {
+      "commit_shas": [
+        "5d90697a209bcf25394487d36ef3984d97de481f",
+        "e86afeafb9b837876986651502d4e68058e6bcc6"
+      ],
+      "commits": [
+        "5d90697a",
+        "e86afeaf"
+      ],
+      "id": "g3",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-mcp-servers-accept-oauth-sign-in.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/__init__.py",
+        "packages/adapters/fastmcp/src/runtime/bundle.py",
+        "packages/adapters/fastmcp/src/runtime/entrypoints.py",
+        "packages/adapters/fastmcp/src/runtime/publication.py",
+        "packages/adapters/fastmcp/src/runtime/servers.py",
+        "packages/adapters/fastmcp/tests/_issuer.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_oauth_metadata.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_public_origin.py",
+        "packages/stackemic/src/stackemic/adapters/sdk/__init__.py",
+        "packages/stackemic/src/stackemic/adapters/sdk/well_known.py",
+        "packages/stackemic/src/stackemic/runtime/boot/app/adapter_outputs.py",
+        "packages/stackemic/src/stackemic/runtime/boot/app/applications.py",
+        "packages/stackemic/src/stackemic/runtime/http/well_known.py"
+      ],
+      "title": "OAuth sign-in for MCP servers and safe server definitions"
+    },
+    {
+      "commit_shas": [
+        "029bd5f4fee0494db6426a050a50bcd0994961fb"
+      ],
+      "commits": [
+        "029bd5f4"
+      ],
+      "id": "g4",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-serve-selected-mcp-servers-on-their-own-listener.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/runtime/entrypoints.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_public_app.py"
+      ],
+      "title": "A listener that serves only selected MCP servers"
+    },
+    {
+      "commit_shas": [
+        "eff606be274a545e63eaad4fad59d8bb761a6483"
+      ],
+      "commits": [
+        "eff606be"
+      ],
+      "id": "g5",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-run-endpoints-as-the-user-of-an-external-token.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/request/transport.py",
+        "packages/adapters/fastmcp/src/runtime/resources.py",
+        "packages/adapters/fastmcp/src/runtime/tools.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_external_identity.py",
+        "packages/plugins/auth/src/__init__.py",
+        "packages/plugins/auth/src/config.py",
+        "packages/plugins/auth/src/runtime.py",
+        "packages/stackemic/src/stackemic/transport/request.py"
+      ],
+      "title": "Run endpoints as the user mapped from an external token"
+    },
+    {
+      "commit_shas": [
+        "0bd3d439ec250b38aabfb295437a1cd3df34171d"
+      ],
+      "commits": [
+        "0bd3d439"
+      ],
+      "id": "g6",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-result-snapshots-follow-the-caller.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/content.py",
+        "packages/adapters/fastmcp/src/request/transport.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_tool_content.py"
+      ],
+      "title": "MCP result snapshots follow the caller, not the token text"
+    },
+    {
+      "commit_shas": [
+        "0eaf5ff1b271c65f7cd59cb59112cf3492f84ea6"
+      ],
+      "commits": [
+        "0eaf5ff1"
+      ],
+      "id": "g7",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-check-a-path-argument-against-the-workspace-roots.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/request/context.py",
+        "packages/adapters/fastmcp/src/request/roots.py",
+        "packages/adapters/fastmcp/src/runtime/resources.py",
+        "packages/adapters/fastmcp/src/runtime/tools.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_workspace_paths.py",
+        "packages/stackemic/tests/integration/test_fastmcp_request_context_transport.py"
+      ],
+      "title": "Check a path argument against the MCP workspace roots"
+    },
+    {
+      "commit_shas": [
+        "735655b5ebbcf46aaf3c25c7880a8e204bfc74e0"
+      ],
+      "commits": [
+        "735655b5"
+      ],
+      "id": "g8",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-the-startup-report-names-mcp-servers-that-need-one-process.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/runtime/entrypoints.py",
+        "packages/stackemic/src/stackemic/runtime/serve/startup_report.py",
+        "packages/stackemic/src/stackemic/tooling/commands/run.py",
+        "packages/stackemic/tests/unit/test_run_server_discovery.py",
+        "packages/stackemic/tests/unit/test_startup_report.py"
+      ],
+      "title": "Startup notice for several processes with stateful MCP servers"
+    }
+  ],
+  "head": "dc1b7b52b93fbf87bc98f4d0585981b667e42455",
+  "internal_commits": [
+    {
+      "commit": "961f507f",
+      "commit_sha": "961f507fea2f81fdd71c7fd45559f9be7069dcfa",
+      "reason": "test only"
+    },
+    {
+      "commit": "dc1b7b52",
+      "commit_sha": "dc1b7b52b93fbf87bc98f4d0585981b667e42455",
+      "reason": "documentation and its topology list"
+    }
+  ],
+  "patch_ids": [
+    "patch:2758c66104c2eee66611d3765faa8e0bd8a9242fde9316479919948f1441b6fc",
+    "patch:3d30a874f4059df1ea498f166aa966210f5c18527a25eb33dbaddbf252aac891",
+    "patch:504aa94d60105c01e4138e3049dea4cd23e381a8a0ae996f53135100a5da88cd",
+    "patch:59db24a52ef49e0e9b2f4da78a375e4ed3f1cee4401bfbe2bb65ac7677a3bf12",
+    "patch:6465eb5f092ef303802692764154f69c1c53d3c5b5936eb6eec9367cf1a8f17a",
+    "patch:69232c0825e9f24c541acad93e3ecd682c2e41c865cb61538a0546f0ca753591",
+    "patch:8a24d5d26d4290e6fe17d53d80a027fb326a842e8cd2cd3dabe14eeecff6c6f0",
+    "patch:97a4f0cd746c5d296a5229fa3e96271a24e7e0a58e71ece6a895eeb867bdb96a",
+    "patch:a34f4fc732835dd443cfdd8c998c07d7d022314d33006524d639b049f1ce5cee",
+    "patch:b6f0058f7b8a187eeaae422f15a6e11ddf8400cdc1b9708cda54519fce58e8de",
+    "patch:c81032128dddac070895f73badc6337affc109ec3a6f4a8f636400f26a1cf588",
+    "patch:dc88c257c4897a91306545e7226567984f81aec655aa8540bcd0f211b58a78a7",
+    "patch:e2823a5613dc33c96ac4d820a4261cedc31a64922d519d5b7dbe6c4869a0073c",
+    "patch:ec18e9460b2a3c28a521da623446bf04b293b326707e395b6f57c716ad83624d"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/01-architecture/04-request-pipeline": "unaffected",
+    "developer/01-architecture/05-application-graph": "unaffected",
+    "developer/02-extensions/01-author-extensions": "unaffected",
+    "developer/02-extensions/02-sdk-reference": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "developer/03-operations/07-global-tool-setup": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/04-mcp": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/03-guides/06-remote-mcp": "confirmed",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/04-request-contracts": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/07-plugins/02-auth": "confirmed",
+    "user/07-plugins/05-idempotency": "unaffected",
+    "user/08-adapters/03-fastmcp": "confirmed",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "confirmed",
+    "user/09-operate/03-production": "confirmed",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "confirmed",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/09-operate/10-node-network": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "updated",
+    "user/10-reference/03-endpoint-decorators-and-autostart": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/11-schema-management": "unaffected",
+    "user/10-reference/13-endpoint-projections": "confirmed",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

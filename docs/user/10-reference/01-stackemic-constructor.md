@@ -231,7 +231,7 @@ See [Security](../09-operate/02-security.md).
 | `plugins` | `None` | Plugins. One with the name of a default plugin replaces it, such as `SecureHeaders({...})`. |
 | `disabled_plugins` | `None` | Plugins to turn off, such as `SecureHeaders()`. |
 | `middlewares` | `None` | List of `(middleware_class, options_dict)` tuples. |
-| `interfaces` | `None` | `InterfaceSurfaceDeclaration` values, for adapter authors. See [Author extensions](../../developer/02-extensions/01-author-extensions.md). |
+| `interfaces` | `None` | `InterfaceSurfaceDeclaration` values, for adapter authors. See the developer page "Author extensions". |
 
 
 
@@ -260,6 +260,8 @@ See [Security](../09-operate/02-security.md).
 | Option | Default | Effect |
 | --- | --- | --- |
 | `prefix` | `""` | Path before every route, such as `"/api"`. |
+| `public_origin` | `None` | The one origin that remote clients use, `https://host[:port]`. `http` is for loopback hosts only. Another host gets `421`. |
+| `allowed_hosts` | `()` | More accepted host names, with `*` patterns. `["*"]` turns the host rule of HTTP routes off. |
 | `adapters` | `None` | `None` gives the default ASGI adapter. Non-ASGI adapters add outputs; one ASGI adapter replaces the default. See [Adapter output contracts](14-adapter-outputs.md). |
 | `cors` | `False` | `False`, `None`, or the dictionary above. |
 | `access` | `None` | `stackemic.access.Access`: permissions and roles. Without it, the only permission is `admin`. See [Policies](../06-capabilities/06-request-policies.md). |

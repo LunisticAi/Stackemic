@@ -1,0 +1,33 @@
+---
+title: "Set the public address once with public_origin and allowed_hosts"
+category: added
+audience: user
+breaking: true
+breaking_reason: "A request for another host name gets 421 on a loopback listener, for example behind a tunnel or a proxy that changes the Host header."
+migration: "Set public_origin or allowed_hosts to the host name that clients use."
+version: "unreleased"
+date: 2026-12-28
+run: "e275137c"
+group: "g1"
+templates:
+  - "user/10-reference/01-stackemic-constructor"
+  - "user/09-operate/02-security"
+  - "user/09-operate/08-troubleshooting"
+  - "user/08-adapters/03-fastmcp"
+sources:
+  - "packages/adapters/fastmcp/tests/test_fastmcp_entrypoints.py"
+  - "packages/stackemic/src/stackemic/adapters/sdk/output.py"
+  - "packages/stackemic/src/stackemic/runtime/boot/app/adapter_outputs.py"
+  - "packages/stackemic/src/stackemic/runtime/boot/app/applications.py"
+  - "packages/stackemic/src/stackemic/runtime/boot/orchestrator.py"
+  - "packages/stackemic/src/stackemic/runtime/http/host_guard.py"
+  - "packages/stackemic/src/stackemic/runtime/http/public_origin.py"
+  - "packages/stackemic/src/stackemic/runtime/stackemic.py"
+  - "packages/stackemic/tests/integration/test_host_policy.py"
+  - "packages/stackemic/tests/unit/test_public_origin.py"
+commits:
+  - "143be715"
+  - "a5bd4ceb"
+  - "b0f901e4"
+---
+Stackemic(public_origin=..., allowed_hosts=...) names the hosts of the application. Every route then answers 421 for another host, also on a loopback listener.

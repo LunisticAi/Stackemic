@@ -296,6 +296,9 @@ flowchart LR
 
 
 
+MCP sessions and result snapshots live in one process. With several processes, the startup report
+names each MCP server that needs one, as `mcp_needs_one_process`.
+
 Start with a pool when a few endpoints do heavy Python work. Watch `queued` and `restarted_total` in
 `stackemic runtime status`: a queue that stays long needs more workers or a cheaper endpoint, and a
 growing restart count means crashes, timeouts, or cancelled calls. Plan memory from `rss_bytes` of each

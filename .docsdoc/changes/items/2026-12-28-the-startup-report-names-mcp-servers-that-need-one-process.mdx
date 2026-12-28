@@ -1,0 +1,21 @@
+---
+title: "The startup report names MCP servers that need one process"
+category: added
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "e275137c"
+group: "g8"
+templates:
+  - "user/09-operate/03-production"
+sources:
+  - "packages/adapters/fastmcp/src/runtime/entrypoints.py"
+  - "packages/stackemic/src/stackemic/runtime/serve/startup_report.py"
+  - "packages/stackemic/src/stackemic/tooling/commands/run.py"
+  - "packages/stackemic/tests/unit/test_run_server_discovery.py"
+  - "packages/stackemic/tests/unit/test_startup_report.py"
+commits:
+  - "735655b5"
+---
+With several processes, the notice mcp_needs_one_process names each server that keeps sessions or snapshots in memory.
