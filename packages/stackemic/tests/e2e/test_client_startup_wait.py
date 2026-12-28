@@ -227,6 +227,8 @@ class _Project:
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait(timeout=5)
+            assert process.stdout is not None
+            process.stdout.close()
 
     def publish_artifacts(self) -> None:
         """Run the backend once so the cache holds its client contract."""

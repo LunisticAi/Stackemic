@@ -58,7 +58,7 @@ def test_generated_browser_subscription_recovers_authoritative_snapshot(tmp_path
         @POST("publish")
         async def publish(self, id, revision) -> dict[str, int]:
             Session.add(BrowserFeed(id=id, revision=revision))
-            Session.commit()
+            await Session.acommit()
             await manager.broadcast({"revision": revision}, "changes")
             return {"revision": revision}
 

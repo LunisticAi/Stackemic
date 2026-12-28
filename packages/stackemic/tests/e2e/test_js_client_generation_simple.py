@@ -19,7 +19,7 @@ def create_test_stack_model():
     from stackemic import GET, POST, BaseModel
 
     class TestStack(BaseModel):
-        __tablename__ = "test_table"
+        __tablename__ = "simple_test_table"
         __route__ = "test"
         id: int
 
@@ -251,7 +251,7 @@ def test_multiple_stacks_generation(monkeypatch) -> None:
         tmpdir = Path(tmpdir)
 
         class Users(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "simple_users"
             __route__ = "users"
             id: int
             name: str
@@ -265,7 +265,7 @@ def test_multiple_stacks_generation(monkeypatch) -> None:
                 return data
 
         class Posts(BaseModel):
-            __tablename__ = "posts"
+            __tablename__ = "simple_posts"
             __route__ = "posts"
             id: int
             title: str
@@ -309,7 +309,7 @@ def test_stack_with_parameters(monkeypatch):
         tmpdir = Path(tmpdir)
 
         class Messages(BaseModel):
-            __tablename__ = "messages"
+            __tablename__ = "simple_messages"
             __route__ = "messages"
             id: int
 

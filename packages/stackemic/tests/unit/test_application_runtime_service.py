@@ -4327,9 +4327,6 @@ def test_ensure_running_spawns_once_while_startup_is_pending(
     clock = [0.0]
     spawns: list[bool] = []
 
-    def monotonic() -> float:
-        return clock[0]
-
     monkeypatch.setattr(
         client,
         "observe",
@@ -4337,10 +4334,14 @@ def test_ensure_running_spawns_once_while_startup_is_pending(
     )
     monkeypatch.setattr(client, "_spawn_service", lambda _attempt: spawns.append(True))
     monkeypatch.setattr(client, "_read_startup_error", lambda _attempt: None)
-    monkeypatch.setattr("stackemic.runtime.application_service.client.time.monotonic", monotonic)
+    # Only the client reads this clock: a thread of another test must not move it.
     monkeypatch.setattr(
-        "stackemic.runtime.application_service.client.time.sleep",
-        lambda _delay: clock.__setitem__(0, clock[0] + 0.6),
+        runtime_client,
+        "time",
+        SimpleNamespace(
+            monotonic=lambda: clock[0],
+            sleep=lambda _delay: clock.__setitem__(0, clock[0] + 0.6),
+        ),
     )
 
     with pytest.raises(ApplicationRuntimeStartupError) as raised:

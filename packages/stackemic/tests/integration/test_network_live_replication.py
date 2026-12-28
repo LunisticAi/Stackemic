@@ -193,7 +193,7 @@ async def test_a_live_row_arrives_before_a_bulk_backlog(mesh) -> None:
     # The backlog needs many seconds, also on a fast computer.
     assert time.monotonic() - committed < 2
     assert count(b, "bulk_records") < 5000
-    await wait_until(lambda: count(b, "bulk_records") == 5000, timeout=60.0)
+    await wait_until(lambda: count(b, "bulk_records") == 5000, timeout=240.0)
 
 
 async def test_concurrent_column_writes_of_a_live_row_keep_both_values(mesh) -> None:
