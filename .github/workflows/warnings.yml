@@ -47,7 +47,7 @@ jobs:
         run: |
           python -m venv .venv
           . .venv/bin/activate
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
       - name: Run tests with warning errors
         run: |

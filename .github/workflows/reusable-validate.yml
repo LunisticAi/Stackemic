@@ -34,7 +34,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
 
       - name: Build TypeScript client
@@ -99,7 +99,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
 
       # macOS exposes /var through the /private/var symlink, which these contracts cover.
@@ -129,7 +129,7 @@ jobs:
 
       - name: Install the SQLite vector backend from wheels only
         run: |
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv venv
           uv pip install --only-binary numpy \
             ./packages/stackemic ./packages/adapters/starlette \
@@ -171,7 +171,7 @@ jobs:
 
       - name: Install every workspace package and extra
         run: |
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --all-packages --all-extras
 
       # Redis, Transformers, circuitbreaker, and pandas tests fail here instead of skipping.
@@ -202,7 +202,7 @@ jobs:
 
       - name: Install locked documentation environment
         run: |
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
 
       - name: Validate documentation and examples
@@ -237,7 +237,7 @@ jobs:
 
       - name: Install the locked environment and Docsdoc
         run: |
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv python install 3.13
           uv sync --locked --extra dev --extra all
           make docsdoc-bootstrap
@@ -265,7 +265,7 @@ jobs:
         run: |
           python -m venv .venv
           . .venv/bin/activate
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
 
       - name: Type-check release operations
@@ -305,7 +305,7 @@ jobs:
         run: |
           python -m venv .venv
           . .venv/bin/activate
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
 
       # Rust reads rust-toolchain.toml and .cargo/config.toml from the working directory.
@@ -397,7 +397,7 @@ jobs:
         run: |
           python -m venv .venv
           . .venv/bin/activate
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
 
       - name: Build TypeScript client packages
@@ -454,7 +454,7 @@ jobs:
         run: |
           python -m venv .venv
           . .venv/bin/activate
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
 
       - name: Get the coverage of every part
@@ -509,7 +509,7 @@ jobs:
         run: |
           python -m venv .venv
           . .venv/bin/activate
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
 
       - name: Build TypeScript client
@@ -521,14 +521,14 @@ jobs:
           npm run build --prefix packages/adapters/webmcp/client/typescript --silent
           npm run build --prefix packages/clients/plugins/tanstack --silent
 
+      - name: Install the E2E browser
+        working-directory: packages/clients/typescript
+        run: npx playwright install --with-deps chromium
+
       - name: Run isolated Python E2E lane
         run: |
           . .venv/bin/activate
           python -m pytest -m e2e
-
-      - name: Install WebMCP E2E browser
-        working-directory: packages/clients/typescript
-        run: npx playwright install --with-deps chromium
 
       - name: Run WebMCP browser E2E
         working-directory: packages/clients/typescript
@@ -656,7 +656,7 @@ jobs:
         run: |
           python -m venv .venv
           . .venv/bin/activate
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --extra dev --extra all --upgrade-package "$FASTMCP_SPEC"
           uv pip check
           python -c 'from importlib.metadata import version; print(version("fastmcp"))'
@@ -686,7 +686,7 @@ jobs:
       # The peer tests of the client and the end-to-end tests of DevTools start Python programs.
       - name: Install Python dependencies
         run: |
-          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
           uv sync --locked --extra dev --extra all
 
       - name: Set up Node

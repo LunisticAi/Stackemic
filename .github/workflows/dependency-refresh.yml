@@ -39,7 +39,7 @@ jobs:
         run: npm install --global --ignore-scripts npm@11.5.1
 
       - name: Install pinned uv
-        run: python -m pip install "uv==0.8.13"
+        run: python -m pip install "uv==0.13.6"
 
       - name: Assert Git credentials are absent
         run: |

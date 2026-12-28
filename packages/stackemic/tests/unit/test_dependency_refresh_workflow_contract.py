@@ -33,7 +33,7 @@ def test_dependency_refresh_workflow_contract() -> None:
     checkout = refresh["steps"][0]
     assert checkout["with"]["persist-credentials"] == "false"
     assert checkout["with"]["fetch-depth"] == "1"
-    assert '"uv==0.8.13"' in steps
+    assert '"uv==0.13.6"' in steps
     assert "--upgrade pip uv" not in steps
     assert "Assert Git credentials are absent" in steps
     assert "http.https://github.com/.extraheader" in steps

@@ -63,7 +63,7 @@ def test_release_tools_artifacts_and_publish_jobs_are_hardened() -> None:
     release = _workflow("release.yml")
     text = release_path.read_text(encoding="utf-8")
 
-    assert '"uv==0.8.13"' in text
+    assert '"uv==0.13.6"' in text
     assert "pip install -U pip uv" not in text
     assert "pip install --upgrade pip uv" not in text
     assert "npm install --global npm@11.5.1" in text

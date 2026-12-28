@@ -13,8 +13,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[4]
 UV_IMAGE = (
-    "ghcr.io/astral-sh/uv:0.8.13@"
-    "sha256:4de5495181a281bc744845b9579acf7b221d6791f99bcc211b9ec13f417c2853"
+    "ghcr.io/astral-sh/uv:0.13.6@"
+    "sha256:af22a52f5eafef3d78e551599d405c02df61919d18028f0cea8eda93bc9986d0"
 )
 REDIS_IMAGE = (
     "redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2"
