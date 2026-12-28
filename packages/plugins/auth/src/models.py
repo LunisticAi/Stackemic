@@ -172,9 +172,9 @@ class BaseAPIKey(BaseModel):
     API keys provide an alternative to user/password authentication,
     useful for scripts, integrations, and service-to-service communication.
 
-    The model stores the owner as ``user_id``. ``APIKeyProvider`` returns the
-    ``user`` attribute of a verified key, so declare a ``user`` relationship on
-    the concrete model when you use that provider.
+    ``AuthConfig(api_keys=APIKey)`` signs a request in as the user ``user_id`` of its
+    key. ``APIKeyProvider`` returns the ``user`` attribute of a verified key instead, so
+    declare a ``user`` relationship on the concrete model when you call that provider.
 
     Example:
         class APIKey(BaseAPIKey):

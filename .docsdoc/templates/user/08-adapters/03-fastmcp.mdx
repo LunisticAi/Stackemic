@@ -1011,7 +1011,7 @@ One state bucket belongs to whatever ties a client's requests together:
 | 2026-07-28, HTTP, no credential, with `mcp-session-id` | header value | `header` | while the client sends it |
 | 2026-07-28, HTTP, neither | nothing | `none` | one call |
 
-The credential is the FastMCP auth principal with its subject, else a SHA-256 digest of `Authorization`. In 2026-07-28, `session.id` names one request, not one client.
+The credential is the FastMCP auth principal with its subject, else a SHA-256 digest of `Authorization` and `X-API-Key`. In 2026-07-28, `session.id` names one request, not one client.
 
 - Give each client its own token. A shared token shares state and result snapshots, unless clients send their own `mcp-session-id`.
 - For paging, return a cursor and accept it as an argument. It works in every scope.
