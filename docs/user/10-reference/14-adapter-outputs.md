@@ -621,8 +621,8 @@ Subclass `Adapter` from `stackemic.adapters.sdk`, set `name` and `output_kind`, 
 - DevTools reads `DevtoolsViewV5` with `Topology V2`. Its ETag ignores `generated_at`.
 - The catalog does not probe the environment. A requirement that it cannot prove is `unknown`.
 
-- Contract, every `AdapterContext` field, and documentation records:
-  [Extension SDK reference](../../developer/02-extensions/02-sdk-reference.md).
+- Contract, every `AdapterContext` field, and documentation records: the SDK reference in the
+  developer documentation.
 - What DevTools shows for each output: [Use developer tools](../06-capabilities/13-developer-tools.md).
 
 ## Wiring errors
