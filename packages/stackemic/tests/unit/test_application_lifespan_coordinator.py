@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import gc
 import threading
 import time
 from asyncio import futures as asyncio_futures
@@ -221,6 +222,41 @@ async def test_cancelled_startup_waiter_does_not_cancel_shared_lifespan() -> Non
     await coordinator._release(True)
     assert state.status == "assembled"
     assert events == ["enter", "exit"]
+
+
+@pytest.mark.asyncio
+async def test_an_acquire_that_is_cancelled_before_it_starts_leaves_no_coroutine(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    @asynccontextmanager
+    async def lifespan(_app):
+        yield
+
+    instance = SimpleNamespace(name="coordinator-early-cancel", runtime_state=SimpleNamespace())
+    primary = SimpleNamespace(router=SimpleNamespace(lifespan_context=lifespan))
+    coordinator = ApplicationLifespanCoordinator(instance, primary)
+    calls: list[str] = []
+
+    async def acquire() -> bool:
+        calls.append("started")
+        return True
+
+    monkeypatch.setattr(coordinator, "_acquire_on_owner", acquire)
+    busy = threading.Event()
+    owner_loop = coordinator._ensure_owner_loop()
+    owner_loop.call_soon_threadsafe(busy.wait)
+
+    early = asyncio.create_task(coordinator._acquire())
+    await asyncio.sleep(0)
+    early.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await early
+    busy.set()
+    coordinator._release_submission(owner_loop)
+    await asyncio.to_thread(coordinator._owner_thread.join, 5)
+    gc.collect()
+
+    assert calls == []
 
 
 @pytest.mark.asyncio

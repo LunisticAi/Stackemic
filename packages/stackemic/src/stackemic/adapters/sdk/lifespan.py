@@ -52,7 +52,7 @@ class ApplicationLifespanCoordinator:
     async def _acquire(self) -> bool:
         return bool(
             await self._submit(
-                self._acquire_on_owner(),
+                self._acquire_on_owner,
                 cancel_on_cancel=True,
                 on_unobserved_result=self._release_unobserved_acquire,
             )
@@ -213,7 +213,7 @@ class ApplicationLifespanCoordinator:
     async def _release(self, owns_lease: bool) -> None:
         if not owns_lease:
             return
-        await self._submit(self._release_on_owner())
+        await self._submit(self._release_on_owner)
 
     async def _release_on_owner(self) -> None:
         owner_task = self._owner_task
@@ -306,7 +306,7 @@ class ApplicationLifespanCoordinator:
 
     async def _submit(
         self,
-        coroutine: Any,
+        operation: Any,
         *,
         cancel_on_cancel: bool = False,
         on_unobserved_result: Any | None = None,
@@ -360,7 +360,7 @@ class ApplicationLifespanCoordinator:
         async def track_source() -> Any:
             nonlocal source_done, source_result, source_succeeded
             try:
-                result = await coroutine
+                result = await operation()
             except BaseException:
                 with source_state_lock:
                     source_done = True
