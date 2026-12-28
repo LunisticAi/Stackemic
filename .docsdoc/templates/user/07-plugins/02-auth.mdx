@@ -176,6 +176,7 @@ without `auth=False`: `check(spec, request, policy)`, `def` or `async def`. It r
 | `token_type` | `"access"` | The required `type` claim, so a refresh token is refused. |
 | `active_field` | `"is_active"` | A false value refuses the user. `None`, or a missing field, checks nothing. |
 | `tenant_claim` | `None` | The claim that names the tenant. |
+| `external_user` | `None` | Function from a `VerifiedIdentity` to your user, for tokens of an MCP server with `auth=`. See <templates.user.03-guides.06-remote-mcp />. |
 
 </Card>
 
