@@ -1,0 +1,17 @@
+---
+title: "An installed app starts on Windows when its program is called with .EXE"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "2f547dd2"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/application_service/app_registry.py"
+  - "packages/stackemic/tests/unit/test_infer_app_name.py"
+commits:
+  - "68e6944e"
+---
+Windows can call the command of an app with `.EXE` in uppercase, for example `notes.EXE`. The command then said that the app `notes.EXE` is not installed. It now starts the app `notes`.

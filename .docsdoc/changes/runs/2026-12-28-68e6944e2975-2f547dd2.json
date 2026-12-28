@@ -1,0 +1,97 @@
+{
+  "base": "acef775e0be3bd6f65eae887cd4915e2eb97832a",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "68e6944e29756a9586680f806da81b8a9d3b8f85"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/stackemic/src/stackemic/runtime/application_service/app_registry.py": "sha256:891828d7f136955c2ecc02c7e43981a700fa5ed098f1a8884e7c7dfe66de2174",
+    "packages/stackemic/tests/unit/test_infer_app_name.py": "sha256:9df686e3b34eca839271c8aba3d8aadfb65652395d9e4076a38e6e2b08a9942d"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "68e6944e29756a9586680f806da81b8a9d3b8f85"
+      ],
+      "commits": [
+        "68e6944e"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-an-installed-app-starts-on-windows-when-its-program-is-calle.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/application_service/app_registry.py",
+        "packages/stackemic/tests/unit/test_infer_app_name.py"
+      ],
+      "title": "fix(runtime): start an app when Windows calls its program with .EXE"
+    }
+  ],
+  "head": "68e6944e29756a9586680f806da81b8a9d3b8f85",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:1f4ac0919c3519cb8f2260d8dceeaebb5ba16f4da34ca8d8a3fdef69a30591c5"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}
