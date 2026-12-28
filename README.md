@@ -224,4 +224,4 @@ security problem as [SECURITY.md](SECURITY.md) describes, not in a public issue.
 
 ## License
 
-[Mozilla Public License 2.0](LICENSE). Copyright (c) Lunistic Labs.
+[Mozilla Public License 2.0](LICENSE). Copyright (c) 2026 Tib GL (Lunistic Labs).
