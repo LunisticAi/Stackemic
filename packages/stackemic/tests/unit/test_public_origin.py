@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from stackemic.runtime.http.public_origin import (
+from stackemic.transport.public_origin import (
     normalize_allowed_hosts,
     normalize_public_origin,
 )

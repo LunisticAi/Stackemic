@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from ...runtime.http.host_guard import HostGuardMiddleware
-from ...runtime.http.public_origin import public_base_url, root_public_origin
-from ...runtime.http.well_known import WellKnownMiddleware
+from ...transport.host_guard import HostGuardMiddleware
+from ...transport.public_origin import public_base_url, root_public_origin
+from ...transport.well_known import WellKnownMiddleware
 
 
 class MountRoot:

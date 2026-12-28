@@ -7,8 +7,8 @@ from ipaddress import ip_address
 from typing import Any
 from urllib.parse import urlsplit
 
-from stackemic.runtime.http.public_origin import LOOPBACK_HOSTS
-from stackemic.runtime.http.well_known import WELL_KNOWN_KINDS
+from stackemic.transport.public_origin import LOOPBACK_HOSTS
+from stackemic.transport.well_known import WELL_KNOWN_KINDS
 
 HOST_CHECKED_KEY = "stackemic.host_checked"
 

@@ -74,10 +74,6 @@ from stackemic.runtime.boot.bootstrap.state import RuntimeState
 from stackemic.runtime.boot.config.options import validate_runtime_limits
 from stackemic.runtime.changes import ChangeDispatcher
 from stackemic.runtime.http.normalization import bootstrap_middleware_state
-from stackemic.runtime.http.public_origin import (
-    normalize_allowed_hosts,
-    normalize_public_origin,
-)
 from stackemic.runtime.internal.identity import resolve_runtime_project_root
 from stackemic.runtime.jobs import JobRuntime, JobsConfig
 from stackemic.runtime.jobs.retention import retention_network_task
@@ -96,6 +92,10 @@ from stackemic.runtime.plugins.selection import resolve_plugin_selection
 from stackemic.runtime.serve.live.factory_refresh import FactoryRefreshService
 from stackemic.runtime.services.schema_management import SchemaManagementConfig
 from stackemic.runtime.workers.declarations import Workers
+from stackemic.transport.public_origin import (
+    normalize_allowed_hosts,
+    normalize_public_origin,
+)
 from stackemic.vectors.embedded_sync import install_embedded_outbox
 from stackemic.vectors.provider import is_vector_backend_provider
 

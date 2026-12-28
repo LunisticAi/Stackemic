@@ -21,14 +21,14 @@ from stackemic.runtime.boot.app.assembly import (
     build_runtime_bindings,
     build_runtime_executor,
 )
-from stackemic.runtime.http.host_guard import HostGuardMiddleware
 from stackemic.runtime.http.middleware import (
     apply_cors,
     apply_exception_handlers,
     apply_middlewares,
 )
-from stackemic.runtime.http.well_known import WellKnownMiddleware
 from stackemic.runtime.serve.execution.managed import ManagedExecutionService
+from stackemic.transport.host_guard import HostGuardMiddleware
+from stackemic.transport.well_known import WellKnownMiddleware
 
 
 def build_adapter_outputs(instance: Any) -> dict[str, AdapterOutput]:
