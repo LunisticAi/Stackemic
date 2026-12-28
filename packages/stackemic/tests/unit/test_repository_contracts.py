@@ -103,10 +103,37 @@ def test_published_python_packages_share_the_supported_python_window() -> None:
         assert actual == expected, package_root
 
 
-def test_release_npm_uses_trusted_publishing_only() -> None:
+def test_registry_tokens_work_only_for_the_named_first_release() -> None:
+    """A registry accepts trusted publishing only for a project that it already knows."""
+
+    first = "github.ref_name == format('v{0}', vars.FIRST_RELEASE_VERSION)"
+    jobs = _read_workflow("release.yml")["jobs"]
+    for name in ("publish-foundation", "publish-core", "publish-optional"):
+        [publish] = [
+            step for step in jobs[name]["steps"] if "gh-action-pypi-publish" in step.get("uses", "")
+        ]
+        assert publish["with"]["password"] == (
+            f"${{{{ {first} && secrets.PYPI_FIRST_RELEASE_TOKEN || '' }}}}"
+        )
+    [npm] = [step for step in jobs["publish-npm"]["steps"] if "npm publish" in step.get("run", "")]
+    assert npm["env"] == {
+        "FIRST_RELEASE_TOKEN": f"${{{{ {first} && secrets.NPM_FIRST_RELEASE_TOKEN || '' }}}}"
+    }
+    checks = {step.get("name"): step for step in jobs["verify-python"]["steps"]}
+    attestation = checks["Verify every PyPI Trusted Publisher attestation"]
+    assert attestation["if"] == f"${{{{ !({first}) }}}}"
+    warning = checks["Warn that the first release has no PyPI attestations"]
+    assert warning["if"] == f"${{{{ {first} }}}}"
+    assert "::warning" in warning["run"]
+
+    for path in (ROOT / ".github" / "workflows").glob("*.yml"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if re.search(r"secrets\.\w*(PYPI|NPM|NODE)", line):
+                assert first in line, f"{path.name}: {line.strip()}"
+
+
+def test_release_npm_publishes_each_exact_tarball_with_provenance() -> None:
     workflow_text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    assert "NPM_TOKEN" not in workflow_text
-    assert "NODE_AUTH_TOKEN" not in workflow_text
     assert (
         "for project in @stackemic/typescript @stackemic/webmcp @stackemic/tanstack @stackemic/devtools"
         in workflow_text

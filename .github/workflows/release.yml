@@ -975,6 +975,8 @@ jobs:
         uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
         with:
           packages-dir: publish
+          # Empty, so trusted publishing, except for the first release: see the release guide.
+          password: ${{ github.ref_name == format('v{0}', vars.FIRST_RELEASE_VERSION) && secrets.PYPI_FIRST_RELEASE_TOKEN || '' }}
 
   verify-foundation:
     needs: [publish-foundation]
@@ -1061,6 +1063,8 @@ jobs:
         uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
         with:
           packages-dir: publish
+          # Empty, so trusted publishing, except for the first release: see the release guide.
+          password: ${{ github.ref_name == format('v{0}', vars.FIRST_RELEASE_VERSION) && secrets.PYPI_FIRST_RELEASE_TOKEN || '' }}
 
   verify-core:
     needs: [publish-core]
@@ -1165,6 +1169,8 @@ jobs:
         uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
         with:
           packages-dir: publish
+          # Empty, so trusted publishing, except for the first release: see the release guide.
+          password: ${{ github.ref_name == format('v{0}', vars.FIRST_RELEASE_VERSION) && secrets.PYPI_FIRST_RELEASE_TOKEN || '' }}
 
   verify-python:
     needs: [publish-optional]
@@ -1194,7 +1200,14 @@ jobs:
             --expected-commit "$(git rev-parse HEAD)"
           python -m tools.release_registry --bundle-root release-bundle \
             verify-python
+      - name: Warn that the first release has no PyPI attestations
+        if: ${{ github.ref_name == format('v{0}', vars.FIRST_RELEASE_VERSION) }}
+        run: >-
+          echo "::warning title=No PyPI attestations::This first release can use a PyPI token, and
+          PyPI has no attestation for a token upload. The byte check passed. The GitHub
+          attestations of the release bundle still apply."
       - name: Verify every PyPI Trusted Publisher attestation
+        if: ${{ !(github.ref_name == format('v{0}', vars.FIRST_RELEASE_VERSION)) }}
         run: |
           python -m pip install --disable-pip-version-check \
             "pypi-attestations==0.0.30"
@@ -1257,8 +1270,13 @@ jobs:
             --commit "$RELEASE_COMMIT"
       - name: Publish only missing exact npm tarballs in order
         if: steps.plan.outputs.has_files == 'true'
+        env:
+          FIRST_RELEASE_TOKEN: ${{ github.ref_name == format('v{0}', vars.FIRST_RELEASE_VERSION) && secrets.NPM_FIRST_RELEASE_TOKEN || '' }}
         run: |
           set -euo pipefail
+          if [[ -n "$FIRST_RELEASE_TOKEN" ]]; then
+            export NODE_AUTH_TOKEN="$FIRST_RELEASE_TOKEN"
+          fi
           shopt -s nullglob
           MISSING_PROJECTS=",${{ steps.plan.outputs.missing_projects }},"
           for project in @stackemic/typescript @stackemic/webmcp @stackemic/tanstack @stackemic/devtools; do
