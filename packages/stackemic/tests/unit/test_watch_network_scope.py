@@ -180,9 +180,17 @@ def test_a_node_without_the_lease_keeps_its_changes_pending_for_a_takeover(tmp_p
 
         holder.stop_all()
         (tmp_path / "w" / "two.json").write_text("2")
-        assert _wait(lambda: other_managed.dispatch_callable.call_count == 1)
-        event = other_managed.dispatch_callable.call_args.kwargs["ctx"]["watcher_event"]
-        assert [change.path for change in event.changes] == ["one.json", "two.json"]
+
+        def delivered() -> list[str]:
+            return [
+                change.path
+                for call in other_managed.dispatch_callable.call_args_list
+                for change in call.kwargs["ctx"]["watcher_event"].changes
+            ]
+
+        # The takeover can start before the second file is there: then it comes in a second event.
+        assert _wait(lambda: len(delivered()) >= 2)
+        assert delivered() == ["one.json", "two.json"]
     finally:
         first.stop_all()
         second.stop_all()

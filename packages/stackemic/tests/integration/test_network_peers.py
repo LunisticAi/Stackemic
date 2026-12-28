@@ -780,9 +780,11 @@ async def test_invalid_peer_labels_are_dropped(tmp_path, local):
 
 async def test_records_and_beats_reach_a_node_that_has_no_session(tmp_path, local):
     seed = new_network_seed()
-    a = build(tmp_path, local, "a", seed)
-    b = build(tmp_path, local, "b", seed)
-    c = build(tmp_path, local, "c", seed, labels=("edge",))
+    # A node is "suspect" from 0.15 s to 3 s of silence, so a loaded machine still sees that state.
+    slow_death = {"dead_after_seconds": 3.0}
+    a = build(tmp_path, local, "a", seed, **slow_death)
+    b = build(tmp_path, local, "b", seed, **slow_death)
+    c = build(tmp_path, local, "c", seed, labels=("edge",), **slow_death)
     introduce(a, b)
     introduce(b, a)
     introduce(b, c)

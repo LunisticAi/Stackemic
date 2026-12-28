@@ -87,10 +87,17 @@ def node(
     return app
 
 
-def cluster(tmp_path: Path, runners: int = 2):
+# A test that loses a runner on purpose uses these. The other tests keep long times: on a loaded
+# machine a short lease expires, and the job then correctly runs again.
+QUICK_LOSS = {"claim_lease_seconds": 0.5, "dead_after_seconds": 0.5}
+NO_LOSS = {"claim_lease_seconds": 30.0, "dead_after_seconds": 30.0}
+
+
+def cluster(tmp_path: Path, runners: int = 2, *, loss: dict[str, float] = NO_LOSS):
     local = LocalNetwork()
     seed = new_network_seed()
-    origin = node(tmp_path, "origin", local, seed, roles=("client",), routes=True)
+    lease_seconds = JOB_TIMING["lease_seconds"] if loss is QUICK_LOSS else 30.0
+    origin = node(tmp_path, "origin", local, seed, roles=("client",), routes=True, network=loss)
     pool = [
         node(
             tmp_path,
@@ -99,7 +106,9 @@ def cluster(tmp_path: Path, runners: int = 2):
             seed,
             roles=("runner",),
             queues=("runner",),
+            network=loss,
             max_concurrent_jobs=1,
+            lease_seconds=lease_seconds,
         )
         for index in range(runners)
     ]
@@ -180,7 +189,7 @@ async def test_node_queue_reaches_only_that_runner(tmp_path):
 
 
 async def test_partitioned_runner_is_requeued_and_its_late_work_is_cancelled(tmp_path):
-    local, origin, (a, b) = cluster(tmp_path)
+    local, origin, (a, b) = cluster(tmp_path, loss=QUICK_LOSS)
     async with running(origin, a, b):
         await connected(origin, [a, b])
         GATES["lost"] = asyncio.Event()

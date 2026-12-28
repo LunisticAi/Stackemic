@@ -155,7 +155,9 @@ async def test_a_peer_that_does_not_answer_leaves_the_node_responsive(tmp_path):
             for elapsed, answer in results:
                 assert answer.get("error") == "peer is not reachable", answer
                 assert elapsed < RPC_TIMEOUT + 3.0, (elapsed, answer)
-            assert node.database_runtime.engine.pool.checkedout() == 0
+            # The node still runs, and its own work uses a connection for a moment. A connection that
+            # a request kept never comes back.
+            await eventually(lambda: node.database_runtime.engine.pool.checkedout() == 0)
     finally:
         await stop_node(peer)
         node.database_runtime.engine.dispose()
