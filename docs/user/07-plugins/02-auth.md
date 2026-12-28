@@ -557,7 +557,7 @@ subject: two providers can use the same subject. Do not match by email unless th
 - A token needs `exp`, `sub` and a `kid` header. A clock difference of 30 seconds is accepted.
 - Keys stay in memory for one hour. An unknown `kid` reads them again, at most every 30 seconds.
 - When the keys cannot be read, a token with an unknown key gets `503` `identity_provider_unavailable`
-  with `Retry-After`. Known keys and your own tokens still work.
+  with `Retry-After`. Keys in memory work until their hour ends, and your own tokens always work.
 - `token_version` does not revoke these tokens. Deactivate the user, or revoke at the provider.
 
 An MCP server for clients that find the sign-in themselves needs `auth=OAuthIssuer(...)`: see

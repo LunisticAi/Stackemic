@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def test_auth_docs_speaks_jwt_only_runtime() -> None:
+def test_auth_docs_name_each_accepted_credential() -> None:
     root = Path(__file__).resolve().parents[4]
 
     files = [
@@ -26,7 +26,10 @@ def test_auth_docs_speaks_jwt_only_runtime() -> None:
             "must_include": [
                 "authorization: bearer",
                 "jwt",
-                "runtime authentication is jwt bearer tokens only",
+                "x-api-key:",
+                "a request carries one credential, always in a header",
+                "api keys are off until you set `api_keys`",
+                "never ship one in a frontend",
             ],
             "must_not_include": [
                 "apikeyprovider",

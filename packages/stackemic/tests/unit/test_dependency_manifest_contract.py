@@ -172,7 +172,7 @@ def test_auth_dependencies_owned_by_auth_plugin_package() -> None:
     root = Path(__file__).resolve().parents[4]
     auth_pyproject_path = root / "packages/plugins/auth/pyproject.toml"
     rendered = auth_pyproject_path.read_text(encoding="utf-8")
-    assert "PyJWT>=2.15.1,<3" in rendered
+    assert "PyJWT[crypto]>=2.15.1,<3" in rendered
     assert "bcrypt>=5.0.0,<6" in rendered
 
 

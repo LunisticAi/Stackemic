@@ -209,9 +209,9 @@ For your own tokens:
 No other algorithm is accepted for them. A short key raises
 `ValueError: secret_key must be at least 32 bytes for HS256`.
 
-API keys are off until you set `api_keys`. The table stores `key_locator` and `key_hash`, never the raw
-key, and one indexed read finds the row. Never accept a key in a query string, and never ship one in
-a frontend.
+API keys are off until you set `api_keys`. Store `key_locator` and `key_hash`, never the raw key. Use a
+unique indexed locator, and reject shared api-key prefixes and candidate-list scans. Never accept a key
+in a query string, and never ship one in a frontend.
 
 ## Let a browser frontend call the API
 
