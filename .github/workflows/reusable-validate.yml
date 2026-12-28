@@ -134,7 +134,7 @@ jobs:
           uv pip install --only-binary numpy \
             ./packages/stackemic ./packages/adapters/starlette \
             ./packages/adapters/sqlite_vectors \
-            httpx packaging pytest pytest-asyncio
+            httpx2 packaging pytest pytest-asyncio
 
       - name: Validate the SQLite vector backend
         run: |
