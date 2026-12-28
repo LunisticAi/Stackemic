@@ -6,6 +6,12 @@
     ],
     "evidence": "https://github.com/n0-computer/iroh-ffi/blob/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
   },
+  "pkg:pypi/overrides@7.7.0": {
+    "licenses": [
+      "Apache-2.0"
+    ],
+    "evidence": "https://github.com/mkorpela/overrides/blob/0e71df17fb3066cb8bc2429d3fd0dbb3c6ca231f/LICENSE"
+  },
   "pkg:pypi/protobuf@7.36.2": {
     "licenses": [
       "BSD-3-Clause"

@@ -17,6 +17,10 @@ from tools.test_runtime_isolation import (
     stop_isolated_runtimes,
 )
 
+# Typer writes color codes on GitHub Actions also when the output is not a terminal, and the
+# tests read plain text. Typer reads this when it is imported.
+os.environ.setdefault("_TYPER_FORCE_DISABLE_TERMINAL", "1")
+
 # The generated cache is keyed by application name, so two pytest processes on one checkout
 # would read each other's half-written artifacts, and the user cache would collect the names of
 # test applications. Each process gets its own folder, removed when the session ends. An explicit
