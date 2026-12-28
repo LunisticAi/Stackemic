@@ -87,6 +87,7 @@ _APP = textwrap.dedent(
         adapters=[StarletteAdapter()],
         database=SQLite(str(HERE / "app.db")),
         mode="dev",
+        project_root=HERE,
         prefix="/api",
         schema_management={"mode": "bootstrap"},
     )

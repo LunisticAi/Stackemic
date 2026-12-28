@@ -13,18 +13,18 @@ class TestBaseModelBasics:
 
     def test_simple_model(self):
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "bm_simple_users"
             id: int
             name: str
             email: str
 
-        assert User.__tablename__ == "users"
+        assert User.__tablename__ == "bm_simple_users"
         assert "name" in User.__fields__
         assert "email" in User.__fields__
 
     def test_optional_field(self):
         class Profile(BaseModel):
-            __tablename__ = "profiles"
+            __tablename__ = "bm_optional_profiles"
             id: int
             bio: Optional[str]
 
@@ -55,24 +55,24 @@ class TestBaseModelBasics:
 
     def test_get_route_base_from_tablename(self):
         class Item(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "route_base_items"
             id: int
 
-        assert Item.get_route_base() == "items"
+        assert Item.get_route_base() == "route_base_items"
 
     def test_get_route_base_from_route(self):
         class Item(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "route_override_items"
             id: int
             __route__ = "products"
 
         assert Item.get_route_base() == "products"
 
     def test_get_route_base_fallback(self):
-        class MyModel(BaseModel):
+        class RouteFallbackModel(BaseModel):
             pass
 
-        assert MyModel.get_route_base() == "mymodel"
+        assert RouteFallbackModel.get_route_base() == "routefallbackmodel"
 
 
 class TestHTTPMethods:
@@ -80,7 +80,7 @@ class TestHTTPMethods:
 
     def test_get_decorator(self):
         class Items(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "list_route_items"
             id: int
 
             @GET
@@ -95,7 +95,7 @@ class TestHTTPMethods:
 
     def test_post_decorator(self):
         class Items(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "create_route_items"
             id: int
 
             @POST
@@ -108,7 +108,7 @@ class TestHTTPMethods:
 
     def test_custom_route(self):
         class Items(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "get_by_id_route_items"
             id: int
 
             @GET("/{id}")
@@ -121,7 +121,7 @@ class TestHTTPMethods:
 
     def test_root_verb_convention(self):
         class Items(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "get_route_items"
             id: int
 
             def get(self):
@@ -134,7 +134,7 @@ class TestHTTPMethods:
 
     def test_method_with_stream(self):
         class Chat(BaseModel):
-            __tablename__ = "chat"
+            __tablename__ = "bm_stream_chat"
             id: int
 
             @STREAM
@@ -147,7 +147,7 @@ class TestHTTPMethods:
 
     def test_method_with_permissions(self):
         class Admin(BaseModel):
-            __tablename__ = "admin"
+            __tablename__ = "bm_permission_admin"
             id: int
 
             @GET(permissions=["admin:read"])
@@ -163,7 +163,7 @@ class TestTypeExtraction:
 
     def test_parameter_types(self):
         class Users(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "bm_param_users"
             id: int
 
             @POST
@@ -178,7 +178,7 @@ class TestTypeExtraction:
 
     def test_return_type(self):
         class Users(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "bm_return_users"
             id: int
 
             @GET
@@ -244,7 +244,7 @@ class TestTypeExtraction:
             _warnings.simplefilter("always")
 
             class StaticModel(BaseModel):
-                __tablename__ = "static"
+                __tablename__ = "bm_static"
                 id: int
 
                 @GET
@@ -263,7 +263,7 @@ class TestGetConfig:
 
     def test_basic_config(self):
         class Product(BaseModel):
-            __tablename__ = "products"
+            __tablename__ = "bm_config_products"
             id: int
             name: str
             price: float
@@ -275,14 +275,14 @@ class TestGetConfig:
         config = Product.get_config()
 
         assert config["model_name"] == "Product"
-        assert config["table_name"] == "products"
+        assert config["table_name"] == "bm_config_products"
         assert "name" in config["fields"]
         assert "price" in config["fields"]
         assert "list" in config["http_methods"]
 
     def test_config_has_route_base(self):
         class Items(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "config_route_items"
             id: int
             __route__ = "products"
 
@@ -295,7 +295,7 @@ class TestModelSpec:
 
     def test_basic_spec(self):
         class Order(BaseModel):
-            __tablename__ = "orders"
+            __tablename__ = "bm_spec_orders"
             id: int
             total: float
             status: str
@@ -303,7 +303,7 @@ class TestModelSpec:
         spec = Order.get_model_spec()
 
         assert spec.name == "Order"
-        assert spec.tablename == "orders"
+        assert spec.tablename == "bm_spec_orders"
         assert [field.name for field in spec.fields] == [
             "id",
             "created_at",
@@ -318,7 +318,7 @@ class TestFieldExtraction:
 
     def test_basic_types(self):
         class Model(BaseModel):
-            __tablename__ = "test"
+            __tablename__ = "bm_basic_types"
             id: int
             name: str
             count: int
@@ -330,7 +330,7 @@ class TestFieldExtraction:
 
     def test_optional_detection(self):
         class Model(BaseModel):
-            __tablename__ = "test"
+            __tablename__ = "bm_optional_detection"
             id: int
             required: str
             optional: Optional[str]
@@ -340,7 +340,7 @@ class TestFieldExtraction:
 
     def test_private_fields_ignored(self):
         class Model(BaseModel):
-            __tablename__ = "test"
+            __tablename__ = "bm_private_fields"
             id: int
             public: str
             _private: str
@@ -354,7 +354,7 @@ class TestRawFields:
 
     def test_raw_fields_extracted(self):
         class Model(BaseModel):
-            __tablename__ = "test"
+            __tablename__ = "bm_raw_fields"
             id: int
             name: str
 

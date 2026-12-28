@@ -182,8 +182,9 @@ def test_a_killed_owner_releases_the_database(tmp_path: Path) -> None:
         with pytest.raises(DatabaseOwnedError):
             _ownership(database).acquire()
     finally:
-        holder.kill()
-        holder.wait(timeout=10)
+        with holder:
+            holder.kill()
+            holder.wait(timeout=10)
 
     assert database_owner(database) is None
     ownership = _ownership(database)

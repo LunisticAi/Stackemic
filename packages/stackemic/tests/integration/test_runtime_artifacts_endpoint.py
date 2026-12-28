@@ -780,7 +780,7 @@ def test_runtime_artifacts_endpoint_exposes_crud_schemas(tmp_path: Path, monkeyp
     from stackemic import POST
 
     class ItemModel(BaseModel):
-        __tablename__ = "items"
+        __tablename__ = "crud_schema_items"
         __route__ = "items"
         id: int
 

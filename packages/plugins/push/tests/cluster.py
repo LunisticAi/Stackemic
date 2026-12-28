@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -135,7 +136,7 @@ class PushCluster:
         self.apps[name] = app
         for other in self.apps.values():
             if other is not app:
-                introduce(app, other)
+                await asyncio.to_thread(introduce, app, other)
         await self.start(name)
 
     async def connected(self) -> None:

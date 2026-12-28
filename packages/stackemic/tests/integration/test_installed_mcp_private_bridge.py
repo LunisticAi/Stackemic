@@ -799,7 +799,7 @@ async def test_real_installed_stdio_private_bridge_requires_separate_app_credent
     )
     client = _fixture_client(workspace, app_name)
     try:
-        assert accepted.isError is False
+        assert accepted.is_error is False
         payload = decode_toon(accepted.content[0].text)
         assert payload["principal"] == "application"
         assert payload["transport"] == "installed-stdio"
@@ -823,7 +823,7 @@ async def test_real_installed_stdio_private_bridge_requires_separate_app_credent
                 "status_service_info",
                 {},
             )
-        assert ordinary_result.isError is True
+        assert ordinary_result.is_error is True
         assert "application authentication required" in str(ordinary_result.content)
         assert count_file.read_text(encoding="utf-8").splitlines() == [str(ready["pid"])]
     finally:
@@ -872,7 +872,7 @@ async def test_live_installed_proxy_follows_same_version_content_change(
     try:
         async with Client(transport, timeout=45, message_handler=changes) as client:
             before = await client.call_tool_mcp("status_service_info", {})
-            assert before.isError is False, before.content
+            assert before.is_error is False, before.content
             [module] = (tmp_path / "_stackemic_applications").glob("*/app.py")
             module.write_text(
                 module.read_text(encoding="utf-8")
@@ -883,7 +883,7 @@ async def test_live_installed_proxy_follows_same_version_content_change(
             current_ready = await asyncio.to_thread(current.ensure_running)
 
             after = await client.call_tool_mcp("status_service_info", {})
-            assert after.isError is False, after.content
+            assert after.is_error is False, after.content
             assert changes.count == 1
 
         ready_now = await asyncio.to_thread(current.probe_readiness)
@@ -931,7 +931,7 @@ async def test_an_open_session_shows_that_the_app_is_disabled_and_recovers_after
     try:
         async with Client(transport, timeout=45) as client:
             before = await client.call_tool_mcp("status_service_info", {})
-            assert before.isError is False, before.content
+            assert before.is_error is False, before.content
             await asyncio.to_thread(
                 disable_application_runtime,
                 app_name,
@@ -945,7 +945,7 @@ async def test_an_open_session_shows_that_the_app_is_disabled_and_recovers_after
                 except Exception as exc:
                     shown = str(exc)
                 else:
-                    assert refused.isError is True
+                    assert refused.is_error is True
                     shown = str(refused.content)
                 assert "application_runtime_disabled" in shown
                 assert "memory bug while indexing" in shown
@@ -955,7 +955,7 @@ async def test_an_open_session_shows_that_the_app_is_disabled_and_recovers_after
             enable_application_runtime(app_name)
 
             after = await client.call_tool_mcp("status_service_info", {})
-            assert after.isError is False, after.content
+            assert after.is_error is False, after.content
             assert len(count_file.read_text(encoding="utf-8").splitlines()) == 2
     finally:
         enable_application_runtime(app_name)
@@ -1271,8 +1271,8 @@ async def test_application_may_explicitly_accept_runtime_capability(
     second = await _call_protected_tool(app_name=app_name, env=env, workspace=workspace)
     client = _fixture_client(workspace, app_name)
     try:
-        assert first.isError is False
-        assert second.isError is False
+        assert first.is_error is False
+        assert second.is_error is False
         first_payload = decode_toon(first.content[0].text)
         second_payload = decode_toon(second.content[0].text)
         for payload in (first_payload, second_payload):
@@ -1317,7 +1317,7 @@ async def test_a_later_installed_session_joins_the_runtime_without_a_resolver(
             relay_args=("--resolver-module", "no_such_resolver"),
         )
 
-        assert result.isError is False
+        assert result.is_error is False
         assert decode_toon(result.content[0].text)["principal"] == f"runtime:{app_name}"
     finally:
         _cleanup_runtime(client)

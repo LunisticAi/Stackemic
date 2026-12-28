@@ -9,6 +9,7 @@ result that cannot be stored rolls the mutation back and releases the key.
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from typing import Any
 
@@ -56,12 +57,12 @@ def _post_twice(client: LifespanTestClient, path: str, payload: dict[str, Any], 
 
 
 def _rows(tmp_path: Any, table: str) -> int:
-    with sqlite3.connect(tmp_path / "typed.db") as connection:
+    with closing(sqlite3.connect(tmp_path / "typed.db")) as connection, connection:
         return int(connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0])
 
 
 def _key_states(tmp_path: Any) -> list[str]:
-    with sqlite3.connect(tmp_path / "typed.db") as connection:
+    with closing(sqlite3.connect(tmp_path / "typed.db")) as connection, connection:
         rows = connection.execute("SELECT state FROM stackemic_request_idempotency").fetchall()
     return [str(row[0]) for row in rows]
 

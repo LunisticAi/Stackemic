@@ -23,7 +23,7 @@ def test_constellation_namespace_dispatch_inside_endpoint():
             return User.versions.get_current_version(user_id=user_id)
 
     class Versions(Constellation):
-        __tablename__ = "{primary}_versions"
+        __tablename__ = "{primary_table}_versions"
 
         id: int
 
@@ -131,7 +131,7 @@ def test_stack_interface_tree_dispatch_inside_endpoint():
             }
 
     class Versions(Constellation):
-        __tablename__ = "{primary}_versions"
+        __tablename__ = "{primary_table}_versions"
 
         id: int
 

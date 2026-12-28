@@ -47,8 +47,11 @@ markers = [
 consider_namespace_packages = true
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# Every warning fails its test. A test of a Stackemic warning uses pytest.warns. Add an "ignore"
+# only for a warning that this repository cannot correct: the exact message, the category, and
+# a comment with the reason.
 filterwarnings = [
-    "error:.*asyncio\\.iscoroutinefunction.*:DeprecationWarning:stackemic\\..*",
+    "error",
 ]
 
 [tool.mypy]

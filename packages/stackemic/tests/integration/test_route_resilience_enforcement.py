@@ -17,7 +17,7 @@ from starlette.testclient import TestClient
 from ._entrypoints import bind_mcp
 
 
-class RouteResilienceSurface(Stack(BaseModel)):
+class RouteSurface(Stack(BaseModel)):
     __tablename__ = "route_resilience_surfaces"
 
     value: str | None = None
@@ -38,7 +38,7 @@ class RouteResilienceSurface(Stack(BaseModel)):
 
     @POST("timed-write", resilience={"timeout_seconds": 0.01})
     async def timed_write(self, value):
-        Session.add(RouteResilienceSurface(value=value))
+        Session.add(RouteSurface(value=value))
         await anyio.sleep(0.05)
         return value
 
@@ -50,51 +50,51 @@ class RouteResilienceSurface(Stack(BaseModel)):
     @POST("sync-timed-write", resilience={"timeout_seconds": 0.01})
     def sync_timed_write(self, value):
         time.sleep(0.05)
-        Session.add(RouteResilienceSurface(value=value))
+        Session.add(RouteSurface(value=value))
         return value
 
     @GET("writes")
     def writes(self):
-        return [row.value for row in Session.query(RouteResilienceSurface).all()]
+        return [row.value for row in Session.query(RouteSurface).all()]
 
     @POST(
         "limited",
         resilience={"timeout_seconds": 0.5, "max_concurrency": 1},
     )
     async def limited(self, label: str):
-        with RouteResilienceSurface._counter_lock:
-            RouteResilienceSurface._active += 1
-            RouteResilienceSurface._maximum_active = max(
-                RouteResilienceSurface._maximum_active,
-                RouteResilienceSurface._active,
+        with RouteSurface._counter_lock:
+            RouteSurface._active += 1
+            RouteSurface._maximum_active = max(
+                RouteSurface._maximum_active,
+                RouteSurface._active,
             )
-            RouteResilienceSurface._entered.set()
+            RouteSurface._entered.set()
         try:
-            release = RouteResilienceSurface._release
+            release = RouteSurface._release
             if release is None:
                 await anyio.sleep(0.03)
             else:
                 await anyio.to_thread.run_sync(release.wait)
             return label
         finally:
-            with RouteResilienceSurface._counter_lock:
-                RouteResilienceSurface._active -= 1
+            with RouteSurface._counter_lock:
+                RouteSurface._active -= 1
 
 
 def _runtime() -> Stackemic:
-    RouteResilienceSurface._active = 0
-    RouteResilienceSurface._maximum_active = 0
-    RouteResilienceSurface._entered = Event()
-    RouteResilienceSurface._release = None
+    RouteSurface._active = 0
+    RouteSurface._maximum_active = 0
+    RouteSurface._entered = Event()
+    RouteSurface._release = None
     bound_app = Stackemic(
         "route-resilience-enforcement",
-        stacks=[RouteResilienceSurface],
-        database=testing_database_for([RouteResilienceSurface]),
+        stacks=[RouteSurface],
+        database=testing_database_for([RouteSurface]),
         adapters=[StarletteAdapter(), FastMCPAdapter()],
         plugins=[],
         policy_defaults={"auth": {"enabled": False, "required": False}},
     )
-    bind_mcp(bound_app, include=("RouteResilienceSurface.*",), access=False)
+    bind_mcp(bound_app, include=("RouteSurface.*",), access=False)
     return bound_app
 
 
@@ -110,7 +110,7 @@ def test_http_and_in_process_timeout_share_typed_contract() -> None:
     with TestClient(runtime.app) as client:
         response = client.post(_path(runtime, "slow"))
         with pytest.raises(RequestTimeoutError) as raised:
-            runtime.stack(RouteResilienceSurface).slow()
+            runtime.stack(RouteSurface).slow()
 
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "request_timeout"
@@ -143,7 +143,7 @@ def test_sync_route_timeout_uses_same_http_and_in_process_contract() -> None:
     with TestClient(runtime.app) as client:
         response = client.post(_path(runtime, "sync_slow"))
         with pytest.raises(RequestTimeoutError) as raised:
-            runtime.stack(RouteResilienceSurface).sync_slow()
+            runtime.stack(RouteSurface).sync_slow()
 
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "request_timeout"
@@ -176,30 +176,30 @@ def test_http_and_in_process_share_one_route_bulkhead() -> None:
             _path(runtime, "limited"),
             json={"label": "http"},
         )
-        in_process = runtime.stack(RouteResilienceSurface).limited(label="in-process")
+        in_process = runtime.stack(RouteSurface).limited(label="in-process")
         response = http_call.result(timeout=1)
 
     assert response.status_code == 201
     assert response.json() == "http"
     assert in_process == "in-process"
-    assert RouteResilienceSurface._maximum_active == 1
+    assert RouteSurface._maximum_active == 1
 
 
 @pytest.mark.integration
 def test_lifespan_shutdown_drains_active_and_waiting_route_calls() -> None:
     runtime = _runtime()
     release = Event()
-    RouteResilienceSurface._release = release
+    RouteSurface._release = release
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         with TestClient(runtime.app):
             first = pool.submit(
-                runtime.stack(RouteResilienceSurface).limited,
+                runtime.stack(RouteSurface).limited,
                 label="first",
             )
-            assert RouteResilienceSurface._entered.wait(timeout=1)
+            assert RouteSurface._entered.wait(timeout=1)
             second = pool.submit(
-                runtime.stack(RouteResilienceSurface).limited,
+                runtime.stack(RouteSurface).limited,
                 label="second",
             )
             Timer(0.05, release.set).start()
@@ -207,8 +207,8 @@ def test_lifespan_shutdown_drains_active_and_waiting_route_calls() -> None:
         assert first.result(timeout=1) == "first"
         assert second.result(timeout=1) == "second"
 
-    assert RouteResilienceSurface._active == 0
-    assert RouteResilienceSurface._maximum_active == 1
+    assert RouteSurface._active == 0
+    assert RouteSurface._maximum_active == 1
 
 
 @pytest.mark.integration
@@ -218,14 +218,14 @@ async def test_fastmcp_timeout_and_concurrency_use_route_resilience() -> None:
     runtime = _runtime()
 
     async with fastmcp.Client(runtime.outputs["fastmcp"].target.servers["default"]) as client:
-        timeout = await client.call_tool_mcp("routeresiliencesurface_slow", {})
+        timeout = await client.call_tool_mcp("routesurface_slow", {})
         first, second = await asyncio.gather(
-            client.call_tool("routeresiliencesurface_limited", {"label": "first"}),
-            client.call_tool("routeresiliencesurface_limited", {"label": "second"}),
+            client.call_tool("routesurface_limited", {"label": "first"}),
+            client.call_tool("routesurface_limited", {"label": "second"}),
         )
 
-    assert timeout.isError is True
-    assert timeout.structuredContent["detail"]["code"] == "request_timeout"
+    assert timeout.is_error is True
+    assert timeout.structured_content["detail"]["code"] == "request_timeout"
     assert first.content[0].text == "first"
     assert second.content[0].text == "second"
-    assert RouteResilienceSurface._maximum_active == 1
+    assert RouteSurface._maximum_active == 1

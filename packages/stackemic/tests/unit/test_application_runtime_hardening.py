@@ -1281,8 +1281,9 @@ time.sleep(30)
         owner_pid = int(runtime_paths.service_lock_file(client.home).read_text(encoding="ascii"))
         assert owner_pid == reported_pid
     finally:
-        process.terminate()
-        process.wait(timeout=10)
+        with process:
+            process.terminate()
+            process.wait(timeout=10)
 
     observation = client.observe(timeout_seconds=2.0)
 

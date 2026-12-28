@@ -7,6 +7,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -86,7 +87,7 @@ def test_prestart_cold_install_applies_every_revision_then_verifies(tmp_path: Pa
     assert receipt["outcome"] == "applied"
     assert receipt["backup"] is None
     assert _application_revisions(receipt) == ["pb_0003"]
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         assert ("pb_0003",) in connection.execute(
             "SELECT version_num FROM alembic_version"
         ).fetchall()
@@ -101,7 +102,7 @@ def test_prestart_cold_install_applies_every_revision_then_verifies(tmp_path: Pa
 
 def test_prestart_upgrades_retained_previous_release_and_preserves_data(tmp_path: Path) -> None:
     database = tmp_path / "production.sqlite3"
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.executescript(PREVIOUS_RELEASE.read_text(encoding="utf-8"))
 
     receipt = _run_prestart(database)
@@ -110,7 +111,7 @@ def test_prestart_upgrades_retained_previous_release_and_preserves_data(tmp_path
     backup = receipt["backup"]
     assert isinstance(backup, dict) and Path(str(backup["path"])).is_file()
     assert _application_revisions(receipt) == ["pb_0003"]
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         assert connection.execute(
             "SELECT id, name, created_at IS NOT NULL, updated_at IS NOT NULL FROM items"
         ).fetchall() == [(1, "retained-release-item", 1, 1)]
@@ -124,7 +125,7 @@ def test_operator_restore_keeps_the_database_startable(tmp_path: Path) -> None:
     backup_directory = tmp_path / "backups"
     _run_prestart(database)
     original_inode = database.stat().st_ino
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute(
             "INSERT INTO items (name, created_at, updated_at) "
             "VALUES ('retained-backup-row', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
@@ -143,7 +144,7 @@ def test_operator_restore_keeps_the_database_startable(tmp_path: Path) -> None:
         text=True,
     )
     backup = json.loads(backup_result.stdout)["backup"]
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute("DELETE FROM items")
 
     subprocess.run(
@@ -157,5 +158,5 @@ def test_operator_restore_keeps_the_database_startable(tmp_path: Path) -> None:
     assert database.stat().st_ino == original_inode
     assert receipt["outcome"] == "noop"
     _start_in_verify_mode(database)
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         assert connection.execute("SELECT name FROM items").fetchall() == [("retained-backup-row",)]

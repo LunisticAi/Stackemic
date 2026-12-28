@@ -532,7 +532,9 @@ jobs:
 
       - name: Run WebMCP browser E2E
         working-directory: packages/clients/typescript
-        run: npm run test:e2e:webmcp
+        run: |
+          . "$GITHUB_WORKSPACE/.venv/bin/activate"
+          npm run test:e2e:webmcp
 
       - name: Install native WebMCP E2E browser
         working-directory: packages/clients/typescript
@@ -540,7 +542,9 @@ jobs:
 
       - name: Run native WebMCP browser E2E
         working-directory: packages/clients/typescript
-        run: npm run test:e2e:webmcp:native
+        run: |
+          . "$GITHUB_WORKSPACE/.venv/bin/activate"
+          npm run test:e2e:webmcp:native
 
       - name: Upload WebMCP browser failure artifacts
         if: failure()

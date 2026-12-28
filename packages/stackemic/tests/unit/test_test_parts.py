@@ -29,12 +29,9 @@ def test_a_part_that_would_skip_tests_is_refused(value: str) -> None:
         parse_part(value)
 
 
-@pytest.mark.parametrize(
-    ("workflow", "job"), [("reusable-validate.yml", "python-tests"), ("warnings.yml", "warnings")]
-)
-def test_ci_runs_every_part(workflow: str, job: str) -> None:
-    text = (ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8")
-    settings = yaml.safe_load(text)["jobs"][job]
+def test_ci_runs_every_part() -> None:
+    text = (ROOT / ".github/workflows/reusable-validate.yml").read_text(encoding="utf-8")
+    settings = yaml.safe_load(text)["jobs"]["python-tests"]
     parts = settings["strategy"]["matrix"]["part"]
 
     assert parts == list(range(1, len(parts) + 1))

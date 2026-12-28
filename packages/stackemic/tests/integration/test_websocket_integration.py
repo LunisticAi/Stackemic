@@ -239,7 +239,7 @@ class TestConnectionManagerIntegration:
 
 
 class MixedModel(Stack(BaseModel)):
-    __tablename__ = "mixed"
+    __tablename__ = "ws_mixed"
 
     @GET("")
     def list(self):
@@ -260,23 +260,23 @@ class TestMixedHTTPAndWebSocket:
         self.client = TestClient(self.app.app)
 
     def test_http_still_works(self):
-        r = self.client.get("/api/mixed")
+        r = self.client.get("/api/ws_mixed")
         assert r.status_code == 200
         assert r.json() == [{"id": 1}]
 
     def test_websocket_works(self):
-        with self.client.websocket_connect("/api/mixed/ws") as ws:
+        with self.client.websocket_connect("/api/ws_mixed/ws") as ws:
             data = ws.receive_json()
             assert data == {"type": "connected"}
 
     def test_both_in_same_session(self):
         """HTTP and WebSocket coexist on the same app."""
-        r = self.client.get("/api/mixed")
+        r = self.client.get("/api/ws_mixed")
         assert r.status_code == 200
 
-        with self.client.websocket_connect("/api/mixed/ws") as ws:
+        with self.client.websocket_connect("/api/ws_mixed/ws") as ws:
             data = ws.receive_json()
             assert data == {"type": "connected"}
 
-        r2 = self.client.get("/api/mixed")
+        r2 = self.client.get("/api/ws_mixed")
         assert r2.status_code == 200

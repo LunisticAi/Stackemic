@@ -17,6 +17,9 @@ from packages.adapters.fastmcp.tests._relay_harness import (
     serve,
     standard,
 )
+from packages.adapters.fastmcp.tests.test_fastmcp_relay import (
+    close_relay_pipes,  # noqa: F401
+)
 
 # Packages that belong to the application runtime or to an MCP server, never to
 # the launcher that only hands the session to the native relay.

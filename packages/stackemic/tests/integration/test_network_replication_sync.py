@@ -157,7 +157,7 @@ class Mesh:
         reopened = Stackemic(
             "mesh",
             stacks=STACKS,
-            database=SQLite(path),
+            database=SQLite(path, journal_mode="wal", busy_timeout_seconds=20),
             network=self._config(scopes, overrides),
             mode="dev",
             schema_management=SchemaManagementConfig(mode="bootstrap"),

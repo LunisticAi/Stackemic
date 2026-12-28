@@ -45,7 +45,7 @@ class UnregisteredError(Exception):
     details = {"secret": True}
 
 
-class DeclarativeErrorSurface(Stack(BaseModel)):
+class ErrorSurface(Stack(BaseModel)):
     @POST("configuration")
     def configuration(self) -> NoReturn:
         raise SpecificConfigurationError(
@@ -97,8 +97,8 @@ def _runtime(
 ) -> Stackemic:
     bound_app = Stackemic(
         "application-error-mappings",
-        stacks=[DeclarativeErrorSurface],
-        database=testing_database_for([DeclarativeErrorSurface]),
+        stacks=[ErrorSurface],
+        database=testing_database_for([ErrorSurface]),
         adapters=[StarletteAdapter(), FastMCPAdapter()],
         plugins=[],
         policy_defaults={"auth": {"enabled": False, "required": False}},
@@ -110,7 +110,7 @@ def _runtime(
         error_mapper=error_mapper,
         debug_errors=debug_errors,
     )
-    bind_mcp(bound_app, include=("DeclarativeErrorSurface.*",), access=False)
+    bind_mcp(bound_app, include=("ErrorSurface.*",), access=False)
     return bound_app
 
 
@@ -118,14 +118,14 @@ def _runtime(
 def test_declarative_mapping_uses_most_specific_registered_class() -> None:
     runtime = _runtime()
 
-    response = TestClient(runtime.app).post("/declarativeerrorsurface/configuration")
+    response = TestClient(runtime.app).post("/errorsurface/configuration")
 
     assert response.status_code == 422
     assert response.json()["detail"] == {
         "code": "invalid_configuration",
         "message": "configuration is invalid",
         "http_method": "POST",
-        "route": "/declarativeerrorsurface/configuration",
+        "route": "/errorsurface/configuration",
         "method": "configuration",
         "details": {"field": "source"},
     }
@@ -142,8 +142,8 @@ def test_declarative_mapping_wins_and_native_error_bypasses_both_surfaces() -> N
     runtime = _runtime(error_mapper=mapper)
     client = TestClient(runtime.app)
 
-    declarative = client.post("/declarativeerrorsurface/configuration")
-    native = client.post("/declarativeerrorsurface/native")
+    declarative = client.post("/errorsurface/configuration")
+    native = client.post("/errorsurface/native")
 
     assert declarative.status_code == 422
     assert declarative.json()["detail"]["code"] == "invalid_configuration"
@@ -162,7 +162,7 @@ def test_unregistered_exception_reaches_callable_or_redacted_fallback() -> None:
 
     runtime = _runtime(error_mapper=mapper)
 
-    response = TestClient(runtime.app).post("/declarativeerrorsurface/unregistered")
+    response = TestClient(runtime.app).post("/errorsurface/unregistered")
 
     assert response.status_code == 500
     assert response.json()["detail"]["code"] == "internal_error"
@@ -182,7 +182,7 @@ def test_invalid_registered_error_contract_fails_closed_without_callable_fallbac
 
     runtime = _runtime(error_mapper=mapper)
 
-    response = TestClient(runtime.app).post("/declarativeerrorsurface/malformed")
+    response = TestClient(runtime.app).post("/errorsurface/malformed")
 
     assert response.status_code == 500
     assert response.json()["detail"]["code"] == "error_mapping_failed"
@@ -196,7 +196,7 @@ def test_invalid_registered_error_contract_fails_closed_without_callable_fallbac
 def test_declaratively_mapped_server_error_is_redacted() -> None:
     runtime = _runtime()
 
-    response = TestClient(runtime.app).post("/declarativeerrorsurface/server")
+    response = TestClient(runtime.app).post("/errorsurface/server")
 
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "internal_error"
@@ -209,7 +209,7 @@ def test_declaratively_mapped_server_error_is_redacted() -> None:
 def test_declarative_mapping_applies_to_streaming_errors() -> None:
     runtime = _runtime()
 
-    with TestClient(runtime.app).stream("POST", "/declarativeerrorsurface/stream") as response:
+    with TestClient(runtime.app).stream("POST", "/errorsurface/stream") as response:
         body = "".join(response.iter_text())
 
     error_frame = body.split("event: error\ndata: ", 1)[1].strip()
@@ -225,16 +225,16 @@ async def test_http_and_fastmcp_share_declarative_mapping() -> None:
     fastmcp = pytest.importorskip("fastmcp")
     runtime = _runtime()
 
-    http_response = TestClient(runtime.app).post("/declarativeerrorsurface/configuration")
+    http_response = TestClient(runtime.app).post("/errorsurface/configuration")
     async with fastmcp.Client(runtime.outputs["fastmcp"].target.servers["default"]) as client:
         mcp_result = await client.call_tool_mcp(
-            "declarativeerrorsurface_configuration",
+            "errorsurface_configuration",
             {},
         )
 
     assert http_response.status_code == 422
-    assert mcp_result.isError is True
-    assert mcp_result.structuredContent == http_response.json()
+    assert mcp_result.is_error is True
+    assert mcp_result.structured_content == http_response.json()
     assert mcp_result.meta["stackemic"]["status"] == 422
 
 
@@ -243,8 +243,8 @@ def test_error_mappings_do_not_change_route_metadata() -> None:
     with_mappings = _runtime()
     without_mappings = Stackemic(
         "application-without-error-mappings",
-        stacks=[DeclarativeErrorSurface],
-        database=testing_database_for([DeclarativeErrorSurface]),
+        stacks=[ErrorSurface],
+        database=testing_database_for([ErrorSurface]),
         policy_defaults={"auth": {"enabled": False, "required": False}},
     )
 

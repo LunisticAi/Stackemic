@@ -33,9 +33,6 @@ jobs:
       contents: read
     uses: ./.github/workflows/dependency-governance.yml
 
-  warnings:
-    uses: ./.github/workflows/warnings.yml
-
   scorecards:
     permissions:
       contents: read
@@ -100,7 +97,6 @@ jobs:
       - codeql
       - secret-scanning
       - dependency-governance
-      - warnings
       - scorecards
     runs-on: ubuntu-24.04
     timeout-minutes: 30

@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from sqlalchemy import Engine, event
 from stackemic.runtime.application_service.paths import ISOLATED_RUNTIME_ROOT_ENVIRONMENT_KEY
 
 from packages.stackemic.tests.artifact_guard import default_cache_dir
@@ -129,6 +130,28 @@ def _isolated_application_runtime_root(
     request.node.stash[_RUNTIME_ROOT] = root
     monkeypatch.setenv(ISOLATED_RUNTIME_ROOT_ENVIRONMENT_KEY, str(root))
     return root
+
+
+@pytest.fixture(autouse=True)
+def _dispose_engines_of_the_test():
+    """Close the pooled connections of each engine that a test connects first.
+
+    A runtime closes its database when its lifespan ends. Many tests build an application and
+    never start it, so nothing else closes the connections of its pool.
+    """
+
+    engines: dict[int, Engine] = {}
+
+    def remember(connection) -> None:
+        engines.setdefault(id(connection.engine), connection.engine)
+
+    event.listen(Engine, "engine_connect", remember)
+    try:
+        yield
+    finally:
+        event.remove(Engine, "engine_connect", remember)
+        for engine in engines.values():
+            engine.dispose()
 
 
 @pytest.hookimpl(wrapper=True)

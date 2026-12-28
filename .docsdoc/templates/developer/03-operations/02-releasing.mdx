@@ -54,7 +54,7 @@ The workflow is `.github/workflows/release.yml`. It starts on a `v*.*.*` tag pus
 ```text
 validate ──▶ reservation: draft GitHub Release from the release notes
  container baseline · CodeQL · secret scan
- dependency governance · warnings · Scorecards
+ dependency governance · Scorecards
                                         ▼
  materialize ──▶ attest ──▶ smoke tests, VSIX ─────────────────┐
       └────────▶ container-build ──▶ container-publish ─────────┤

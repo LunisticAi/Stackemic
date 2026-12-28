@@ -26,16 +26,21 @@ from stackemic.security.files import write_private_text
 from stackemic.tooling.cli import main
 from stackemic.tooling.parser import build_parser
 
+MODELS = """
+    from stackemic import BaseModel
+
+    class Note(BaseModel):
+        __tablename__ = "{table}"
+        title: str
+"""
+
 MODULE = """
     import os
-    from stackemic import BaseModel, SchemaManagementConfig, Stack, Stackemic
+    from {models} import Note
+    from stackemic import SchemaManagementConfig, Stack, Stackemic
     from stackemic.access import Access
     from stackemic.databases import SQLite
     from stackemic.mesh import LocalNetwork, LocalTransport, Network
-
-    class Note(BaseModel):
-        __tablename__ = "cli_notes"
-        title: str
 
     app = Stackemic(
         "cli-network",
@@ -60,7 +65,14 @@ MODULE = """
 
 @pytest.fixture
 def make_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    created: list[str] = []
+    # One model per test: the loads of a test share its database, and a second class on the
+    # same table would warn.
+    suffix = uuid.uuid4().hex
+    models = f"netcli_models_{suffix}"
+    (tmp_path / f"{models}.py").write_text(
+        textwrap.dedent(MODELS).format(table=f"cli_notes_{suffix}")
+    )
+    created: list[str] = [models]
 
     def factory(
         *, roles: tuple[str, ...] = ("admin",), enabled: bool = True, name: str = "node"
@@ -69,7 +81,7 @@ def make_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         project_root = tmp_path / module
         project_root.mkdir()
         (tmp_path / f"{module}.py").write_text(
-            textwrap.dedent(MODULE).format(roles=roles, enabled=enabled)
+            textwrap.dedent(MODULE).format(models=models, roles=roles, enabled=enabled)
         )
         monkeypatch.syspath_prepend(str(tmp_path))
         monkeypatch.setenv("NETCLI_DB", str(tmp_path / f"{name}.db"))

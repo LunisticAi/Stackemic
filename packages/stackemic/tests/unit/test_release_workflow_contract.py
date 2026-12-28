@@ -47,7 +47,6 @@ def test_release_workflow_is_one_coordinated_immutable_train() -> None:
         "codeql",
         "secret-scanning",
         "dependency-governance",
-        "warnings",
         "scorecards",
     }
     assert jobs["attest"]["needs"] == ["materialize"]
@@ -408,10 +407,6 @@ def test_release_workflow_preserves_repository_validation_contracts() -> None:
     ) in benchmark_steps
     assert "-m benchmark" not in benchmark_steps
     assert "tools/check_benchmark_results.py" in benchmark_steps
-
-    warnings = _load_workflow(root / ".github/workflows/warnings.yml")
-    warning_steps = str(warnings["jobs"]["warnings"]["steps"])
-    assert 'python -m pytest -W error -m "not benchmark and not e2e" -q' in warning_steps
 
 
 def test_validation_workflow_checks_the_native_relay_with_cargo() -> None:

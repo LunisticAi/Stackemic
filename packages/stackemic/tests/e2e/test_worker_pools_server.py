@@ -15,6 +15,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -187,14 +188,14 @@ class _Server:
         return int(path.read_text())
 
     def titles(self) -> list[str]:
-        with sqlite3.connect(self.directory / "load.db") as connection:
+        with closing(sqlite3.connect(self.directory / "load.db")) as connection, connection:
             return [row[0] for row in connection.execute("SELECT title FROM load ORDER BY id")]
 
     def assert_clean(self) -> None:
         self.process.wait(timeout=30)
         _, alive = psutil.wait_procs(self.children, timeout=30)
         assert not alive, self.output()
-        with sqlite3.connect(self.directory / "load.db") as connection:
+        with closing(sqlite3.connect(self.directory / "load.db")) as connection, connection:
             assert connection.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
         assert _CREDENTIAL not in self.output()
 

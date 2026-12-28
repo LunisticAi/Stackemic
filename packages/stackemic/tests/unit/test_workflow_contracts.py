@@ -52,7 +52,6 @@ def test_container_baseline_workflow_and_release_gates() -> None:
         "codeql",
         "secret-scanning",
         "dependency-governance",
-        "warnings",
         "scorecards",
     }
     assert release["jobs"]["smoke-python"]["needs"] == ["materialize", "attest"]
@@ -76,7 +75,6 @@ def test_workflows_define_permissions() -> None:
         ".github/workflows/ci.yml",
         ".github/workflows/matrix-tests.yml",
         ".github/workflows/reusable-validate.yml",
-        ".github/workflows/warnings.yml",
         ".github/workflows/benchmarks.yml",
         ".github/workflows/router-openapi.yml",
         ".github/workflows/dependency-governance.yml",

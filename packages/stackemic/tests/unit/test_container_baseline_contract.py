@@ -6,6 +6,7 @@ import sqlite3
 import subprocess
 import sys
 import tomllib
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -102,7 +103,7 @@ def test_prestart_upgrades_the_baseline_application_before_the_server_starts() -
 def test_backup_and_restore_round_trip(tmp_path: Path) -> None:
     database = tmp_path / "production.sqlite3"
     backup_directory = tmp_path / "backups"
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
         connection.execute("INSERT INTO items (name) VALUES ('before-backup')")
 
@@ -126,7 +127,7 @@ def test_backup_and_restore_round_trip(tmp_path: Path) -> None:
     assert receipt["integrity"] == "ok"
     assert len(receipt["sha256"]) == 64
 
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute("DELETE FROM items")
         connection.execute("INSERT INTO items (name) VALUES ('after-backup')")
 
@@ -145,7 +146,7 @@ def test_backup_and_restore_round_trip(tmp_path: Path) -> None:
     )
     restored = json.loads(restore_result.stdout)
     assert restored["integrity"] == "ok"
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         assert connection.execute("SELECT name FROM items").fetchall() == [("before-backup",)]
 
 
@@ -156,7 +157,7 @@ def test_restore_refuses_a_database_with_live_sidecars(
 ) -> None:
     database = tmp_path / "production.sqlite3"
     backup_directory = tmp_path / "backups"
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute("CREATE TABLE items (id INTEGER PRIMARY KEY)")
     backup_result = subprocess.run(
         [

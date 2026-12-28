@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import re
 import tomllib
+import warnings
 from pathlib import Path
 
+import pytest
 import yaml
 
 
@@ -96,7 +98,6 @@ def test_python_workflows_use_root_collection_and_repo_pythonpath() -> None:
     for filename, job_name in (
         ("reusable-validate.yml", "python-tests"),
         ("matrix-tests.yml", "test"),
-        ("warnings.yml", "warnings"),
     ):
         workflow = (repo_root / ".github" / "workflows" / filename).read_text(encoding="utf-8")
         job = yaml.safe_load(workflow)["jobs"][job_name]
@@ -107,3 +108,14 @@ def test_python_workflows_use_root_collection_and_repo_pythonpath() -> None:
 
     ci = (repo_root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert "python -m pytest" not in ci
+
+
+def test_every_warning_fails_a_test(pytestconfig: pytest.Config) -> None:
+    filters = pytestconfig.getini("filterwarnings")
+    assert filters[0] == "error"
+    for accepted in filters[1:]:
+        action, message, category = accepted.split(":")[:3]
+        assert action == "ignore" and message and category, accepted
+
+    with pytest.raises(UserWarning, match="planted"):
+        warnings.warn("planted", UserWarning, stacklevel=1)

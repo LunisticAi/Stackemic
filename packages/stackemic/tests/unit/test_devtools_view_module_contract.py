@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from stackemic.runtime.devtools.devtools_view import compile_devtools_view
 
 
@@ -19,11 +21,9 @@ def _empty_runtime_topology() -> dict:
 
 
 def test_devtools_view_is_thin_orchestration_module() -> None:
-    source = open(
-        "packages/stackemic/src/stackemic/runtime/devtools/devtools_view.py",
-        "r",
-        encoding="utf-8",
-    ).read()
+    source = Path("packages/stackemic/src/stackemic/runtime/devtools/devtools_view.py").read_text(
+        encoding="utf-8"
+    )
     assert (
         "from .devtools_view_normalization import compile_devtools_view as _compile_devtools_view"
         in source

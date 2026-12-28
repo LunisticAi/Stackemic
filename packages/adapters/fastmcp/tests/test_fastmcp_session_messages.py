@@ -12,13 +12,14 @@ import socket
 import sys
 import textwrap
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
+from mcp.shared.exceptions import MCPDeprecationWarning
 
 _APPLICATION = """
 import sys
@@ -127,15 +128,23 @@ async def test_a_managed_call_sends_several_messages(
     async def on_progress(done: float, total: float | None, message: str | None) -> None:
         progress.append(done)
 
+    # An in-process application sends here, so the SDK deprecation of its logs shows here.
+    def sending() -> Any:
+        if transport != "in-process":
+            return nullcontext()
+        return pytest.warns(MCPDeprecationWarning, match="logging capability is deprecated")
+
     async with (
         _target(transport, tmp_path) as target,
         Client(target, mode=mode, log_handler=on_log, progress_handler=on_progress) as client,
     ):
         for _ in range(3):
-            result = await client.call_tool("report", {}, timeout=10)
+            with sending():
+                result = await client.call_tool("report", {}, timeout=10)
             assert result.structured_content == {"sent": 4}
         async with asyncio.timeout(10):
-            assert await client.read_resource("talk://note")
+            with sending():
+                assert await client.read_resource("talk://note")
 
     assert progress == [1, 2] * 3
     if logs:

@@ -7,6 +7,7 @@ import os
 import shutil
 import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -134,7 +135,7 @@ def test_installed_runtime_resolves_relative_sqlite_path_from_project_root(
     try:
         assert client.ensure_running()["status"] == "ready"
         assert not (client.home / "data/runtime.sqlite3").exists()
-        with sqlite3.connect(database) as connection:
+        with closing(sqlite3.connect(database)) as connection, connection:
             assert connection.execute("SELECT value FROM installed_runtime_records").fetchall() == [
                 ("preserved",)
             ]

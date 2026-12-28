@@ -79,10 +79,10 @@ async def _http_client(server, token):
 
 
 def _detail(result) -> dict[str, Any]:
-    assert result.isError
-    assert result.structuredContent is not None
+    assert result.is_error
+    assert result.structured_content is not None
     assert "errors.pydantic.dev" not in result.content[0].text
-    return result.structuredContent["detail"]
+    return result.structured_content["detail"]
 
 
 INVALID_ARGUMENTS = [
@@ -161,10 +161,10 @@ async def test_valid_calls_keep_typed_values_and_published_schema() -> None:
         tools = {tool.name: tool for tool in await client.list_tools()}
         result = await client.call_tool_mcp("inputorderprobe_read", {"body": {"path": "a.py"}})
 
-    schema = tools["inputorderprobe_read"].inputSchema
+    schema = tools["inputorderprobe_read"].input_schema
     assert schema["required"] == ["body"]
-    assert not result.isError
-    assert result.structuredContent == {"path": "a.py", "token_budget": 2000}
+    assert not result.is_error
+    assert result.structured_content == {"path": "a.py", "token_budget": 2000}
 
 
 FORGED_CONTEXT_KEYS = [

@@ -81,9 +81,9 @@ def test_session_flush_persists_child_for_declarative_foreign_key() -> None:
     with runtime.session_local() as database_session:
         with Session.use(database_session):
             parent = OrmForeignKeyParent(id="parent", label="parent")
-            Session.add(OrmForeignKeyChild(id="child", parent_id="parent", label="child"))
             Session.add(parent)
-            Session.flush([parent])
+            Session.flush()
+            Session.add(OrmForeignKeyChild(id="child", parent_id="parent", label="child"))
             Session.flush()
             Session.commit()
 
@@ -108,7 +108,7 @@ def test_parent_delete_cascades_for_rows_inserted_through_session() -> None:
         with Session.use(database_session):
             parent = OrmForeignKeyParent(id="parent", label="parent")
             Session.add(parent)
-            Session.flush([parent])
+            Session.flush()
             Session.add(OrmForeignKeyChild(id="child", parent_id="parent", label="child"))
             Session.commit()
             Session.delete(parent)
@@ -128,7 +128,7 @@ def test_composite_foreign_key_supports_session_flush_and_rejects_orphans() -> N
                 external_id="parent",
             )
             Session.add(parent)
-            Session.flush([parent])
+            Session.flush()
             Session.add(
                 OrmCompositeForeignKeyChild(
                     id="child",

@@ -6,6 +6,7 @@ import statistics
 import time
 import tracemalloc
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 from typing import Callable
 
@@ -74,7 +75,7 @@ def _enqueue(store: JobStore, factory: sessionmaker, key: str) -> str:
 
 def test_durable_job_protocol_benchmarks(tmp_path: Path) -> None:
     store, factory = _store(tmp_path / "durable-job-benchmark.db")
-    with sqlite3.connect(tmp_path / "durable-job-benchmark.db") as connection:
+    with closing(sqlite3.connect(tmp_path / "durable-job-benchmark.db")) as connection, connection:
         journal_mode = connection.execute("PRAGMA journal_mode").fetchone()[0]
 
     unary: list[float] = []

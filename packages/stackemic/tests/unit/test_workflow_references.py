@@ -75,7 +75,7 @@ def test_each_job_that_runs_the_complete_suite_builds_the_clients_first() -> Non
         if suite >= 0:
             checked += 1
             assert 0 <= commands.find(CLIENT_BUILD) < suite, name
-    assert checked >= 3
+    assert checked >= 2
 
 
 def test_cargo_commands_for_the_wasm_module_run_in_its_folder() -> None:

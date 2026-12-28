@@ -197,10 +197,10 @@ async def test_hidden_arguments_reject_caller_supplied_values_before_execution()
 
     assert _input_error_codes(ctx.executor) == ["invalid_mcp_arguments"]
     assert ctx.executor.requests[0].payload == {}
-    assert outcome.isError is True
-    assert outcome.structuredContent["detail"]["code"] == "invalid_mcp_arguments"
-    assert "realm" in outcome.structuredContent["detail"]["message"]
-    errors = outcome.structuredContent["detail"]["details"]["errors"]
+    assert outcome.is_error is True
+    assert outcome.structured_content["detail"]["code"] == "invalid_mcp_arguments"
+    assert "realm" in outcome.structured_content["detail"]["message"]
+    errors = outcome.structured_content["detail"]["details"]["errors"]
     assert [error["field"] for error in errors] == ["realm"]
 
 
@@ -212,8 +212,8 @@ async def test_unexpected_input_keys_reject_before_the_endpoint_runs() -> None:
 
     assert _input_error_codes(ctx.executor) == ["invalid_mcp_arguments"]
     assert ctx.executor.requests[0].payload == {}
-    assert outcome.isError is True
-    assert "nope" in outcome.structuredContent["detail"]["message"]
+    assert outcome.is_error is True
+    assert "nope" in outcome.structured_content["detail"]["message"]
 
 
 @pytest.mark.parametrize("error_type", [ValueError, EndpointBindingError])
@@ -257,17 +257,19 @@ async def test_mcp_binding_errors_hide_factory_and_validation_secrets(caplog, er
 
     assert _input_error_codes(factory_ctx.executor) == ["invalid_mcp_arguments"]
     assert _input_error_codes(validation_ctx.executor) == ["invalid_mcp_arguments"]
-    assert factory_outcome.isError is True
-    assert validation_outcome.isError is True
-    assert factory_outcome.structuredContent["detail"]["code"] == "invalid_mcp_arguments"
-    assert validation_outcome.structuredContent["detail"]["code"] == "invalid_mcp_arguments"
-    assert factory_outcome.structuredContent["detail"]["message"] == (
+    assert factory_outcome.is_error is True
+    assert validation_outcome.is_error is True
+    assert factory_outcome.structured_content["detail"]["code"] == "invalid_mcp_arguments"
+    assert validation_outcome.structured_content["detail"]["code"] == "invalid_mcp_arguments"
+    assert factory_outcome.structured_content["detail"]["message"] == (
         "Hidden value factory failed for argument 'realm'."
     )
-    assert validation_outcome.structuredContent["detail"]["message"] == (
+    assert validation_outcome.structured_content["detail"]["message"] == (
         "Invalid hidden value for argument 'item_id'."
     )
-    rendered = json.dumps([factory_outcome.structuredContent, validation_outcome.structuredContent])
+    rendered = json.dumps(
+        [factory_outcome.structured_content, validation_outcome.structured_content]
+    )
     assert factory_secret not in rendered
     assert cause_secret not in rendered
     assert validation_secret not in rendered
@@ -294,8 +296,8 @@ async def test_missing_auth_context_rejects_before_hidden_factory_runs() -> None
 
     outcome = await _invoke(ctx, mapping, {"item_id": 1, "marker": None})
 
-    assert outcome.isError is True
-    assert outcome.structuredContent["detail"]["code"] == "mcp_auth_context_missing"
+    assert outcome.is_error is True
+    assert outcome.structured_content["detail"]["code"] == "mcp_auth_context_missing"
     assert calls == []
     assert ctx.executor.requests == []
 
@@ -402,8 +404,8 @@ async def test_flat_annotations_override_method_defaults() -> None:
         {"annotations": {"readOnlyHint": True, "idempotentHint": True}},
     )
 
-    assert native_tool.annotations.readOnlyHint is True
-    assert native_tool.annotations.idempotentHint is True
+    assert native_tool.annotations.read_only_hint is True
+    assert native_tool.annotations.idempotent_hint is True
 
 
 async def test_removed_native_options_wrapper_and_retired_aliases_reject() -> None:

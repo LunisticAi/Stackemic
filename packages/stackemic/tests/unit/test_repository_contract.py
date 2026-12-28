@@ -109,4 +109,3 @@ def test_repository_surface_rejects_stale_paths_and_legacy_test_tree() -> None:
     assert "bootstrap-clean:" in files["Makefile"]
     assert not (root / "scripts/pg_ci.sh").exists()
     assert (root / ".github/workflows/benchmarks.yml").exists()
-    assert (root / ".github/workflows/warnings.yml").exists()

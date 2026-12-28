@@ -31,7 +31,7 @@ def _tool_data(result):
     return result.structured_content
 
 
-class RequestContextSurface(Stack(BaseModel)):
+class ContextSurface(Stack(BaseModel)):
     @POST("inspect")
     def inspect(self) -> dict[str, object]:
         state = self.request.state
@@ -84,15 +84,15 @@ def _auth_policy(spec, request, config) -> None:
 def _runtime(*, transports=("streamable-http", "sse"), workspace_roots=None) -> Stackemic:
     bound_app = Stackemic(
         "fastmcp-request-context",
-        stacks=[RequestContextSurface],
-        database=testing_database_for([RequestContextSurface]),
+        stacks=[ContextSurface],
+        database=testing_database_for([ContextSurface]),
         adapters=[FastMCPAdapter()],
         plugins=[],
         auth_policy=_auth_policy,
     )
     bind_mcp(
         bound_app,
-        include=("RequestContextSurface.*",),
+        include=("ContextSurface.*",),
         access=True,
         transports=transports,
         workspace_roots=workspace_roots,
@@ -103,14 +103,14 @@ def _runtime(*, transports=("streamable-http", "sse"), workspace_roots=None) -> 
 def _public_runtime(*, transports=("streamable-http", "sse")) -> Stackemic:
     bound_app = Stackemic(
         "fastmcp-request-context-public",
-        stacks=[RequestContextSurface],
-        database=testing_database_for([RequestContextSurface]),
+        stacks=[ContextSurface],
+        database=testing_database_for([ContextSurface]),
         adapters=[FastMCPAdapter()],
         plugins=[],
     )
     bind_mcp(
         bound_app,
-        include=("RequestContextSurface.*",),
+        include=("ContextSurface.*",),
         access=False,
         transports=transports,
     )
@@ -120,19 +120,15 @@ def _public_runtime(*, transports=("streamable-http", "sse")) -> Stackemic:
 async def _set_then_get(writer: Client, reader: Client, key: str = "cursor") -> tuple:
     written = _tool_data(
         await writer.call_tool(
-            "requestcontextsurface_session_state",
+            "contextsurface_session_state",
             {"operation": "set", "key": key, "value": "page-2"},
         )
     )
     again = _tool_data(
-        await writer.call_tool(
-            "requestcontextsurface_session_state", {"operation": "get", "key": key}
-        )
+        await writer.call_tool("contextsurface_session_state", {"operation": "get", "key": key})
     )
     other = _tool_data(
-        await reader.call_tool(
-            "requestcontextsurface_session_state", {"operation": "get", "key": key}
-        )
+        await reader.call_tool("contextsurface_session_state", {"operation": "get", "key": key})
     )
     return written, again, other
 
@@ -225,7 +221,7 @@ async def test_standard_adapter_authenticates_real_streamable_http_request() -> 
             roots=[Root(uri="file:///workspace")],
         )
         async with client:
-            result = await client.call_tool("requestcontextsurface_inspect", {})
+            result = await client.call_tool("contextsurface_inspect", {})
 
     payload = _tool_data(result)
     assert payload["authorization"] == f"Bearer {TOKEN}"
@@ -265,7 +261,7 @@ async def test_real_streamable_http_transport_uses_fallback_but_roots_override_i
         )
         async with fallback_client:
             fallback_result = await fallback_client.call_tool(
-                "requestcontextsurface_inspect",
+                "contextsurface_inspect",
                 {},
             )
 
@@ -281,7 +277,7 @@ async def test_real_streamable_http_transport_uses_fallback_but_roots_override_i
         )
         async with rooted_client:
             rooted_result = await rooted_client.call_tool(
-                "requestcontextsurface_inspect",
+                "contextsurface_inspect",
                 {},
             )
 
@@ -303,7 +299,7 @@ async def test_standard_adapter_rejects_missing_or_wrong_streamable_http_bearer(
             correlation="denied",
         ) as client:
             with pytest.raises(Exception, match="Authentication required"):
-                await client.call_tool("requestcontextsurface_inspect", {})
+                await client.call_tool("contextsurface_inspect", {})
 
 
 @pytest.mark.integration
@@ -327,8 +323,8 @@ async def test_concurrent_streamable_http_requests_keep_context_isolated() -> No
             ) as client_b,
         ):
             result_a, result_b = await asyncio.gather(
-                client_a.call_tool("requestcontextsurface_inspect", {}),
-                client_b.call_tool("requestcontextsurface_inspect", {}),
+                client_a.call_tool("contextsurface_inspect", {}),
+                client_b.call_tool("contextsurface_inspect", {}),
             )
 
     payload_a = _tool_data(result_a)
@@ -367,15 +363,15 @@ async def test_session_state_persists_per_client_and_is_isolated(transport: str)
         )
         async with client_a, client_b:
             set_result = await client_a.call_tool(
-                "requestcontextsurface_session_state",
+                "contextsurface_session_state",
                 {"operation": "set", "key": "cursor", "value": "page-2"},
             )
             same_session = await client_a.call_tool(
-                "requestcontextsurface_session_state",
+                "contextsurface_session_state",
                 {"operation": "get", "key": "cursor"},
             )
             other_session = await client_b.call_tool(
-                "requestcontextsurface_session_state",
+                "contextsurface_session_state",
                 {"operation": "get", "key": "cursor"},
             )
 
@@ -404,7 +400,7 @@ async def test_standard_adapter_authenticates_real_sse_request() -> None:
             )
         )
         async with client:
-            result = await client.call_tool("requestcontextsurface_inspect", {})
+            result = await client.call_tool("contextsurface_inspect", {})
 
     payload = _tool_data(result)
     assert payload["authorization"] == f"Bearer {TOKEN}"
@@ -492,12 +488,12 @@ async def test_modern_http_without_credential_or_header_explains_missing_state(c
         url = app.mcp.url("default", transport="streamable-http", base_url=base_url)
         async with Client(StreamableHttpTransport(url)) as client:
             first = await client.call_tool(
-                "requestcontextsurface_session_state",
+                "contextsurface_session_state",
                 {"operation": "get", "key": "cursor"},
                 raise_on_error=False,
             )
             second = await client.call_tool(
-                "requestcontextsurface_session_state",
+                "contextsurface_session_state",
                 {"operation": "get", "key": "cursor"},
                 raise_on_error=False,
             )
@@ -528,17 +524,17 @@ async def test_in_memory_client_protocol_option_selects_the_session_scope(
         async with app.mcp.client("default", protocol=protocol) as client:
             written = _tool_data(
                 await client.call_tool(
-                    "requestcontextsurface_session_state",
+                    "contextsurface_session_state",
                     {"operation": "set", "key": "cursor", "value": "page-2"},
                 )
             )
             again = _tool_data(
                 await client.call_tool(
-                    "requestcontextsurface_session_state",
+                    "contextsurface_session_state",
                     {"operation": "get", "key": "cursor"},
                 )
             )
-            inspected = _tool_data(await client.call_tool("requestcontextsurface_inspect", {}))
+            inspected = _tool_data(await client.call_tool("contextsurface_inspect", {}))
 
     assert written["scope"] == again["scope"] == scope
     assert again["value"] == "page-2"

@@ -35,7 +35,6 @@ def test_release_requires_security_gates_and_serialized_promotion() -> None:
         "codeql": "./.github/workflows/codeql.yml",
         "secret-scanning": "./.github/workflows/secret-scanning.yml",
         "dependency-governance": "./.github/workflows/dependency-governance.yml",
-        "warnings": "./.github/workflows/warnings.yml",
         "scorecards": "./.github/workflows/scorecards.yml",
     }
     for job_name, workflow in gates.items():

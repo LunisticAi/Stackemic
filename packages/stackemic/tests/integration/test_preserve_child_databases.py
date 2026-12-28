@@ -399,7 +399,7 @@ ROOT = Path(os.environ["STACKEMIC_TEST_PROJECT_ROOT"])
 
 
 class HostNote(BaseModel):
-    __tablename__ = "host_items"
+    __tablename__ = "preserve_host_notes"
 
 
 class HostNotes(Stack(HostNote)):
@@ -407,7 +407,7 @@ class HostNotes(Stack(HostNote)):
 
 
 class ChildNote(BaseModel):
-    __tablename__ = "mid_items"
+    __tablename__ = "preserve_mid_notes"
 
 
 class ChildNotes(Stack(ChildNote)):
@@ -441,7 +441,7 @@ def __getattr__(name):
 def _install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[str, Any]:
     project_root = tmp_path / "project"
     for name in ("host", "mid"):
-        _write(project_root, name, 1)
+        _write(project_root, name, 1, table=f"preserve_{name}_notes")
     app_name = "preserve-host-" + hashlib.sha256(str(tmp_path).encode("utf-8")).hexdigest()[:12]
     source_root = tmp_path / "source"
     source_root.mkdir()

@@ -1037,7 +1037,7 @@ async def test_real_fastmcp_client_sees_typed_required_and_enum_tool_schema() ->
 
     async with fastmcp.Client(runtime.outputs["fastmcp"].target.servers["default"]) as client:
         tools = {tool.name: tool for tool in await client.list_tools()}
-        schema = tools["user_create"].inputSchema
+        schema = tools["user_create"].input_schema
 
         assert schema["properties"]["name"]["type"] == "string"
         assert schema["properties"]["status"]["enum"] == ["draft", "published"]
@@ -1125,13 +1125,13 @@ async def test_real_fastmcp_tool_errors_preserve_stackemic_payload() -> None:
     async with fastmcp.Client(runtime.outputs["fastmcp"].target.servers["default"]) as client:
         result = await client.call_tool_mcp("configsurface_validate_config", {"name": "rules"})
 
-    assert result.isError is True
-    assert result.structuredContent["detail"]["code"] == "config_validation_error"
+    assert result.is_error is True
+    assert result.structured_content["detail"]["code"] == "config_validation_error"
     assert (
-        result.structuredContent["detail"]["message"]
+        result.structured_content["detail"]["message"]
         == "Generated config contains a stale plugin shape."
     )
-    assert result.structuredContent["detail"]["method"] == "validate_config"
+    assert result.structured_content["detail"]["method"] == "validate_config"
     assert result.meta["stackemic"]["status"] == 422
     assert "config_validation_error" in result.content[0].text
 

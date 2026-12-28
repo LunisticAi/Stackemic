@@ -54,7 +54,6 @@ def test_docs_match_container_baseline_gating_contract() -> None:
         "codeql",
         "secret-scanning",
         "dependency-governance",
-        "warnings",
         "scorecards",
     ]
     assert release["jobs"]["smoke-python"]["needs"] == ["materialize", "attest"]

@@ -12,10 +12,10 @@ class TestConstellationTemplates:
         """Concrete Constellation subclasses must not inherit abstract status."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "cst_mapped_users"
 
         class Versioning(Constellation):
-            __tablename__ = "{primary}_versions"
+            __tablename__ = "{primary}_mapped_versions"
 
         Versioning.resolve_templates(User)
 
@@ -25,49 +25,49 @@ class TestConstellationTemplates:
         """Template {primary} should resolve to model name."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "cst_primary_users"
 
         class Versioning(Constellation):
-            __tablename__ = "{primary}_versions"
+            __tablename__ = "{primary}_cst_primary_versions"
 
         Versioning.resolve_templates(User)
 
-        assert Versioning.get_tablename() == "user_versions"
+        assert Versioning.get_tablename() == "user_cst_primary_versions"
 
     def test_resolve_primary_table_template(self):
         """Template {primary_table} should resolve to model tablename."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "cst_table_users"
 
         class Audit(Constellation):
             __tablename__ = "{primary_table}_audit"
 
         Audit.resolve_templates(User)
 
-        assert Audit.get_tablename() == "users_audit"
+        assert Audit.get_tablename() == "cst_table_users_audit"
 
     def test_resolve_both_templates(self):
         """Multiple templates should all resolve."""
 
         class Product(BaseModel):
-            __tablename__ = "products"
+            __tablename__ = "cst_both_products"
 
         class Tags(Constellation):
             __tablename__ = "{primary}_{primary_table}_tags"
 
         Tags.resolve_templates(Product)
 
-        assert Tags.get_tablename() == "product_products_tags"
+        assert Tags.get_tablename() == "product_cst_both_products_tags"
 
     def test_get_primary_after_resolve(self):
         """get_primary should return the resolved model."""
 
         class Order(BaseModel):
-            __tablename__ = "orders"
+            __tablename__ = "cst_get_primary_orders"
 
         class History(Constellation):
-            __tablename__ = "{primary}_history"
+            __tablename__ = "{primary}_cst_get_primary_history"
 
         History.resolve_templates(Order)
 
@@ -77,49 +77,49 @@ class TestConstellationTemplates:
         """Table name without template should be unchanged."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "cst_static_users"
 
         class StaticTable(Constellation):
-            __tablename__ = "static_table"
+            __tablename__ = "cst_static_table"
 
         StaticTable.resolve_templates(User)
 
-        assert StaticTable.get_tablename() == "static_table"
+        assert StaticTable.get_tablename() == "cst_static_table"
 
     def test_get_tablename_before_resolve(self):
         """get_tablename should work before resolve (unresolved template)."""
 
         class UnresolvedData(Constellation):
-            __tablename__ = "{primary}_data"
+            __tablename__ = "{primary}_cst_unresolved_data"
 
         # Before resolve, returns the template as-is
-        assert UnresolvedData.get_tablename() == "{primary}_data"
+        assert UnresolvedData.get_tablename() == "{primary}_cst_unresolved_data"
 
     def test_resolve_main_template(self):
         """Template {main} should resolve to model name (alias for {primary})."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "cst_main_users"
 
         class DataStore(Constellation):
-            __tablename__ = "{main}_data"
+            __tablename__ = "{main}_cst_main_data"
 
         DataStore.resolve_templates(User)
 
-        assert DataStore.get_tablename() == "user_data"
+        assert DataStore.get_tablename() == "user_cst_main_data"
 
     def test_resolve_primary_name_template(self):
         """Template {primary_name} should resolve to model class name."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "cst_name_users"
 
         class Metadata(Constellation):
-            __tablename__ = "{primary_name}_metadata"
+            __tablename__ = "{primary_name}_cst_metadata"
 
         Metadata.resolve_templates(User)
 
-        assert Metadata.get_tablename() == "User_metadata"
+        assert Metadata.get_tablename() == "User_cst_metadata"
 
 
 class TestConstellationStackIngestion:
@@ -129,12 +129,12 @@ class TestConstellationStackIngestion:
         """Stack should separate regular models from Constellations."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "cst_separate_users"
 
             name: str
 
         class Versioning(Constellation):
-            __tablename__ = "{primary}_versions"
+            __tablename__ = "{primary_table}_versions"
 
             version: int
 
@@ -152,23 +152,23 @@ class TestConstellationStackIngestion:
         """Stack should resolve Constellation templates against primary model."""
 
         class Product(BaseModel):
-            __tablename__ = "products"
+            __tablename__ = "cst_ingest_products"
 
             name: str
 
         class History(Constellation):
-            __tablename__ = "{primary}_history"
+            __tablename__ = "{primary}_cst_ingest_history"
 
         Stack(Product, History)
 
         # Template should be resolved
-        assert History.get_tablename() == "product_history"
+        assert History.get_tablename() == "product_cst_ingest_history"
 
     def test_stack_config_includes_constellation_models(self):
         """ConfigGraph should include Constellation models."""
 
         class Order(BaseModel):
-            __tablename__ = "orders"
+            __tablename__ = "cst_config_orders"
 
             amount: float
 
@@ -195,7 +195,7 @@ class TestConstellationStackIngestion:
         """ConfigGraph should include routes from Constellations."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "cst_route_users"
 
             name: str
 
@@ -204,7 +204,7 @@ class TestConstellationStackIngestion:
                 return []
 
         class Versioning(Constellation):
-            __tablename__ = "{primary}_versions"
+            __tablename__ = "{primary}_cst_route_versions"
 
             @GET("")
             def list_versions(self):
@@ -215,17 +215,17 @@ class TestConstellationStackIngestion:
 
         # Should have routes from both model and Constellation.
         route_paths = [r.path for r in config.routes]
-        assert "/users" in route_paths
-        assert "/user_versions" in route_paths
+        assert "/cst_route_users" in route_paths
+        assert "/user_cst_route_versions" in route_paths
 
     def test_stack_spec_includes_plugins_list(self):
         """StackSpec should separate constellations and runtime/model plugins."""
 
         class Item(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "constellation_items"
 
         class CacheState(Constellation):
-            __tablename__ = "{primary}_cache"
+            __tablename__ = "{primary_table}_cache"
 
         MyStack = Stack(Item, CacheState)
         config = MyStack.get_config()
@@ -239,13 +239,13 @@ class TestConstellationStackIngestion:
         """Stack should fail fast when primary is not a model."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "cst_first_users"
 
         class Profile(BaseModel):
-            __tablename__ = "profiles"
+            __tablename__ = "cst_first_profiles"
 
         class Versioning(Constellation):
-            __tablename__ = "{primary}_versions"
+            __tablename__ = "{primary_table}_versions"
 
         with pytest.raises(TypeError):
             Stack(Versioning, User, Profile)
@@ -280,7 +280,7 @@ class TestConstellationNamespaces:
             __tablename__ = "constellation_namespace_users"
 
         class Versions(Constellation):
-            __tablename__ = "{primary}_versions"
+            __tablename__ = "{primary_table}_versions"
 
             @GET("current/{user_id}")
             def get_current_version(self, user_id):
@@ -297,7 +297,7 @@ class TestConstellationNamespaces:
             __tablename__ = "constellation_namespace_no_context_users"
 
         class Versions(Constellation):
-            __tablename__ = "{primary}_versions"
+            __tablename__ = "{primary_table}_versions"
 
             @GET("current/{user_id}")
             def get_current_version(self, user_id):
@@ -317,7 +317,7 @@ class TestConstellationNamespaces:
                 return {"ok": True}
 
         class Versions(Constellation):
-            __tablename__ = "{primary}_versions"
+            __tablename__ = "{primary_table}_versions"
 
             @GET("current")
             def current(self):
@@ -339,7 +339,7 @@ class TestConstellationNamespaces:
             __tablename__ = "constellation_namespace_reserved_users"
 
         class Audit(Constellation):
-            __tablename__ = "{primary}_audit"
+            __tablename__ = "{primary_table}_audit"
 
             @GET("current")
             def current(self):
@@ -369,7 +369,7 @@ class TestConstellationNamespaces:
                 return {"ok": True}
 
         class Versions(Constellation):
-            __tablename__ = "{primary}_versions"
+            __tablename__ = "{primary_table}_versions"
 
             @GET("current")
             def current(self):
@@ -387,6 +387,6 @@ def test_abstract_auth_bases_do_not_create_tables():
 
 def test_concrete_constellation_without_local_id_inherits_default_identity():
     class GoodConstellation(Constellation):
-        __tablename__ = "{primary}_good"
+        __tablename__ = "{primary}_cst_good"
 
     assert "id" in GoodConstellation.__fields__

@@ -28,7 +28,7 @@ def test_runtime_cache_updates_on_route_change(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("STACKEMIC_BASE_URL", "/api")
 
     class Item(Stack(BaseModel)):
-        __tablename__ = "items_tbl"
+        __tablename__ = "rc_route_items"
         __route__ = "things"
 
         def get(self) -> dict[str, bool]:
@@ -91,7 +91,7 @@ def test_runtime_cache_updates_on_route_change(tmp_path: Path, monkeypatch):
     payload2 = _read_json(artifacts_path)
     endpoints2 = list((payload2.get("endpoints") or {}).values())
     assert any(
-        str(endpoint.get("path")) in ("/items_tbl", "/api/items_tbl")
+        str(endpoint.get("path")) in ("/rc_route_items", "/api/rc_route_items")
         and str(endpoint.get("method")) == "GET"
         for endpoint in endpoints2
     )
@@ -160,7 +160,7 @@ def test_runtime_cache_generation_fail_fast(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("STACKEMIC_CACHE_DIR", str(tmp_path / "cache"))
 
     class Item(Stack(BaseModel)):
-        __tablename__ = "items_tbl"
+        __tablename__ = "rc_fail_items"
 
         def get(self) -> dict[str, bool]:
             return {"ok": True}
@@ -198,13 +198,13 @@ def test_runtime_cache_reuses_project_bucket_when_stack_targets_change(tmp_path:
     monkeypatch.setenv("STACKEMIC_BASE_URL", "/api")
 
     class Item(Stack(BaseModel)):
-        __tablename__ = "items_tbl"
+        __tablename__ = "rc_reuse_items"
 
         def get(self) -> dict[str, bool]:
             return {"ok": True}
 
     class Extra(Stack(BaseModel)):
-        __tablename__ = "extra_tbl"
+        __tablename__ = "rc_reuse_extra"
 
         def get(self) -> dict[str, bool]:
             return {"ok": True}

@@ -55,7 +55,8 @@ def _deployed(shop: Shop) -> Iterator[str]:
             try:
                 urllib.request.urlopen(url, timeout=5).close()
                 break
-            except urllib.error.HTTPError:
+            except urllib.error.HTTPError as answered:
+                answered.close()
                 break  # It answers.
             except OSError:
                 log.seek(0)

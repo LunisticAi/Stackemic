@@ -571,12 +571,12 @@ async def test_a_job_that_resumes_reserves_its_demand_again(tmp_path):
         return runner
 
     async with running(origin):
-        first = start_runner()
+        first = await asyncio.to_thread(start_runner)
         async with stopped_while_it_runs(first):
             await settled([origin], [first])
             job_id = await reserved_job(origin, first, "again")
         hold("again")
-        second = start_runner()
+        second = await asyncio.to_thread(start_runner)
         async with running(second):
             await asyncio.wait_for(STARTED["again"].wait(), 10)
             assert free_cpus(second) == 4.0

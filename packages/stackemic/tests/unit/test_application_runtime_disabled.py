@@ -349,8 +349,9 @@ def _unresponsive_service(
         assert process.stdout.readline().strip() == ("lease" if lease_seconds else "locked")
         yield process
     finally:
-        process.kill()
-        process.wait(timeout=10)
+        with process:
+            process.kill()
+            process.wait(timeout=10)
 
 
 @posix_only

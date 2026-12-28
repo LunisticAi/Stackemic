@@ -947,5 +947,5 @@ def test_control_tools_exist_only_when_control_is_enabled(tmp_path: Path) -> Non
 def test_each_tool_has_a_description_and_the_correct_read_only_hint(tmp_path: Path) -> None:
     for name, tool in _tools(tmp_path, control=True).items():
         assert len(tool.description or "") > 40, name
-        read_only = bool(tool.annotations and tool.annotations.readOnlyHint)
+        read_only = bool(tool.annotations and tool.annotations.read_only_hint)
         assert read_only is (name not in CONTROL_TOOLS), name

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from contextlib import nullcontext
 from datetime import timedelta
 from typing import Any, Literal
 
@@ -433,12 +434,15 @@ async def test_a_scan_reads_one_snapshot_while_writes_continue(backend: Any) -> 
     assert sorted(item["id"] for item in now.items) == ["a", "b", "e"]
 
 
-async def test_a_scan_on_a_removed_snapshot_is_a_typed_error(backend: Any) -> None:
+async def test_a_scan_on_a_removed_snapshot_is_a_typed_error(provider: Any, backend: Any) -> None:
     sync = await _notes(backend)
     first = await _scan(backend)
     await sync.add(_note("a", [0.0, 1.0, 0.0]))
 
-    await backend.optimize_index("contract_notes", cleanup_older_than=timedelta(0))
+    # LanceDB warns about the readers that this test is about.
+    lance = isinstance(provider, LanceDB)
+    with pytest.warns(UserWarning, match="removes every version") if lance else nullcontext():
+        await backend.optimize_index("contract_notes", cleanup_older_than=timedelta(0))
 
     with pytest.raises(VectorError, match="Vector scan snapshot is unavailable"):
         await _scan(backend, cursor=first.next_cursor, snapshot=first.snapshot)

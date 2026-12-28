@@ -112,7 +112,7 @@ class TestPrivateMethodsFiltered:
         """Verify correct filtering with a mix of public and private methods."""
 
         class MixedAPI(Stack(BaseModel)):
-            __tablename__ = "mixed"
+            __tablename__ = "pm_mixed"
 
             @GET("list")
             def list_items(self):

@@ -11,7 +11,7 @@ class TestHybridMerge:
         """Hybrid should merge routes from all Stacks."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "hm_merge_users"
             id: int
 
             @GET("")
@@ -19,7 +19,7 @@ class TestHybridMerge:
                 return []
 
         class Product(BaseModel):
-            __tablename__ = "products"
+            __tablename__ = "hm_merge_products"
             id: int
 
             @GET("")
@@ -34,8 +34,8 @@ class TestHybridMerge:
 
         # Should have routes from both stacks
         paths = [r.path for r in config.routes]
-        assert "/users" in paths
-        assert "/products" in paths
+        assert "/hm_merge_users" in paths
+        assert "/hm_merge_products" in paths
 
     def test_hybrid_rejects_duplicate_stack_identities(self):
         """Hybrid should reject repeated model and route identities."""
@@ -64,7 +64,7 @@ class TestHybridMerge:
         """Hybrid should preserve all RouteSpec attributes."""
 
         class Item(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "hybrid_items"
             id: int
 
             @GET("", permissions=["read"])
@@ -75,7 +75,7 @@ class TestHybridMerge:
         AppStack = Hybrid(ItemStack)
         config = AppStack.get_config()
 
-        route = [r for r in config.routes if "/items" in r.path][0]
+        route = [r for r in config.routes if "/hybrid_items" in r.path][0]
         assert route.http_method == "GET"
         assert route.permissions == ["read"]
 
@@ -83,11 +83,11 @@ class TestHybridMerge:
         """Hybrid should return all models from all Stacks."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "hm_models_users"
             id: int
 
         class Product(BaseModel):
-            __tablename__ = "products"
+            __tablename__ = "hm_models_products"
             id: int
 
         UserStack = Stack(User)
@@ -103,11 +103,11 @@ class TestHybridMerge:
         """Hybrid primary should be the first model of first Stack."""
 
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "hm_primary_users"
             id: int
 
         class Product(BaseModel):
-            __tablename__ = "products"
+            __tablename__ = "hm_primary_products"
             id: int
 
         UserStack = Stack(User)

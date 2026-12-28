@@ -4,6 +4,7 @@ import json
 import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -37,7 +38,7 @@ def test_backup_metrics_fail_closed_for_invalid_timestamp(tmp_path: Path) -> Non
 
 def _create_backup(tmp_path: Path) -> tuple[Path, Path]:
     database = tmp_path / "source.sqlite3"
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute("CREATE TABLE records (value TEXT NOT NULL)")
         connection.execute("INSERT INTO records VALUES ('verified')")
     receipt = export_backup(database, tmp_path / "backups")

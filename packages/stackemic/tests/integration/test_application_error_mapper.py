@@ -150,8 +150,8 @@ async def test_direct_stackemic_error_has_transport_parity_without_mapper() -> N
         mcp_result = await client.call_tool_mcp("errorsurface_native", {})
 
     assert http_response.status_code == 409
-    assert mcp_result.isError is True
-    assert mcp_result.structuredContent == http_response.json()
+    assert mcp_result.is_error is True
+    assert mcp_result.structured_content == http_response.json()
     assert mcp_result.meta["stackemic"]["status"] == 409
     assert calls == []
 
@@ -270,8 +270,8 @@ async def test_http_and_fastmcp_share_error_mapping() -> None:
         mcp_result = await client.call_tool_mcp("errorsurface_mapped", {})
 
     assert http_response.status_code == 409
-    assert mcp_result.isError is True
-    assert mcp_result.structuredContent == http_response.json()
+    assert mcp_result.is_error is True
+    assert mcp_result.structured_content == http_response.json()
     assert mcp_result.meta["stackemic"]["status"] == 409
     assert len(calls) == 2
 

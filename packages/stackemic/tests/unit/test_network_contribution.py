@@ -309,7 +309,6 @@ def _policy_child(
         stacks=[stack],
         database=SQLite(str(tmp_path / f"{name}.db")),
         network_contribution=NetworkContribution(admission=admission),
-        jobs=JobsConfig(),
         project_root=tmp_path,
         access=Access(permissions=("client", "runner")),
         **options,

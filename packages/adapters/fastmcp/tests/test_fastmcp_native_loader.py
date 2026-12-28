@@ -259,11 +259,28 @@ async def test_native_file_loader_calls_native_and_managed_tools(tmp_path: Path)
     assert managed.data == {"managed": True}
 
 
-def test_native_stdio_loader_starts_and_stops_application_once(tmp_path: Path) -> None:
+@pytest.fixture
+def popen():
+    processes: list[subprocess.Popen[str]] = []
+
+    def start(*args, **kwargs) -> subprocess.Popen[str]:
+        processes.append(subprocess.Popen(*args, **kwargs))
+        return processes[-1]
+
+    yield start
+    for process in processes:
+        with process:
+            process.kill()
+
+
+def test_native_stdio_loader_starts_and_stops_application_once(
+    tmp_path: Path,
+    popen,
+) -> None:
     module = _write_shop_package(tmp_path)
     events = tmp_path / "lifecycle.log"
     transport = _stdio_transport(module, "support", tmp_path, events=events)
-    process = subprocess.Popen(
+    process = popen(
         [transport.command, *transport.args],
         cwd=transport.cwd,
         env=transport.env,
@@ -293,11 +310,14 @@ def test_native_stdio_loader_starts_and_stops_application_once(tmp_path: Path) -
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX signal lifecycle contract")
-def test_native_stdio_loader_handles_process_signal_as_clean_shutdown(tmp_path: Path) -> None:
+def test_native_stdio_loader_handles_process_signal_as_clean_shutdown(
+    tmp_path: Path,
+    popen,
+) -> None:
     module = _write_shop_package(tmp_path)
     events = tmp_path / "signal-lifecycle.log"
     transport = _stdio_transport(module, "support", tmp_path, events=events)
-    process = subprocess.Popen(
+    process = popen(
         [transport.command, *transport.args],
         cwd=transport.cwd,
         env=transport.env,
@@ -326,7 +346,10 @@ def test_native_stdio_loader_handles_process_signal_as_clean_shutdown(tmp_path: 
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX signal lifecycle contract")
-def test_native_stdio_loader_handles_signal_during_lifespan_startup(tmp_path: Path) -> None:
+def test_native_stdio_loader_handles_signal_during_lifespan_startup(
+    tmp_path: Path,
+    popen,
+) -> None:
     module = _write_shop_package(tmp_path)
     events = tmp_path / "early-signal-lifecycle.log"
     transport = _stdio_transport(
@@ -336,7 +359,7 @@ def test_native_stdio_loader_handles_signal_during_lifespan_startup(tmp_path: Pa
         events=events,
         signal_before_lifespan_yield=True,
     )
-    process = subprocess.Popen(
+    process = popen(
         [transport.command, *transport.args],
         cwd=transport.cwd,
         env=transport.env,
@@ -361,6 +384,7 @@ def test_native_stdio_loader_handles_signal_during_lifespan_startup(tmp_path: Pa
 @pytest.mark.skipif(os.name == "nt", reason="POSIX signal lifecycle contract")
 def test_native_stdio_loader_cancels_blocked_lifespan_startup_on_signal(
     tmp_path: Path,
+    popen,
 ) -> None:
     module = _write_shop_package(tmp_path)
     events = tmp_path / "blocked-signal-lifecycle.log"
@@ -372,7 +396,7 @@ def test_native_stdio_loader_cancels_blocked_lifespan_startup_on_signal(
         events=events,
         signal_during_blocking_startup=True,
     )
-    process = subprocess.Popen(
+    process = popen(
         [transport.command, *transport.args],
         cwd=transport.cwd,
         env=transport.env,
@@ -776,10 +800,11 @@ async def test_flat_mcp_native_run_calls_managed_and_native_tools(
 def test_flat_mcp_native_run_stdio_lifecycle_runs_application_once(
     tmp_path: Path,
     flat_project: Path,
+    popen,
 ) -> None:
     events = tmp_path / "lifecycle-events.log"
     transport = _flat_stdio_transport(flat_project / "mcp.py", "support", tmp_path, events)
-    process = subprocess.Popen(
+    process = popen(
         [transport.command, *transport.args],
         cwd=transport.cwd,
         env=transport.env,

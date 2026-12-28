@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import anyio
 from stackemic import GET, BaseModel, Stack
+from stackemic.databases import SQLite
 from stackemic.tooling.testing.helpers import LifespanTestClient as TestClient
 
 from ._helpers import make_public_app
@@ -19,6 +20,7 @@ def test_http_request_timeout_returns_deterministic_error_contract() -> None:
         "request-timeout-http",
         stacks=[RequestTimeoutProbe],
         request_timeout_seconds=0.01,
+        database=SQLite(busy_timeout_seconds=0.005),
     )
     route_path = next(route.path for route in app.config.routes if route.method_name == "slow")
 

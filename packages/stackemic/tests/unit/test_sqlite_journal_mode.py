@@ -116,10 +116,7 @@ def test_journal_mode_change_fails_while_another_process_holds_wal(tmp_path: Pat
             runtime.engine.connect()
         assert adapter.check_readiness().ready is False
     finally:
-        assert holder.stdin is not None
-        holder.stdin.write("\n")
-        holder.stdin.flush()
-        holder.wait(timeout=10)
+        holder.communicate("\n", timeout=10)
 
 
 def test_journal_mode_mismatch_raises_typed_error() -> None:

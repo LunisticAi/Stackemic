@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import sqlite3
 import threading
+from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -146,7 +147,7 @@ def runtime(database_path: Path) -> Stackemic:
 
 def _committed_names(path: Path) -> list[str]:
     """Read through a separate connection, so only committed rows are visible."""
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         rows = connection.execute("SELECT name FROM task_boundary_writers ORDER BY name")
         return [row[0] for row in rows]
 

@@ -24,7 +24,7 @@ APP = textwrap.dedent(
 
 
     class CodeGraph(Stack(BaseModel)):
-        __tablename__ = "graphs"
+        __tablename__ = "worker_graphs"
 
         id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
@@ -42,7 +42,7 @@ APP = textwrap.dedent(
 
 
     class Notes(Stack(BaseModel)):
-        __tablename__ = "notes"
+        __tablename__ = "worker_notes"
 
         id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
@@ -234,7 +234,9 @@ def test_a_flat_installed_application_loads_a_sibling(
         / file_exports.application_payload_key("graphs", "graphs")
     )
     payload.mkdir(parents=True)
-    (payload / "app.py").write_text(APP, encoding="utf-8")
+    # Another file maps another model, so it cannot take the tables of the "app" module.
+    installed = APP.replace('"worker_', '"installed_worker_')
+    (payload / "app.py").write_text(installed, encoding="utf-8")
     (payload / "pool_sizes.py").write_text("GRAPH = 3\n", encoding="utf-8")
     (payload / "workers.py").write_text(
         _workers(

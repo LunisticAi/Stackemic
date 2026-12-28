@@ -17,7 +17,7 @@ def test_stack_interface_exposes_primary_and_plugin_tree():
             return {"id": user_id}
 
     class Versions(Constellation):
-        __tablename__ = "{primary}_versions"
+        __tablename__ = "{primary_table}_versions"
 
         id: int
 
@@ -46,7 +46,7 @@ def test_stack_interface_requires_runtime_context_for_endpoint_dispatch():
             return {"id": user_id}
 
     class Versions(Constellation):
-        __tablename__ = "{primary}_versions"
+        __tablename__ = "{primary_table}_versions"
 
         id: int
 

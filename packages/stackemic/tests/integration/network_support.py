@@ -74,7 +74,8 @@ def build_app(
     app = Stackemic(
         name,
         stacks=stacks if stacks is not None else [SupportStack],
-        database=SQLite(str(database_path)),
+        # Jobs, the network, and the test write at the same time.
+        database=SQLite(str(database_path), journal_mode="wal", busy_timeout_seconds=20),
         network=network,
         mode="dev",
         schema_management=SchemaManagementConfig(mode="bootstrap"),

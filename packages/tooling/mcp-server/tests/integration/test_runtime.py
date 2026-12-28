@@ -169,10 +169,10 @@ async def test_fastmcp_client_covers_every_tool_and_failure_boundary(tmp_path: P
     assert (
         _decode_tool_result(unknown)["diagnostics"][0]["code"] == "STACKEMIC_MCP_ENDPOINT_NOT_FOUND"
     )
-    assert escaped.isError is True
-    assert symlinked.isError is True
-    assert escaped.structuredContent["detail"]["code"] == "validation_failed"
-    assert symlinked.structuredContent["detail"]["code"] == "validation_failed"
+    assert escaped.is_error is True
+    assert symlinked.is_error is True
+    assert escaped.structured_content["detail"]["code"] == "validation_failed"
+    assert symlinked.structured_content["detail"]["code"] == "validation_failed"
     assert escaped.meta["stackemic"]["status"] == 422
     assert symlinked.meta["stackemic"]["status"] == 422
 
@@ -186,7 +186,7 @@ async def test_an_agent_cannot_call_a_control_tool_that_is_off(tmp_path: Path) -
     async with runtime.mcp.client("developer") as client:
         disabled = await client.call_tool_mcp("runtime_start", {"app_name": "missing"})
 
-    assert disabled.isError is True
+    assert disabled.is_error is True
     assert "Unknown tool" in disabled.content[0].text
 
 
@@ -199,8 +199,8 @@ async def test_fastmcp_unknown_runtime_maps_to_not_found(tmp_path: Path) -> None
     async with runtime.mcp.client("developer") as client:
         missing = await client.call_tool_mcp("runtime_status", {"app_name": "missing"})
 
-    assert missing.isError is True
-    assert missing.structuredContent["detail"]["code"] == "runtime_app_unknown"
+    assert missing.is_error is True
+    assert missing.structured_content["detail"]["code"] == "runtime_app_unknown"
     assert missing.meta["stackemic"]["status"] == 404
 
 
@@ -235,8 +235,8 @@ duplicate = "{APPLICATION_EXPORT_VALUE}"
     async with runtime.mcp.client("developer") as client:
         duplicate = await client.call_tool_mcp("runtime_start", {"app_name": "duplicate"})
 
-    assert duplicate.isError is True
-    assert duplicate.structuredContent["detail"]["code"] == "runtime_app_not_launchable"
+    assert duplicate.is_error is True
+    assert duplicate.structured_content["detail"]["code"] == "runtime_app_not_launchable"
     assert duplicate.meta["stackemic"]["status"] == 409
 
 
@@ -249,7 +249,7 @@ async def test_fastmcp_client_inspects_positional_only_methods(tmp_path: Path) -
     async with runtime.mcp.client("developer") as client:
         result = await client.call_tool_mcp("project_inspect", {"paths": ["app.py"]})
 
-    assert result.isError is False
+    assert result.is_error is False
     assert _decode_tool_result(result)["summary"]["models"] == 1
 
 

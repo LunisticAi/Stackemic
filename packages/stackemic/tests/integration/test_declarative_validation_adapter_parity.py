@@ -243,8 +243,8 @@ async def test_typed_and_inferred_model_fields_have_identical_public_contracts(
             tools = {tool.name: tool for tool in await mcp_client.list_tools()}
             inferred_tool = tools["inferredparity_create"]
             typed_tool = tools["typedparity_create"]
-            assert inferred_tool.inputSchema == typed_tool.inputSchema
-            assert inferred_tool.inputSchema["properties"]["value"]["type"] == "integer"
+            assert inferred_tool.input_schema == typed_tool.input_schema
+            assert inferred_tool.input_schema["properties"]["value"]["type"] == "integer"
             assert (
                 _tool_data(await mcp_client.call_tool("inferredparity_create", {"value": "7"}))
                 == expected
@@ -274,8 +274,8 @@ async def test_fastmcp_projection_enforces_annotated_constraints_before_executio
         invalid = await client.call_tool_mcp("limits_validate", {"limit": 0})
         valid = await client.call_tool("limits_validate", {"limit": 25})
 
-    assert invalid.isError is True
-    detail = invalid.structuredContent["detail"]
+    assert invalid.is_error is True
+    detail = invalid.structured_content["detail"]
     assert detail["code"] == "request_validation_failed"
     assert [(error["field"], error["code"]) for error in detail["details"]["errors"]] == [
         ("limit", "greater_than_equal")

@@ -9,7 +9,7 @@ import anyio
 import pytest
 from stackemic import BaseModel, Stack, Stackemic
 from stackemic.core.errors import RequestTimeoutError, StackemicError
-from stackemic.tooling.testing.helpers import testing_database_for
+from stackemic.databases import SQLite
 
 
 class ManagedSyncProbe(BaseModel):
@@ -54,7 +54,8 @@ def _app(tmp_path: Path, *, timeout: float = 30.0) -> Stackemic:
     return Stackemic(
         "managed-sync-execution-tests",
         stacks=[Stack(ManagedSyncProbe)],
-        database=testing_database_for([ManagedSyncProbe]),
+        database=SQLite(busy_timeout_seconds=timeout / 2),
+        schema_management={"mode": "bootstrap"},
         request_timeout_seconds=timeout,
         shutdown_timeout_seconds=0.05,
         policy_defaults={"auth": {"enabled": False}},

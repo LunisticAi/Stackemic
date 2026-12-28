@@ -342,17 +342,19 @@ def merged_node(
             ("alpha", "beta"), (AlphaProbe, BetaProbe), admissions, strict=True
         )
     ]
-    app = make_app(
-        tmp_path,
-        name,
-        app_name="cluster-app",
-        stacks=[NetJobProbe],
-        apps=children,
-        apps_modes={"alpha": "merge", "beta": "merge"},
-        network=make_network(local, roles=roles, queues=queues, **options, **(network or {})),
-        jobs=JobsConfig(**JOB_TIMING, **jobs),
-        policy_defaults={"auth": {"enabled": False}},
-    )
+    # Each child also runs alone, so it configures jobs=, which a merging root does not use.
+    with pytest.warns(UserWarning, match=r"Merged application '(alpha|beta)' sets jobs"):
+        app = make_app(
+            tmp_path,
+            name,
+            app_name="cluster-app",
+            stacks=[NetJobProbe],
+            apps=children,
+            apps_modes={"alpha": "merge", "beta": "merge"},
+            network=make_network(local, roles=roles, queues=queues, **options, **(network or {})),
+            jobs=JobsConfig(**JOB_TIMING, **jobs),
+            policy_defaults={"auth": {"enabled": False}},
+        )
     provision(app, seed)
     return app
 

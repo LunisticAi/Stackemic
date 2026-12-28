@@ -159,14 +159,15 @@ def test_stdio_initialize_open_and_full_change_are_protocol_correct(tmp_path: Pa
             "documentCount": 1,
         }
     finally:
-        if process.poll() is None:
-            _send(process, {"jsonrpc": "2.0", "id": 2, "method": "shutdown", "params": None})
-            try:
-                _read_until(process, lambda message: message.get("id") == 2)
-            except (AssertionError, BrokenPipeError):
-                pass
-            try:
-                _send(process, {"jsonrpc": "2.0", "method": "exit", "params": None})
-            except BrokenPipeError:
-                pass
-            process.wait(timeout=5)
+        with process:
+            if process.poll() is None:
+                _send(process, {"jsonrpc": "2.0", "id": 2, "method": "shutdown", "params": None})
+                try:
+                    _read_until(process, lambda message: message.get("id") == 2)
+                except (AssertionError, BrokenPipeError):
+                    pass
+                try:
+                    _send(process, {"jsonrpc": "2.0", "method": "exit", "params": None})
+                except BrokenPipeError:
+                    pass
+                process.wait(timeout=5)

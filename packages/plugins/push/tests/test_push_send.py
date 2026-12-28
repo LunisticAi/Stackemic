@@ -177,7 +177,7 @@ async def test_a_key_reused_after_its_window_sends_again(tmp_path, monkeypatch):
         await register(cluster, "c", "b", ReceiverKeys(), platform="fcm", endpoint="token")
         await notify(cluster, "b", "all", {"n": 1})
         await eventually(lambda: len(mock.bodies()) == 1, timeout=20)
-        _expire_sends(cluster.apps["b"])
+        await asyncio.to_thread(_expire_sends, cluster.apps["b"])
         second = await notify(cluster, "b", "all", {"n": 2})
         assert second.enqueued == (cluster.node_id("c"),)
         await eventually(lambda: len(mock.bodies()) == 2, timeout=20)
@@ -289,9 +289,13 @@ async def test_a_certificate_without_the_push_permission_is_not_eligible(tmp_pat
             permissions=("client",),
             network_seed=cluster.seed,
         ).to_json()
-        with cluster.apps["b"].database_runtime.session_local() as session:
-            session.get(PushRegistration, node).certificate = stale
-            session.commit()
+
+        def store_stale_certificate() -> None:
+            with cluster.apps["b"].database_runtime.session_local() as session:
+                session.get(PushRegistration, node).certificate = stale
+                session.commit()
+
+        await asyncio.to_thread(store_stale_certificate)
         receipt = await notify(cluster, "b", [node], {"n": 1})
         assert receipt.skipped[0].reason == "not_eligible"
 

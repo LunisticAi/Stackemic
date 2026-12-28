@@ -29,7 +29,7 @@ from stackemic.vectors.model import Vector, VectorModel
 
 def test_artefact_creates_stack_compatible_class():
     class CmdArtefact(Artefact(BaseModel)):
-        __tablename__ = "test_commands"
+        __tablename__ = "faw_compatible_commands"
         slug: str
 
         @POST("run")
@@ -43,7 +43,7 @@ def test_artefact_creates_stack_compatible_class():
 
 def test_artefact_carries_artefact_metadata():
     class CmdArtefact(Artefact(BaseModel)):
-        __tablename__ = "test_commands"
+        __tablename__ = "faw_metadata_commands"
         slug: str
 
     meta = getattr(CmdArtefact, "__stackemic_artefact__", None)
@@ -90,7 +90,7 @@ def test_artefact_unique_ids():
 
 def test_where_is_direct_class_method():
     class CmdArtefact(Artefact(BaseModel)):
-        __tablename__ = "test_commands"
+        __tablename__ = "faw_direct_commands"
         slug: str
 
     assert hasattr(CmdArtefact, "where")
@@ -100,7 +100,7 @@ def test_where_is_direct_class_method():
 
 def test_where_requires_active_endpoint_context():
     class CmdArtefact(Artefact(BaseModel)):
-        __tablename__ = "test_commands"
+        __tablename__ = "faw_context_commands"
         slug: str
 
     with pytest.raises(RuntimeError, match="active endpoint context"):
@@ -109,7 +109,7 @@ def test_where_requires_active_endpoint_context():
 
 def test_where_requires_bound_app():
     class CmdArtefact(Artefact(BaseModel)):
-        __tablename__ = "test_commands"
+        __tablename__ = "faw_bound_app_commands"
         slug: str
 
     ctx = _make_context(app=None)
@@ -267,7 +267,7 @@ def test_where_resolves_and_dispatches_through_interface():
 
 def test_where_validates_filter_names_against_artefact_fields():
     class CmdArtefact(Artefact(BaseModel)):
-        __tablename__ = "test_commands"
+        __tablename__ = "faw_filter_names_commands"
         slug: str
         status: str
 
@@ -312,7 +312,7 @@ def test_where_rejects_row_field_filters():
 
 def test_where_raises_on_empty_stacks():
     class EmptyArtefact(Artefact(BaseModel)):
-        __tablename__ = "empty"
+        __tablename__ = "faw_empty_stacks"
 
     ctx = _make_context(app=SimpleNamespace(_stacks=[]))
     set_current_endpoint_context(ctx)
@@ -433,7 +433,7 @@ def test_artefact_class_importable_from_factory():
         tag = "test"
 
         class Command(Artefact(BaseModel)):
-            __tablename__ = "test_commands"
+            __tablename__ = "faw_importable_commands"
             slug: str
 
         def load(self):

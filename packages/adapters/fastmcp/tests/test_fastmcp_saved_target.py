@@ -35,6 +35,9 @@ from packages.adapters.fastmcp.tests._relay_harness import (
     serve,
     standard,
 )
+from packages.adapters.fastmcp.tests.test_fastmcp_relay import (
+    close_relay_pipes,  # noqa: F401
+)
 
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="saved targets need Unix inode data")
 

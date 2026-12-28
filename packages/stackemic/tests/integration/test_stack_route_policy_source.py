@@ -225,7 +225,8 @@ def test_auth_false_opens_a_route_unless_the_root_application_closes_it(
         child = Stackemic(
             "policy-source-child",
             stacks=[ChildStack],
-            prefix="/api",
+            # A merged child takes the prefix of its root.
+            **({} if merged else {"prefix": "/api"}),
             access=Access(permissions=("health.read",)),
             database=testing_database_for([ChildStack]),
             policy_defaults={"auth": {"required": False}},

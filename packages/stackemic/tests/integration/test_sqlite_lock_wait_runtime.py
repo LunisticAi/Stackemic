@@ -279,7 +279,7 @@ def _post_while_a_writer_holds_the_lock(
 def test_a_synchronous_write_in_an_async_endpoint_warns_and_waits_for_a_writer(
     tmp_path: Path, route: str
 ) -> None:
-    runtime = _runtime(tmp_path, journal_mode="wal", busy_timeout_seconds=30)
+    runtime = _runtime(tmp_path, journal_mode="wal", busy_timeout_seconds=20)
     with TestClient(runtime.app) as client:
         response, waited, loop_writes = _post_while_a_writer_holds_the_lock(
             client,
@@ -337,7 +337,7 @@ def test_a_refused_write_does_not_wait_for_the_lock_holder(
 def test_an_async_endpoint_write_waits_for_a_writer_while_the_loop_serves(
     tmp_path: Path, route: str
 ) -> None:
-    runtime = _runtime(tmp_path, journal_mode="wal", busy_timeout_seconds=30)
+    runtime = _runtime(tmp_path, journal_mode="wal", busy_timeout_seconds=20)
     with TestClient(runtime.app) as client:
         outcome = _while_a_writer_holds_the_lock(
             client,
@@ -354,7 +354,7 @@ def test_a_private_async_method_invoked_on_the_loop_writes_while_a_writer_holds_
     tmp_path: Path,
 ) -> None:
     plugin = _AdmissionPlugin()
-    runtime = _runtime(tmp_path, plugin=plugin, journal_mode="wal", busy_timeout_seconds=30)
+    runtime = _runtime(tmp_path, plugin=plugin, journal_mode="wal", busy_timeout_seconds=20)
     with TestClient(runtime.app) as client:
         outcome = _while_a_writer_holds_the_lock(
             client,
@@ -401,7 +401,7 @@ def test_a_synchronous_private_method_waits_for_a_writer_in_a_worker_thread(
     tmp_path: Path,
 ) -> None:
     plugin = _AdmissionPlugin()
-    runtime = _runtime(tmp_path, plugin=plugin, journal_mode="wal", busy_timeout_seconds=30)
+    runtime = _runtime(tmp_path, plugin=plugin, journal_mode="wal", busy_timeout_seconds=20)
     with TestClient(runtime.app) as client:
         outcome = _while_a_writer_holds_the_lock(
             client,
@@ -420,7 +420,7 @@ def _job_ids(runtime: Stackemic) -> list[str]:
 
 
 def test_jobs_enqueue_in_an_async_endpoint_warns_and_writes_the_job_row(tmp_path: Path) -> None:
-    runtime = _runtime(tmp_path, with_jobs=True, journal_mode="wal", busy_timeout_seconds=30)
+    runtime = _runtime(tmp_path, with_jobs=True, journal_mode="wal", busy_timeout_seconds=20)
     with TestClient(runtime.app) as client:
         response, waited, loop_writes = _post_while_a_writer_holds_the_lock(
             client,
@@ -454,7 +454,7 @@ def test_refuse_mode_refuses_jobs_enqueue_in_an_async_endpoint_and_names_aenqueu
 
 
 def test_jobs_aenqueue_waits_for_a_writer_while_the_loop_serves(tmp_path: Path) -> None:
-    runtime = _runtime(tmp_path, with_jobs=True, journal_mode="wal", busy_timeout_seconds=30)
+    runtime = _runtime(tmp_path, with_jobs=True, journal_mode="wal", busy_timeout_seconds=20)
     with TestClient(runtime.app) as client:
         outcome = _while_a_writer_holds_the_lock(
             client,

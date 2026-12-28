@@ -34,6 +34,23 @@ from packages.adapters.fastmcp.tests._relay_harness import (
 _PING = {"jsonrpc": "2.0", "id": 2, "method": "ping"}
 
 
+@pytest.fixture(autouse=True)
+def close_relay_pipes(monkeypatch: pytest.MonkeyPatch):
+    harnesses: list[RelayHarness] = []
+    start = RelayHarness.__init__
+
+    def tracked(harness: RelayHarness, *args, **kwargs) -> None:
+        start(harness, *args, **kwargs)
+        harnesses.append(harness)
+
+    monkeypatch.setattr(RelayHarness, "__init__", tracked)
+    yield
+    for harness in harnesses:
+        with harness.process:
+            harness.process.kill()
+            harness.close()
+
+
 def _settled_handshake(harness: RelayHarness) -> None:
     """Handshake, then wait until the runtime handled `notifications/initialized`."""
 

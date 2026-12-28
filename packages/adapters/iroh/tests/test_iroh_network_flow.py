@@ -84,7 +84,8 @@ def node(tmp_path: Path, name: str, roles: tuple[str, ...], **network: Any) -> S
         "iroh-flow",
         stacks=STACKS,
         access=Access(permissions=("client", "runner")),
-        database=SQLite(str(tmp_path / f"{name}.db")),
+        # Jobs, the network, and the test write at the same time.
+        database=SQLite(str(tmp_path / f"{name}.db"), journal_mode="wal", busy_timeout_seconds=20),
         jobs=JobsConfig(**JOB_TIMING, max_concurrent_jobs=1),
         network=Network(
             transport=Iroh(relays=(), bind_address="127.0.0.1:0"),

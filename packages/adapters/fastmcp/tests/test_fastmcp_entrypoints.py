@@ -659,7 +659,7 @@ async def test_argument_dictionaries_hide_bind_and_rename_managed_arguments() ->
 
     async with Client(server) as client:
         listed = await client.list_tools()
-        assert listed[0].inputSchema["properties"].keys() == {"text"}
+        assert listed[0].input_schema["properties"].keys() == {"text"}
         result = await client.call_tool("lookup", {"text": "Ada"})
         override = await client.call_tool(
             "lookup", {"text": "Ada", "tenant_id": 9}, raise_on_error=False
@@ -897,7 +897,7 @@ async def test_native_tools_keep_route_annotation_defaults_and_explicit_override
     annotations = tools[f"workspace_{method}"].annotations
     assert annotations is not None
     for hint, value in expected.items():
-        assert getattr(annotations, hint) is value
+        assert annotations.model_dump(by_alias=True)[hint] is value
     assert endpoints == original
 
 

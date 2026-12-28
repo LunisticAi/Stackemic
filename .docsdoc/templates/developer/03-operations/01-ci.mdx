@@ -24,9 +24,9 @@ Find the CI job that checks your change, and run the same check before you push.
 | When | What runs |
 | --- | --- |
 | Each pull request to `main`, each push to `main` | `ci.yml` (lint, format, and types in one short Linux job) and `secret-scanning.yml` |
-| Release tag | `release.yml`: the full validation, `container-baseline`, CodeQL, secret scanning, dependency governance, warnings, and Scorecards |
+| Release tag | `release.yml`: the full validation, `container-baseline`, CodeQL, secret scanning, dependency governance, and Scorecards |
 | Weekly | CodeQL, secret scanning, dependency governance, lockfile refresh, Scorecards, and the WebMCP platform tests |
-| On demand | `matrix-tests.yml`, `benchmarks.yml`, `router-openapi.yml`, `warnings.yml`, and each weekly workflow |
+| On demand | `matrix-tests.yml`, `benchmarks.yml`, `router-openapi.yml`, and each weekly workflow |
 
 `ci.yml` runs no tests. Run `make test` before you push.
 
@@ -76,7 +76,6 @@ Files are in `.github/workflows`. "Weekly" is a Monday schedule; "manual" is `wo
 | --- | --- | --- |
 | `ci.yml` | push and PR to `main` | Lint, format, and types. No tests |
 | `reusable-validate.yml` and `container-baseline.yml` | manual, release | Full validation and the production image |
-| `warnings.yml` | manual, release | Tests with `-W error` on Python 3.11, without `benchmark` and `e2e`, in 6 parts |
 | `router-openapi.yml` | manual | Builds the router cache and OpenAPI file of `examples/minimal_app` |
 | `benchmarks.yml` | manual | Benchmarks against `baseline.json` |
 | `codeql.yml` | weekly, manual, release | CodeQL for Python and JavaScript |
@@ -92,6 +91,8 @@ Files are in `.github/workflows`. "Weekly" is a Monday schedule; "manual" is `wo
 </Card>
 
 Benchmarks fail on a failed test, on fewer tests than the baseline, or above the reviewed total time. The run uploads JUnit and summary evidence.
+
+Every Python warning fails its test, in each run and on each Python version: `filterwarnings` in the root `pyproject.toml` starts with `"error"`. Correct the cause of a warning. When a test proves a Stackemic warning, use `pytest.warns`. Add an `ignore` line only for a warning that this repository cannot correct, with its exact message, its category, and the reason.
 
 Dependabot opens grouped updates one time each month.
 
@@ -352,7 +353,7 @@ make preprod-info              # print the installed command and versions
 
 `release.yml` gates:
 
-- `materialize` on validation, container baseline, CodeQL, secret scanning, dependency governance, warnings, and Scorecards
+- `materialize` on validation, container baseline, CodeQL, secret scanning, dependency governance, and Scorecards
 - `smoke-python`, `smoke-sdist`, and `smoke-npm` on `materialize` and `attest`
 - `release-gate` on the smoke jobs, the VSIX artifacts, the attestations, and the published container
 - `publish-foundation` on `release-gate`

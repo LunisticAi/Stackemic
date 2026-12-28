@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sqlite3
 import threading
+from contextlib import closing
 from typing import Any
 
 import pydantic
@@ -155,7 +156,7 @@ def _seed(client: LifespanTestClient, **users: dict[str, Any]) -> dict[str, str]
 
 
 def _idempotency_records(tmp_path: Any) -> int:
-    with sqlite3.connect(tmp_path / "admission.db") as connection:
+    with closing(sqlite3.connect(tmp_path / "admission.db")) as connection, connection:
         row = connection.execute("SELECT count(*) FROM stackemic_request_idempotency").fetchone()
     return int(row[0])
 

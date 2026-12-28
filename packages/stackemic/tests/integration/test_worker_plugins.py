@@ -6,6 +6,7 @@ import importlib
 import os
 import sys
 import textwrap
+import uuid
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -166,7 +167,10 @@ _WORKERS = textwrap.dedent(
 
 @pytest.fixture
 def directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
-    (tmp_path / "app.py").write_text(_APP, encoding="utf-8")
+    # Each test loads the models again in one process, so each needs its own related tables.
+    source = _APP.replace("worker_plugin_teams", f"worker_plugin_teams_{uuid.uuid4().hex}")
+    source = source.replace("worker_plugin_users", f"worker_plugin_users_{uuid.uuid4().hex}")
+    (tmp_path / "app.py").write_text(source, encoding="utf-8")
     (tmp_path / "workers.py").write_text(_WORKERS, encoding="utf-8")
     monkeypatch.syspath_prepend(str(tmp_path))
     monkeypatch.delitem(sys.modules, "app", raising=False)

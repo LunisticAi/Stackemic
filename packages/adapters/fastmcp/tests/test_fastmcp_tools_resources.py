@@ -257,8 +257,8 @@ async def test_stream_error_frame_is_a_tool_failure_not_successful_data() -> Non
     result = await tool(id="1", include="all")
 
     assert isinstance(result, CallToolResult)
-    assert result.isError is True
-    assert result.structuredContent == {
+    assert result.is_error is True
+    assert result.structured_content == {
         "detail": {
             "code": "permission_denied",
             "message": "Authentication required",

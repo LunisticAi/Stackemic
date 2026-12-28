@@ -16,7 +16,7 @@ class TestStackFactory:
 
     def test_create_stack(self):
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "sf_create_users"
             id: int
             name: str
 
@@ -29,7 +29,7 @@ class TestStackFactory:
 
     def test_stack_returns_fresh_class_per_call(self):
         class Item(BaseModel):
-            __tablename__ = "items"
+            __tablename__ = "factory_items"
             id: int
             name: str
 
@@ -40,12 +40,12 @@ class TestStackFactory:
 
     def test_get_primary_basemodel(self):
         class User(BaseModel):
-            __tablename__ = "users"
+            __tablename__ = "sf_primary_users"
             id: int
             name: str
 
         class Profile(BaseModel):
-            __tablename__ = "profiles"
+            __tablename__ = "sf_primary_profiles"
             id: int
             bio: str
 
@@ -56,11 +56,11 @@ class TestStackFactory:
 
     def test_get_models(self):
         class ModelA(BaseModel):
-            __tablename__ = "a"
+            __tablename__ = "sf_models_a"
             id: int
 
         class ModelB(BaseModel):
-            __tablename__ = "b"
+            __tablename__ = "sf_models_b"
             id: int
 
         StackClass = Stack(ModelA, ModelB)
@@ -72,7 +72,7 @@ class TestStackFactory:
 
     def test_get_injected_models(self):
         class Product(BaseModel):
-            __tablename__ = "products"
+            __tablename__ = "sf_injected_products"
             id: int
 
         StackClass = Stack(Product)
@@ -87,7 +87,7 @@ class TestStackConfig:
 
     def test_get_config(self):
         class Order(BaseModel):
-            __tablename__ = "orders"
+            __tablename__ = "sf_config_orders"
             id: int
             total: float
 
@@ -106,7 +106,7 @@ class TestStackConfig:
 
     def test_config_includes_routes(self):
         class Task(BaseModel):
-            __tablename__ = "tasks"
+            __tablename__ = "sf_route_tasks"
             id: int
             title: str
 
@@ -122,11 +122,11 @@ class TestStackConfig:
         config = StackClass.get_config()
 
         paths = [r.path for r in config.routes]
-        assert any("/tasks" in p for p in paths)
+        assert any("/sf_route_tasks" in p for p in paths)
 
     def test_cached_template_returns_isolated_config_graphs(self):
         class Widget(BaseModel):
-            __tablename__ = "widgets"
+            __tablename__ = "sf_cached_widgets"
             id: int
 
         StackClass = Stack(Widget)
@@ -140,7 +140,7 @@ class TestStackConfig:
 
     def test_invalidate_cache(self):
         class Gadget(BaseModel):
-            __tablename__ = "gadgets"
+            __tablename__ = "sf_cache_gadgets"
             id: int
 
         StackClass = Stack(Gadget)
@@ -152,7 +152,7 @@ class TestStackConfig:
 
     def test_compute_hash(self):
         class Entity(BaseModel):
-            __tablename__ = "entities"
+            __tablename__ = "sf_hash_entities"
             id: int
 
         StackClass = Stack(Entity)
@@ -176,7 +176,7 @@ class TestSurfaceRegistration:
 
     def test_stack_surfaces_are_local_to_generated_class(self):
         class Base(BaseModel):
-            __tablename__ = "base"
+            __tablename__ = "sf_surface_base"
             id: int
 
         class CustomSurface:
@@ -195,7 +195,7 @@ class TestMultipleModels:
 
     def test_multiple_models_config(self):
         class Author(BaseModel):
-            __tablename__ = "authors"
+            __tablename__ = "sf_authors"
             id: int
             name: str
 
@@ -204,7 +204,7 @@ class TestMultipleModels:
                 return []
 
         class Book(BaseModel):
-            __tablename__ = "books"
+            __tablename__ = "sf_books"
             id: int
             title: str
 
@@ -220,11 +220,11 @@ class TestMultipleModels:
 
     def test_stack_spec_includes_all_models(self):
         class Parent(BaseModel):
-            __tablename__ = "parents"
+            __tablename__ = "sf_parents"
             id: int
 
         class Child(BaseModel):
-            __tablename__ = "children"
+            __tablename__ = "sf_children"
             id: int
 
         StackClass = Stack(Parent, Child)

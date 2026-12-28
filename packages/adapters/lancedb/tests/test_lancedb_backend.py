@@ -1519,7 +1519,8 @@ class TestRealLanceDBBackend:
 
         await backend.optimize_index("embedding_docs")  # LanceDB keeps versions for 7 days
         kept = len(backend.table("embedding_docs").list_versions())
-        await backend.optimize_index("embedding_docs", cleanup_older_than=timedelta(0))
+        with pytest.warns(UserWarning, match="removes every version except the latest"):
+            await backend.optimize_index("embedding_docs", cleanup_older_than=timedelta(0))
         pruned = backend.table("embedding_docs").list_versions()
 
         assert versions_before >= 6

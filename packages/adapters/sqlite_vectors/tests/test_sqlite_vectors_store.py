@@ -8,6 +8,7 @@ import sys
 import textwrap
 import threading
 import time
+from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -45,7 +46,7 @@ async def _count(backend: SQLiteVectorBackend) -> int:
 
 
 def _rows_on_disk(backend: SQLiteVectorBackend) -> tuple[int, int]:
-    with sqlite3.connect(backend.path) as connection:
+    with closing(sqlite3.connect(backend.path)) as connection, connection:
         return tuple(
             connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
             for table in ("v1_rows", "v1_vectors")
@@ -56,14 +57,14 @@ async def test_the_file_uses_wal_and_keeps_its_rows(backend: SQLiteVectorBackend
     await _items(backend)
     backend.close()
 
-    with sqlite3.connect(backend.path) as connection:
+    with closing(sqlite3.connect(backend.path)) as connection, connection:
         assert connection.execute("PRAGMA journal_mode").fetchone() == ("wal",)
     assert await _count(SQLiteVectorBackend(backend.path)) == 3
 
 
 async def test_the_application_database_is_refused_and_stays_unchanged(tmp_path: Path) -> None:
     path = tmp_path / "app.db"
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         connection.execute("CREATE TABLE vendors (id INTEGER)")
     before = path.read_bytes()
 
@@ -80,7 +81,7 @@ async def test_a_store_that_gained_application_tables_is_refused(
     backend: SQLiteVectorBackend,
 ) -> None:
     await _items(backend)
-    with sqlite3.connect(backend.path) as connection:
+    with closing(sqlite3.connect(backend.path)) as connection, connection:
         connection.execute("CREATE TABLE vendors (id INTEGER)")
 
     with pytest.raises(VectorError, match="holds vendors"):
@@ -89,7 +90,7 @@ async def test_a_store_that_gained_application_tables_is_refused(
 
 async def test_a_newer_layout_is_refused(backend: SQLiteVectorBackend) -> None:
     await _items(backend)
-    with sqlite3.connect(backend.path) as connection:
+    with closing(sqlite3.connect(backend.path)) as connection, connection:
         connection.execute("PRAGMA user_version=99")
 
     with pytest.raises(VectorError, match="has layout 99"):
@@ -126,7 +127,7 @@ async def test_optimize_returns_free_space_to_the_file_system(backend: SQLiteVec
     await backend.delete_vectors("items", [str(number) for number in range(5_000)])
 
     def pages() -> int:
-        with sqlite3.connect(backend.path) as connection:
+        with closing(sqlite3.connect(backend.path)) as connection, connection:
             return int(connection.execute("PRAGMA page_count").fetchone()[0])
 
     before = pages()
@@ -232,12 +233,12 @@ def test_full_text_options_are_checked() -> None:
 
 async def test_a_filter_uses_its_index(backend: SQLiteVectorBackend) -> None:
     await backend.create_index("paths", 2, schema_fields=[("path", "str")])
-    condition, values = compile_filters(
-        load_index(sqlite3.connect(backend.path), "paths"), {"path": {"$prefix": "docs/"}}
-    )
+    with closing(sqlite3.connect(backend.path)) as connection:
+        index = load_index(connection, "paths")
+    condition, values = compile_filters(index, {"path": {"$prefix": "docs/"}})
 
     def plan() -> str:
-        with sqlite3.connect(backend.path) as connection:
+        with closing(sqlite3.connect(backend.path)) as connection, connection:
             return str(
                 connection.execute(
                     f"EXPLAIN QUERY PLAN SELECT r.pk FROM v1_rows r WHERE r._to IS NULL"

@@ -1567,14 +1567,14 @@ async def test_runtime_passes_the_caller_environment_to_the_cli_runner(tmp_path:
             json={
                 "argv": ["status"],
                 "workspace": str(tmp_path),
-                "environment": {"CALLER_PROBE": "agent"},
+                "environment": {"CALLER_PROBE": "probe-value-7f3a"},
                 "queue_timeout_seconds": 30,
             },
         )
 
     assert response.status_code == 200
-    assert runner.requests[0].environment == {"CALLER_PROBE": "agent"}
-    assert "agent" not in repr(runner.requests[0])
+    assert runner.requests[0].environment == {"CALLER_PROBE": "probe-value-7f3a"}
+    assert "probe-value-7f3a" not in repr(runner.requests[0])
 
 
 @pytest.mark.asyncio
