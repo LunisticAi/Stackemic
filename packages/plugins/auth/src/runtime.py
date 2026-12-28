@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from functools import partial
 from typing import Any, Dict, Optional
 
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy import select
 from stackemic.core.identity.tenancy import current_tenant, normalize_tenant, set_current_tenant
 from stackemic.core.session import Session
-from stackemic.transport.request import carries_trusted_principal
+from stackemic.databases.pool import run_off_serving_loop
+from stackemic.transport.request import (
+    VerifiedIdentity,
+    carries_trusted_principal,
+    verified_identity,
+)
 
 from .config import AuthConfig
 from .context import reset_current_user, set_current_user
@@ -94,17 +100,23 @@ class SessionAuthResolver:
         previous_user = self._request_state_value(request, "user")
         previous_tenant = self._request_state_value(request, "tenant_id")
         previous_current_tenant = current_tenant()
-        claims = self._verified_claims(request)
+        identity = (
+            verified_identity(request) if self._config.external_user is not None else None
+        )
+        # An auth provider already verified an external token: its bearer is not read here.
+        claims = dict(identity.claims) if identity else self._verified_claims(request)
         tenant = self._tenant_from_claims(claims)
         set_current_tenant(tenant)
         try:
             if tenant is not None:
                 Session.enforce_tenant()
-            user = (
-                None
-                if self._config.tenant_claim is not None and tenant is None
-                else await self._resolve_user(request, claims=claims)
-            )
+            user = None
+            if self._config.tenant_claim is None or tenant is not None:
+                user = (
+                    await self._resolve_external_user(identity)
+                    if identity
+                    else await self._resolve_user(request, claims=claims)
+                )
         except BaseException:
             set_current_tenant(previous_current_tenant)
             self._set_request_tenant(request, previous_tenant)
@@ -189,7 +201,23 @@ class SessionAuthResolver:
             return None
         if claims.get("tv") != token_version_of(user):
             return None
+        return self._active(user)
 
+    async def _resolve_external_user(self, identity: VerifiedIdentity) -> Optional[Any]:
+        external_user = self._config.external_user
+        if external_user is None or not identity.subject:
+            return None
+        user = await run_off_serving_loop(partial(external_user, identity))
+        if user is None:
+            return None
+        if not isinstance(user, self._config.user_model):
+            raise TypeError(
+                f"AuthConfig.external_user must return a {self._config.user_model.__name__} "
+                f"or None, not {type(user).__name__}."
+            )
+        return self._active(user)
+
+    def _active(self, user: Any) -> Optional[Any]:
         active_field = self._config.active_field
         if active_field and hasattr(user, active_field):
             if not bool(getattr(user, active_field)):

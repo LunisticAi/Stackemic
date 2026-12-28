@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from hashlib import sha256
 from types import SimpleNamespace
 from typing import Any, Mapping
 
 from stackemic.transport.headers import CaseInsensitiveHeaders
+from stackemic.transport.request import VerifiedIdentity
 
 from ..runtime.roots import delivered_roots
 from ..runtime.state import MCPSessionScope, MCPSessionState
@@ -28,7 +29,9 @@ class MCPTransportRequest:
         method: str = "MCP",
         url: str = "mcp://local",
         client: Any = None,
+        verified_identity: VerifiedIdentity | None = None,
     ) -> None:
+        self.verified_identity = verified_identity
         self.headers = CaseInsensitiveHeaders(headers)
         self.state = state
         self.method = method
@@ -52,6 +55,7 @@ class MCPRequestContext:
     protocol_version: str | None = None
     roots: tuple[dict[str, Any], ...] = ()
     session_state: MCPSessionState = field(default_factory=MCPSessionState.disabled)
+    verified_identity: VerifiedIdentity | None = None
 
 
 def extract_mcp_headers(request_context: Any) -> dict[str, str]:
@@ -101,6 +105,24 @@ def pop_fastmcp_request_context(
         if not isinstance(value, Mapping) and hasattr(value, "headers"):
             return kwargs.pop(key)
     return None
+
+
+def _verified_identity() -> VerifiedIdentity | None:
+    """The identity of the access token that the auth provider accepted."""
+
+    from fastmcp.server.dependencies import get_access_token
+
+    token = get_access_token()
+    if token is None:
+        return None
+    claims = dict(getattr(token, "claims", None) or {})
+    return VerifiedIdentity(
+        issuer=_first_string(claims.get("iss")),
+        subject=_first_string(getattr(token, "subject", None), claims.get("sub")),
+        client_id=_first_string(getattr(token, "client_id", None)),
+        scopes=tuple(getattr(token, "scopes", ()) or ()),
+        claims=claims,
+    )
 
 
 async def resolve_active_fastmcp_request(
@@ -174,6 +196,7 @@ async def resolve_active_fastmcp_request(
             _optional_attr(fastmcp_request_context, "client"),
         ),
         client_id=_client_identity(active_context, fastmcp_request_context),
+        verified_identity=_verified_identity(),
         state=state,
         url=str(
             _first_not_none(
@@ -200,7 +223,10 @@ async def resolve_active_fastmcp_request(
 
 async def _normalize_explicit_context(explicit_context: object) -> MCPRequestContext:
     if isinstance(explicit_context, MCPRequestContext):
-        return explicit_context
+        # Only the auth provider of a transport names a verified identity.
+        if explicit_context.verified_identity is None:
+            return explicit_context
+        return replace(explicit_context, verified_identity=None)
     roots = _roots_from_metadata(explicit_context)
     if not roots:
         roots = await _list_mcp_roots(explicit_context)
@@ -247,6 +273,7 @@ def build_mcp_transport_request(
     url: str = "mcp://local",
     client: Any = None,
     state: Any | Mapping[str, Any] | None = None,
+    verified_identity: VerifiedIdentity | None = None,
 ) -> MCPTransportRequest:
     if state is None:
         payload_state: Any = SimpleNamespace(user=None)
@@ -254,7 +281,13 @@ def build_mcp_transport_request(
         payload_state = SimpleNamespace(**{"user": None, **state})
     else:
         payload_state = state
-    return MCPTransportRequest(headers=headers, state=payload_state, url=url, client=client)
+    return MCPTransportRequest(
+        headers=headers,
+        state=payload_state,
+        url=url,
+        client=client,
+        verified_identity=verified_identity,
+    )
 
 
 _MODERN_PROTOCOL_VERSION = "2026-07-28"

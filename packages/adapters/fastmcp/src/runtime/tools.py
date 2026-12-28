@@ -320,6 +320,7 @@ async def _invoke_tool(
         url=str(getattr(request_context, "url", None) or f"mcp://{mapping.name}"),
         client=getattr(request_context, "client", None),
         state=getattr(request_context, "state", None),
+        verified_identity=getattr(request_context, "verified_identity", None),
     )
     if request_workspace_path is not None:
         setattr(transport_request.state, "workspace_id", str(request_workspace_path))
