@@ -7,6 +7,8 @@ import json
 import logging
 import signal
 import socket
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -120,6 +122,77 @@ def test_first_stop_request_starts_one_graceful_stop() -> None:
     assert server.force_exit is False
     assert stop.stopping is True
     assert stop.forced is False
+
+
+_SECOND_SIGNAL_AT_EACH_LINE = """
+import signal
+import sys
+
+from stackemic.runtime.application_service import shutdown
+from stackemic.runtime.serve import lifecycle as lifecycle_module
+
+FILES = {shutdown.__file__, lifecycle_module.__file__}
+
+
+class Server:
+    should_exit = False
+    force_exit = False
+
+
+def stop_with_a_second_signal_at(line_number):
+    lifecycle = lifecycle_module.RuntimeLifecycle()
+    stop = shutdown.RuntimeStop(
+        lifecycle=lifecycle,
+        on_stopping=lambda: (stop.forced, lifecycle.stop_reason),
+        on_abandon=lambda: None,
+        exit_deadline_seconds=60.0,
+    )
+    server = Server()
+    stop.attach(server)
+    signal.signal(signal.SIGTERM, lambda *_args: stop.handle_signal())
+    seen = 0
+    sent = False
+
+    def trace(frame, event, _argument):
+        nonlocal seen, sent
+        if frame.f_code.co_filename not in FILES:
+            return None
+        if event == "line" and not sent:
+            seen += 1
+            if seen == line_number:
+                sent = True
+                signal.raise_signal(signal.SIGTERM)
+        return trace
+
+    sys.settrace(trace)
+    signal.raise_signal(signal.SIGTERM)
+    sys.settrace(None)
+    assert server.should_exit, line_number
+    assert not sent or (stop.forced and server.force_exit), line_number
+    assert lifecycle.stop_reason == "signal", line_number
+    stop.finish()
+    return sent
+
+
+line_number = 1
+while stop_with_a_second_signal_at(line_number):
+    line_number += 1
+print("lines", line_number - 1)
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows sends no SIGTERM to a handler")
+def test_a_second_signal_during_the_first_one_forces_the_stop_and_never_blocks() -> None:
+    # A handler that waits for a lock of its own thread blocks forever: only a process can end it.
+    result = subprocess.run(
+        [sys.executable, "-c", _SECOND_SIGNAL_AT_EACH_LINE],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert int(result.stdout.split()[-1]) > 10
 
 
 def test_second_signal_forces_the_stop_and_keeps_the_first_reason(

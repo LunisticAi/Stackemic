@@ -11,6 +11,7 @@ Once the server stops serving, or once a stop is forced, the process ends within
 
 from __future__ import annotations
 
+import itertools
 import os
 import sys
 import threading
@@ -38,9 +39,12 @@ class RuntimeStop:
         self._on_abandon = on_abandon
         self._exit_deadline_seconds = exit_deadline_seconds
         self._server: Any = None
-        self._lock = threading.Lock()
+        # A signal handler runs between two steps of the main thread, also while that thread holds
+        # this lock, so the same thread must be able to take the lock again.
+        self._lock = threading.RLock()
         self._exit_lock = threading.Lock()
         self._finished = threading.Event()
+        self._requests = itertools.count()
         self._stopping = False
         self._forced = False
         self._deadline_armed = False
@@ -61,10 +65,22 @@ class RuntimeStop:
     def request(self, reason: StopReason) -> None:
         """Start a graceful stop. A repeated request leaves the running stop unchanged."""
 
-        self._lifecycle.request_stop(reason)
+        self._start(reason, first=self._claim_first())
+
+    def _claim_first(self) -> bool:
+        """Return ``True`` for the first stop request only.
+
+        The counter takes one step that no signal can interrupt: a second signal never sees the
+        stop as not started.
+        """
+
         with self._lock:
-            first = not self._stopping
+            first = next(self._requests) == 0
             self._stopping = True
+        return first
+
+    def _start(self, reason: StopReason, *, first: bool) -> None:
+        self._lifecycle.request_stop(reason)
         if first:
             self._on_stopping()
         if self._server is not None:
@@ -86,10 +102,10 @@ class RuntimeStop:
     def handle_signal(self) -> None:
         """``SIGTERM`` or ``SIGINT``: the first one starts a stop, a later one forces it."""
 
-        if self.stopping:
-            self.force()
+        if self._claim_first():
+            self._start("signal", first=True)
         else:
-            self.request("signal")
+            self.force()
 
     def arm_exit_deadline(self) -> None:
         """End the process ``EXIT_DEADLINE_SECONDS`` from now unless it finished first."""

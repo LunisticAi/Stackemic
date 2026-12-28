@@ -61,7 +61,8 @@ class RuntimeLifecycle:
     def __init__(self) -> None:
         self._start_hooks: list[Callable[[RuntimeStartEvent], Any]] = []
         self._stop_hooks: list[Callable[[RuntimeStopEvent], Any]] = []
-        self._lock = threading.Lock()
+        # A stop signal can interrupt the thread that holds this lock and ask for it again.
+        self._lock = threading.RLock()
         self._bound_start: RuntimeStartEvent | None = None
         self._stop_reason: StopReason | None = None
         self._merged: list[RuntimeLifecycle] = []
