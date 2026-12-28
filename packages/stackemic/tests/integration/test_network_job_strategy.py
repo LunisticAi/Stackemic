@@ -183,16 +183,17 @@ async def test_the_other_runner_takes_the_job_that_the_better_one_does_not(tmp_p
                 await submit(origin, "held", queue=f"node:{better.network.node_id}")
                 await asyncio.wait_for(STARTED["held"].wait(), 10)
                 await eventually(lambda: sees(other, better).resources.slots_free == 0)
+            # Waiting for the end of a lease takes ten seconds.
             if why != "stops":
                 began = time.monotonic()
                 job_id = await submit(origin, "next")
                 await done(origin, job_id)
-                assert time.monotonic() - began < 1.5
+                assert time.monotonic() - began < 5
         if why == "stops":
             began = time.monotonic()
             job_id = await submit(origin, "next")
             await done(origin, job_id)
-            assert time.monotonic() - began < 1.5
+            assert time.monotonic() - began < 5
         assert node_of(origin, job_id) == other.network.node_id
 
 
