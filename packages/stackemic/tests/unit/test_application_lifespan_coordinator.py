@@ -225,9 +225,7 @@ async def test_cancelled_startup_waiter_does_not_cancel_shared_lifespan() -> Non
 
 
 @pytest.mark.asyncio
-async def test_an_acquire_that_is_cancelled_before_it_starts_leaves_no_coroutine(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+async def test_an_acquire_that_is_cancelled_before_it_starts_leaves_no_coroutine() -> None:
     @asynccontextmanager
     async def lifespan(_app):
         yield
@@ -236,10 +234,6 @@ async def test_an_acquire_that_is_cancelled_before_it_starts_leaves_no_coroutine
     primary = SimpleNamespace(router=SimpleNamespace(lifespan_context=lifespan))
     coordinator = ApplicationLifespanCoordinator(instance, primary)
 
-    async def acquire() -> bool:
-        return True
-
-    monkeypatch.setattr(coordinator, "_acquire_on_owner", acquire)
     busy = threading.Event()
     owner_loop = coordinator._ensure_owner_loop()
     owner_loop.call_soon_threadsafe(busy.wait)
@@ -251,7 +245,10 @@ async def test_an_acquire_that_is_cancelled_before_it_starts_leaves_no_coroutine
         await early
     busy.set()
     coordinator._release_submission(owner_loop)
-    await asyncio.to_thread(coordinator._owner_thread.join, 5)
+    owner_thread = coordinator._owner_thread
+    if owner_thread is not None:
+        await asyncio.to_thread(owner_thread.join, 5)
+    assert coordinator._leases == 0
     gc.collect()  # a coroutine that never ran gives a warning here, and it fails the test
 
 
