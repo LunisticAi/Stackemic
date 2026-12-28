@@ -127,11 +127,13 @@ async def test_sixty_nodes_converge_with_bounded_sessions(tmp_path):
                 local,
                 roles=("runner",),
                 view_size=VIEW,
-                heartbeat_interval_seconds=0.2,
-                sync_interval_seconds=0.2,
+                # Sixty nodes share one event loop. With faster heartbeats, a small machine sends
+                # them late, and the nodes suspect each other without end.
+                heartbeat_interval_seconds=1.0,
+                sync_interval_seconds=1.0,
                 suspect_after_missed_heartbeats=10,
                 dead_after_seconds=30.0,
-                claim_lease_seconds=1.0,
+                claim_lease_seconds=5.0,
                 scopes={NetNote: "multi_writer"},
             ),
         )
