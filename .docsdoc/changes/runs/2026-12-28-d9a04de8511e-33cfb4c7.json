@@ -1,0 +1,101 @@
+{
+  "base": "005273552f966e191bf95160ff5ab8be6c2d5b20",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "92428c1d6aa25b1216fd53519db5912bacd5055d"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/stackemic/src/stackemic/runtime/network/dispatch.py": "sha256:6a412b91912ea0024c255f39355b2ac2405d4f03c9cb1a1c73c97bf44b76c60e",
+    "packages/stackemic/tests/integration/test_network_job_strategy.py": "sha256:32f76ca5b02aed51d4245c0c17bffebe365f3ea06192e7ca1d27f60497b25154"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "92428c1d6aa25b1216fd53519db5912bacd5055d"
+      ],
+      "commits": [
+        "92428c1d"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-job-no-longer-waits-for-a-node-that-became-full.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/network/dispatch.py",
+        "packages/stackemic/tests/integration/test_network_job_strategy.py"
+      ],
+      "title": "A job no longer waits for a node that became full"
+    }
+  ],
+  "head": "d9a04de8511e2e26bd704a92c3b50e1bb28cac9c",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:3998e053c590997d602f7a4732058ecd197af2cdba379a3239af3de5eeb01a54",
+    "patch:89832e7c615c35405d6e0655ab09ed3e8973bdf9f605970f5574671b1c3d2302"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/files-agent-notes": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "notes/node-network-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/15-node-network": "unaffected",
+    "user/06-capabilities/16-files": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/09-operate/10-node-network": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

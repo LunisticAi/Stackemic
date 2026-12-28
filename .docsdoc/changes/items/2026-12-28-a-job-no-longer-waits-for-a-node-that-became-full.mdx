@@ -1,0 +1,17 @@
+---
+title: "A job no longer waits for a node that became full"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "33cfb4c7"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/network/dispatch.py"
+  - "packages/stackemic/tests/integration/test_network_job_strategy.py"
+commits:
+  - "92428c1d"
+---
+A runner can leave a job for a better node. When that node became full while the runner asked for jobs, the runner used the old load and left the job until the end of its wait. It now reads the load of the other nodes after the answer.

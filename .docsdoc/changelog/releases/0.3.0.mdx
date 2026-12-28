@@ -41,9 +41,11 @@ items:
   - "2026-12-27-the-vs-code-extension-build-uses-the-python-that-python-name"
   - "2026-12-27-withfullmember-runs-again-on-a-member-whose-session-was-lost"
   - "2026-12-28-a-factory-refresh-runs-the-new-mcp-tool-with-fastmcp-4-2-11"
+  - "2026-12-28-a-job-no-longer-waits-for-a-node-that-became-full"
   - "2026-12-28-a-job-starts-as-soon-as-its-request-commits"
   - "2026-12-28-a-network-runtime-always-stops-on-python-3-11"
   - "2026-12-28-a-request-closes-its-event-stream-when-it-ends"
+  - "2026-12-28-a-start-that-is-cancelled-early-leaves-nothing-behind"
   - "2026-12-28-a-websocket-handler-can-refuse-a-client-with-a-normal-error"
   - "2026-12-28-a-windows-service-stays-active-when-a-command-runs"
   - "2026-12-28-alembic-and-your-scripts-work-next-to-a-project-mcp-py"
@@ -72,9 +74,11 @@ items:
   - "2026-12-28-shutdown-closes-each-database-connection"
   - "2026-12-28-the-application-installer-needs-uv-0-7-or-newer"
   - "2026-12-28-the-editor-accepts-every-option-of-job"
+  - "2026-12-28-the-fastmcp-adapter-names-its-starlette-requirement"
   - "2026-12-28-the-first-release-can-use-registry-tokens"
   - "2026-12-28-the-npm-packages-are-in-the-lunisticai-scope"
   - "2026-12-28-the-runtime-client-closes-failed-requests"
+  - "2026-12-28-the-runtime-notices-a-source-change-directly-after-another-o"
   - "2026-12-28-the-startup-report-names-mcp-servers-that-need-one-process"
   - "2026-12-28-uploaded-files-are-closed-after-the-response"
 paths:
@@ -231,6 +235,7 @@ The first public release. Stackemic is experimental: use it for local projects a
 - **Each single-file example uses its feature and prints the result**: The examples now show a restore through a Constellation, the rollback of two Constellations and of a collection, isolated workspaces in vector search, and a vector index that follows updates and deletes. The project READMEs also call an MCP tool and an HTTP route.
 - **The documentation shows each feature in a short program that runs**: Each page starts with its goal and a complete example, a script that calls it, and the printed result. Options, limits, and errors are in tables. The Constellation page and examples use one class that carries its versions, and show how to call them from an endpoint and from outside.
 - **LanceDB full-text indexes use the current LanceDB call**: The adapter called `create_fts_index`, which LanceDB deprecated. It now calls `create_index` with a full-text configuration, so the deprecation warning is gone.
+- **The FastMCP adapter names its Starlette requirement**: `public_app` returns a Starlette application, so `stackemic-fastmcp` now requires `starlette>=1.10.0,<2` itself. FastMCP already installs it, so your environment does not change.
 
 ## Fixed
 - **A browser light member no longer waits forever for a relay that does not answer**: The browser endpoint waits 5 seconds at most for its relay, as the Node.js endpoint does. When no relay answers, the next connection to a member fails with `PeerUnavailableError`. This needs a new build of the WebAssembly module.
@@ -270,6 +275,9 @@ The first public release. Stackemic is experimental: use it for local projects a
 - **The application installer needs uv 0.7 or newer**: `stackemic setup` accepted uv 0.5, but the installer uses an option that this version does not have. Setup now asks for uv 0.7 or newer.
 - **The runtime client closes failed requests**: Each request that the application runtime refused left its connection open until Python removed it. The client now closes it at once.
 - **Uploaded files are closed after the response**: The temporary file of an upload stayed open until Python removed the request. A route now closes its uploads when the response ends, also after a streamed response. Copy the content when a background task needs it later.
+- **A job no longer waits for a node that became full**: A runner can leave a job for a better node. When that node became full while the runner asked for jobs, the runner used the old load and left the job until the end of its wait. It now reads the load of the other nodes after the answer.
+- **A start that is cancelled early leaves nothing behind**: When a caller cancelled the start of an application before the start began, Python reported a coroutine that was never awaited. The start now creates its work only when it runs.
+- **The runtime notices a source change directly after another one**: Two writes to a source file within one step of the file system clock looked like one write, mostly on Windows. The runtime then kept the old application identity. It now reads a file again when its last change is less than one second old.
 
 ## Security
 - **A token signs in only the user whose key it names**: The type of the primary key of your user model decides how the token subject is read. With text keys, "007" and "7" are two different users, and the token of one never signs in the other. A subject that does not fit the key, such as "007" for an integer key, signs in no user.
