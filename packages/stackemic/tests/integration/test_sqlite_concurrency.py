@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
@@ -270,3 +272,36 @@ def _write_value(engine, value: str) -> None:
             "INSERT INTO records (value) VALUES (?)",
             (value,),
         )
+
+
+# A child process: two threads that share one prepared statement can end the interpreter.
+_SHARED_MEMORY_READS = """
+from concurrent.futures import ThreadPoolExecutor
+
+from sqlalchemy import text
+from stackemic.databases import SQLite
+
+engine = SQLite().build().engine
+with engine.begin() as connection:
+    connection.execute(text("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)"))
+    for key in range(8):
+        connection.execute(text("INSERT INTO users VALUES (:id, :name)"), {"id": key, "name": f"u{key}"})
+
+
+def read(key):
+    for _ in range(500):
+        with engine.connect() as connection:
+            rows = connection.execute(text("SELECT id, name FROM users WHERE id = :id"), {"id": key})
+            assert [tuple(row) for row in rows] == [(key, f"u{key}")]
+
+
+with ThreadPoolExecutor(8) as pool:
+    list(pool.map(read, range(8)))
+"""
+
+
+def test_threads_read_one_in_memory_database_at_the_same_time() -> None:
+    completed = subprocess.run(
+        [sys.executable, "-c", _SHARED_MEMORY_READS], capture_output=True, text=True, timeout=120
+    )
+    assert completed.returncode == 0, completed.stderr[-2000:]
