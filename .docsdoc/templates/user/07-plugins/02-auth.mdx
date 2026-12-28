@@ -37,8 +37,8 @@ flowchart LR
 | Caller | Credential | Setting |
 | --- | --- | --- |
 | Users that your application signs in | `Authorization: Bearer <token>` | `jwt` |
-| Users that Auth0, Entra ID or another provider signs in | `Authorization: Bearer <token>` | [`external_issuers`](#external-issuers) |
-| Scripts and services | `X-API-Key: sk_...` | [`api_keys`](#api-keys) |
+| Users that Auth0, Entra ID or another provider signs in | `Authorization: Bearer <token>` | [`external_issuers`](#accept-tokens-of-an-identity-provider) |
+| Scripts and services | `X-API-Key: sk_...` | [`api_keys`](#accept-api-keys) |
 
 </Card>
 
@@ -193,8 +193,8 @@ without `auth=False`: `check(spec, request, policy)`, `def` or `async def`. It r
 | `active_field` | `"is_active"` | A false value refuses the user. `None`, or a missing field, checks nothing. |
 | `tenant_claim` | `None` | The claim that names the tenant. |
 | `external_user` | `None` | Function from a `VerifiedIdentity` to your user, for the tokens of `external_issuers` and of an MCP server with `auth=`. |
-| `external_issuers` | `()` | The [identity providers](#external-issuers) whose tokens every route accepts. |
-| `api_keys` | `None` | The model of your [API keys](#api-keys), a subclass of `BaseAPIKey`. |
+| `external_issuers` | `()` | The [identity providers](#accept-tokens-of-an-identity-provider) whose tokens every route accepts. |
+| `api_keys` | `None` | The model of your [API keys](#accept-api-keys), a subclass of `BaseAPIKey`. |
 
 </Card>
 
@@ -544,7 +544,7 @@ before you deploy. Development start only warns about the difference.
 - Production **without** the revision starts, and user queries fail.
 - Production with the revision **not applied** refuses to start: `schema_not_ready`.
 
-## Accept tokens of an identity provider {#external-issuers}
+## Accept tokens of an identity provider
 
 Auth0, Entra ID, Google and similar providers sign their tokens with a private key. Name the
 provider and map its subject to your user. One sign-in then works for your frontend, for scripts,
@@ -598,7 +598,7 @@ subject: two providers can use the same subject. Do not match by email unless th
 An MCP server for clients that find the sign-in themselves needs `auth=OAuthIssuer(...)`: see
 <templates.user.03-guides.06-remote-mcp />.
 
-## Accept API keys {#api-keys}
+## Accept API keys
 
 For scripts and services, give a user an API key. Add to the login application, above `Accounts`:
 

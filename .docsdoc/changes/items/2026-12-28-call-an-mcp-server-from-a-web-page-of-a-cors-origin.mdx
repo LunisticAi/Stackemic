@@ -1,0 +1,25 @@
+---
+title: "Call an MCP server from a web page of a cors origin"
+category: changed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "66cb2f8a"
+group: "g2"
+templates:
+  - "user/03-guides/06-remote-mcp"
+  - "user/09-operate/02-security"
+sources:
+  - "packages/adapters/fastmcp/src/request/transport.py"
+  - "packages/adapters/fastmcp/src/runtime/entrypoints.py"
+  - "packages/adapters/fastmcp/src/runtime/publication.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_remote_credentials.py"
+  - "packages/stackemic/src/stackemic/runtime/http/cors.py"
+  - "packages/stackemic/src/stackemic/runtime/http/middleware.py"
+  - "packages/stackemic/tests/unit/test_cors_headers.py"
+commits:
+  - "a89389a7"
+  - "d0cb1a4f"
+---
+A frontend in cors allow_origins can now call the MCP servers of the application, also through public_app. Before, the server refused it with 403 until it had its own allowed_origins. An explicit allowed_origins of a server still decides alone.

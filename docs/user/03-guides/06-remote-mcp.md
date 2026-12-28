@@ -131,6 +131,27 @@ asyncio.run(main())
 For a member whose `subject` is `user-1`, it prints `{'subject': 'user-1'}`. Some providers need a
 registered client ID instead of dynamic registration: configure it in your client.
 
+## Choose the credential
+
+
+
+| Caller | Server setting | `AuthConfig` setting |
+| --- | --- | --- |
+| A client that finds the sign-in itself | `auth=OAuthIssuer(...)` | `external_user` |
+| A script that already has a token of your provider | `access="required"` | `external_issuers`, `external_user` |
+| A script or an agent with an API key | `access="required"` | `api_keys` |
+
+
+
+A server with `auth=` accepts only the tokens of that provider. Give the other callers a second server.
+See [Auth](../07-plugins/02-auth.md).
+
+### Call it from a web page
+
+Name the frontend in `Stackemic(cors={"allow_origins": ["https://app.example.com"]})`. The page can then
+call the application, its MCP servers, and `public_app`, and it can read `Mcp-Session-Id` and
+`WWW-Authenticate`. Another origin gets `403` from an MCP server.
+
 ## What a caller gets back
 
 

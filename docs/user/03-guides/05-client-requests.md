@@ -26,7 +26,7 @@ Task_post 201
 Task_complete 201
 ```
 
-For a signed-in user, pass `defaultHeaders: { Authorization: "Bearer <token>" }`, and create a new client when the token changes. Your authentication provider supplies the token, and the backend still decides what the caller may do. Never put secrets in source code, artifacts or project keys.
+For a signed-in user, pass `defaultHeaders: { Authorization: "Bearer <token>" }`, and create a new client when the token changes. Your application or your identity provider supplies the token ([Auth](../07-plugins/02-auth.md)), and the backend still decides what the caller may do. Never put secrets in source code, artifacts or project keys.
 
 ## Handle a failed request
 

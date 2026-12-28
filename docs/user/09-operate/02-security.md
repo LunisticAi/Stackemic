@@ -182,11 +182,19 @@ check functions are in [Policies](../06-capabilities/06-request-policies.md).
 
 ## Send credentials
 
-Runtime authentication is JWT bearer tokens only:
+A request carries one credential, always in a header:
 
 ```http
 Authorization: Bearer <token>
 ```
+
+```http
+X-API-Key: sk_<locator>_<secret>
+```
+
+`Auth` verifies the tokens that your application signs. It also accepts the tokens of an identity
+provider with `external_issuers`, and API keys with `api_keys`: see [Auth](../07-plugins/02-auth.md).
+For your own tokens:
 
 
 
@@ -198,13 +206,12 @@ Authorization: Bearer <token>
 
 
 
-No other algorithm is accepted. A short key raises
+No other algorithm is accepted for them. A short key raises
 `ValueError: secret_key must be at least 32 bytes for HS256`.
 
-API keys are not a default way to sign in. The API key utility reads them from a header only.
-Store `key_locator` and `key_hash`, never the raw key. Use a unique indexed locator, reject
-shared api-key prefixes and candidate-list scans, and never accept a key in a query string. See
-[Auth](../07-plugins/02-auth.md).
+API keys are off until you set `api_keys`. The table stores `key_locator` and `key_hash`, never the raw
+key, and one indexed read finds the row. Never accept a key in a query string, and never ship one in
+a frontend.
 
 ## Let a browser frontend call the API
 
@@ -219,7 +226,8 @@ A preflight (`OPTIONS`) from that origin answers `200` with these headers:
 ```http
 access-control-allow-origin: https://console.example
 access-control-allow-methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
-access-control-allow-headers: Authorization, Content-Type, X-Request-ID, X-API-Key
+access-control-allow-headers: Authorization, Content-Type, X-Request-ID, X-API-Key, Idempotency-Key, Last-Event-ID, Mcp-Method, Mcp-Name, Mcp-Protocol-Version, Mcp-Session-Id
+vary: Origin
 ```
 
 
@@ -229,12 +237,16 @@ access-control-allow-headers: Authorization, Content-Type, X-Request-ID, X-API-K
 | `allow_origins` | required | A non-empty list. `"*"` is refused. |
 | `allow_credentials` | `False` | Allow cookies and other browser credentials. |
 | `allow_methods` | The six methods above | Methods that a preflight allows. |
-| `allow_headers` | The four headers above | Request headers that a preflight allows. |
+| `allow_headers` | The headers above | Request headers that a preflight allows. |
+| `expose_headers` | `Content-Disposition`, `ETag`, `Location`, `Mcp-Session-Id`, `Retry-After`, `WWW-Authenticate`, `X-Request-ID` | Response headers that a page can read. |
 
 
 
 A `cors` value that is not a dict raises `TypeError`. An empty origin list or `"*"` raises
 `ValueError: CORS allow_origins must be a non-empty list and cannot contain '*'`.
+
+These origins can also call the MCP servers of the application, unless a server sets its own
+`allowed_origins`.
 
 CORS only tells a browser which origins can read a response. It does not identify a caller.
 

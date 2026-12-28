@@ -1,0 +1,189 @@
+{
+  "base": "005273552f966e191bf95160ff5ab8be6c2d5b20",
+  "baseline": false,
+  "confirmed_templates": {
+    "user/03-guides/06-remote-mcp": "The committed page already describes every change item.",
+    "user/08-adapters/03-fastmcp": "The committed page already describes every change item.",
+    "user/09-operate/02-security": "The committed page already describes every change item.",
+    "user/10-reference/01-stackemic-constructor": "The committed page already describes every change item."
+  },
+  "covered_commits": [
+    "65d0261ab0c0a2d4c5224160ad32d81a1b84cec0",
+    "8c4243c819923bdd34acfde379554f90effb433f",
+    "a89389a7844ead3951c4f22cc53da44d1500d904",
+    "c62807f8ab7682ca9dafd60b5bd874e19fc5f0c3",
+    "d0cb1a4f699c64513988839f6692aa4db12fb01a"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/adapters/fastmcp/src/request/transport.py": "sha256:f509e784adcfbc2f1687e17eb74c56920db46f0d9dd0c2577254f5403bb94149",
+    "packages/adapters/fastmcp/src/runtime/entrypoints.py": "sha256:9b27cbfcf54665b2706f5706496c230e0f9cccdbafef5afbcbb1905ca3eeb0c3",
+    "packages/adapters/fastmcp/src/runtime/publication.py": "sha256:2fe23a12508ea2250490db580b3517929466ffac90ee4970830d859680856526",
+    "packages/adapters/fastmcp/tests/test_fastmcp_remote_credentials.py": "sha256:fd92518586c11eb1da1699b746a28648d3f5b1c9e8633ce7f3a542ece8296e90",
+    "packages/clients/typescript/tests/e2e/remote/browser.mjs": "sha256:50338bc7afadddc8f19438271167b555ef794ac20e6b24591aca08cfe57bd1fa",
+    "packages/plugins/auth/src/__init__.py": "sha256:9eae9f94dacd69c8bdb8f527c77168ca0eeefb046b3cad49bbd3a0d0b178abfc",
+    "packages/plugins/auth/src/config.py": "sha256:9face971a80ff49b641f8af42a28bc57c805bdedf8229abc55068f24ad5bd9a0",
+    "packages/plugins/auth/src/exceptions.py": "sha256:8976491f6be9efc0980429821aa01756761f9fa67345c1d19c4f6fb619c62b24",
+    "packages/plugins/auth/src/models.py": "sha256:afb4476fd2deba0cef156dc969cad1d412a56aa38c796fd9c0ea22308396e452",
+    "packages/plugins/auth/src/providers/__init__.py": "sha256:72773412b0bbcf23a57d36f1b00d713fabb473ec84222d14e77579e802737fde",
+    "packages/plugins/auth/src/providers/external.py": "sha256:34aec01da535026c1b43302ec57b700617ba0b6f3589f1c2c667bca5289a088d",
+    "packages/plugins/auth/src/runtime.py": "sha256:a176790ce14834ce34dba89857392cc636ed9bb62aa54d0368eb032e214c9c7d",
+    "packages/plugins/auth/tests/test_api_keys.py": "sha256:b27655ad8ab5fc0cc3d64dc8b60a0e7b57a3b28cff400c78e085a8070a479cdc",
+    "packages/plugins/auth/tests/test_external_issuers.py": "sha256:e210a8cb63b8c5f55fcd5ec5742a874680abf01abdbf81c2cd21058506b2c21e",
+    "packages/plugins/auth/tests/test_token_subject_key_type.py": "sha256:0dfc4d36951ca821a6e4d7f0a6d460bee8658c4fdb7950f950b92127df3157b9",
+    "packages/plugins/auth/tests/test_user_id_types.py": "sha256:106950f8c30b2aaa84b923781841d508127aed6be03ef5a207de8747ed7d0676",
+    "packages/stackemic/src/stackemic/runtime/http/cors.py": "sha256:6fe3162384a0c3810298649de29d12e9235dda86605021582b4aabc19140aff8",
+    "packages/stackemic/src/stackemic/runtime/http/middleware.py": "sha256:7e800898c0229a2a8e011c9898a221d9ee60de7d1abaf5befb4ae165c4387e55",
+    "packages/stackemic/tests/e2e/test_remote_clients.py": "sha256:c8071500661e96222f27287e642c4ce8c8c78c26cabce8e4f117505329525f2c",
+    "packages/stackemic/tests/integration/test_auth_async_session.py": "sha256:3417f87a3746beac16f838eb2d5d64bd8b7125d95f92f182db13fd736b33a882",
+    "packages/stackemic/tests/unit/test_cors_headers.py": "sha256:120b1f653fcc1781efb623d9e400b491fea663751a3a0dd0b5890fde3aa3f9f1",
+    "tools/testing_identity_provider.py": "sha256:aa281355d045d13e507e057de385bfcec37f547189203832b28801c95d6b5e07"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "8c4243c819923bdd34acfde379554f90effb433f"
+      ],
+      "commits": [
+        "8c4243c8"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-accept-the-tokens-of-an-external-identity-provider-on-every.mdx",
+        ".docsdoc/changes/items/2026-12-28-sign-in-with-an-api-key.mdx"
+      ],
+      "sources": [
+        "packages/plugins/auth/src/__init__.py",
+        "packages/plugins/auth/src/config.py",
+        "packages/plugins/auth/src/exceptions.py",
+        "packages/plugins/auth/src/providers/__init__.py",
+        "packages/plugins/auth/src/providers/external.py",
+        "packages/plugins/auth/src/runtime.py",
+        "packages/plugins/auth/tests/test_api_keys.py",
+        "packages/plugins/auth/tests/test_external_issuers.py",
+        "packages/plugins/auth/tests/test_token_subject_key_type.py",
+        "packages/plugins/auth/tests/test_user_id_types.py",
+        "packages/stackemic/tests/integration/test_auth_async_session.py",
+        "tools/testing_identity_provider.py"
+      ],
+      "title": "Sign in with tokens of an identity provider or an API key"
+    },
+    {
+      "commit_shas": [
+        "a89389a7844ead3951c4f22cc53da44d1500d904",
+        "d0cb1a4f699c64513988839f6692aa4db12fb01a"
+      ],
+      "commits": [
+        "a89389a7",
+        "d0cb1a4f"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-call-an-mcp-server-from-a-web-page-of-a-cors-origin.mdx",
+        ".docsdoc/changes/items/2026-12-28-browser-clients-can-send-an-idempotency-key-and-read-the-res.mdx",
+        ".docsdoc/changes/items/2026-12-28-mcp-callers-with-different-api-keys-never-share-session-stat.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/request/transport.py",
+        "packages/adapters/fastmcp/src/runtime/entrypoints.py",
+        "packages/adapters/fastmcp/src/runtime/publication.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_remote_credentials.py",
+        "packages/stackemic/src/stackemic/runtime/http/cors.py",
+        "packages/stackemic/src/stackemic/runtime/http/middleware.py",
+        "packages/stackemic/tests/unit/test_cors_headers.py"
+      ],
+      "title": "Call the API and its MCP servers from a frontend on another origin"
+    }
+  ],
+  "head": "c62807f8ab7682ca9dafd60b5bd874e19fc5f0c3",
+  "internal_commits": [
+    {
+      "commit": "65d0261a",
+      "commit_sha": "65d0261ab0c0a2d4c5224160ad32d81a1b84cec0",
+      "reason": "End-to-end tests only."
+    },
+    {
+      "commit": "c62807f8",
+      "commit_sha": "c62807f8ab7682ca9dafd60b5bd874e19fc5f0c3",
+      "reason": "Templates and one docstring for the two changes."
+    }
+  ],
+  "patch_ids": [
+    "patch:06be0148581bf0b83caf70d7b17b44fca3124b1faebf7f7a5afb198d09b29fa6",
+    "patch:4845fbf8e4220b0486da2b0bed614f798b9c80a153f747cd4b37f4635cbba48c",
+    "patch:a5c47874a60c24e965ddd4cc22e067e7aa10cf498350db20caa9d34b03e107f7",
+    "patch:e705ad81918deea290344adb1f576f983903fc89b64a5b77017db527538db89a",
+    "patch:fe6ff8b6f32c0d044dd720e12e2d3f3b9507a591861d241f514d900e2be1d300"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/docsdoc-dispatch": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/04-mcp": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/03-guides/06-remote-mcp": "confirmed",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/07-plugins/02-auth": "updated",
+    "user/08-adapters/03-fastmcp": "confirmed",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "confirmed",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "confirmed",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

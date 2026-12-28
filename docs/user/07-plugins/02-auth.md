@@ -2,12 +2,28 @@
 
 ## Purpose and ownership
 
-`Auth` lets signed-in users call your routes. A request carries a JWT bearer token, and
-each route can name a permission.
+`Auth` lets signed-in users call your routes. A request carries one credential, and each route can
+name a permission. HTTP routes, WebSockets and MCP servers use the same check.
 
-```text
-Bearer token ─▶ verify it ─▶ load the user ─▶ check permission ─▶ endpoint
+```mermaid
+flowchart LR
+    own["Token of your application"] --> user["Your user"]
+    external["Token of an identity provider"] -->|external_user| user
+    key["API key"] -->|user_id| user
+    user --> permission{"Active, with the permission?"}
+    permission -->|yes| endpoint["Endpoint"]
+    permission -->|no| refused["403"]
 ```
+
+
+
+| Caller | Credential | Setting |
+| --- | --- | --- |
+| Users that your application signs in | `Authorization: Bearer <token>` | `jwt` |
+| Users that Auth0, Entra ID or another provider signs in | `Authorization: Bearer <token>` | [`external_issuers`](#accept-tokens-of-an-identity-provider) |
+| Scripts and services | `X-API-Key: sk_...` | [`api_keys`](#accept-api-keys) |
+
+
 
 A failed check answers `403`. The user must exist and be active.
 
@@ -156,7 +172,9 @@ without `auth=False`: `check(spec, request, policy)`, `def` or `async def`. It r
 | `token_type` | `"access"` | The required `type` claim, so a refresh token is refused. |
 | `active_field` | `"is_active"` | A false value refuses the user. `None`, or a missing field, checks nothing. |
 | `tenant_claim` | `None` | The claim that names the tenant. |
-| `external_user` | `None` | Function from a `VerifiedIdentity` to your user, for tokens of an MCP server with `auth=`. See [Serve remote MCP clients](../03-guides/06-remote-mcp.md). |
+| `external_user` | `None` | Function from a `VerifiedIdentity` to your user, for the tokens of `external_issuers` and of an MCP server with `auth=`. |
+| `external_issuers` | `()` | The [identity providers](#accept-tokens-of-an-identity-provider) whose tokens every route accepts. |
+| `api_keys` | `None` | The model of your [API keys](#accept-api-keys), a subclass of `BaseAPIKey`. |
 
 
 
@@ -197,7 +215,7 @@ Create the token with `{"sub": str(user.id)}` for each of these keys.
 build the settings from mappings. `raw["user_model"]` is a class, model name, table, or
 route, and is optional with one model.
 
-A token from another issuer needs your secret and the claims `sub` (a string, or your
+A token that another service signs with your secret needs the claims `sub` (a string, or your
 `subject_claim`), `type`, `tv` (the user's `token_version`, else `0`), `exp`, `iat`, and
 `iss` or `aud` when you set them. A token with `aud` is refused when you set no `audience`.
 
@@ -493,27 +511,71 @@ before you deploy. Development start only warns about the difference.
 - Production **without** the revision starts, and user queries fail.
 - Production with the revision **not applied** refuses to start: `schema_not_ready`.
 
-## Accept API keys
+## Accept tokens of an identity provider
 
-`Auth` accepts bearer tokens only. For scripts and services, check an API key in the route
-with `APIKeyProvider`. Add to the login application, above `Accounts`:
+Auth0, Entra ID, Google and similar providers sign their tokens with a private key. Name the
+provider and map its subject to your user. One sign-in then works for your frontend, for scripts,
+and for each MCP server with `access="required"`:
 
 ```python
-from stackemic.errors import PermissionDeniedError
-from stackemic.plugins.auth import APIKeyProvider, BaseAPIKey, generate_api_key
+from sqlalchemy import select
+from stackemic.plugins.auth import AuthConfig, ExternalIssuer, VerifiedIdentity
+
+def member_of(identity: VerifiedIdentity) -> Member | None:
+    statement = select(Member).where(Member.subject == identity.subject)
+    return Session.execute(statement).scalar_one_or_none()
+
+AuthConfig(
+    jwt=jwt_config,
+    user_model=Member,
+    external_user=member_of,
+    external_issuers=[
+        ExternalIssuer(
+            issuer="https://id.example.com/",
+            audience="https://api.example.com",
+            jwks_uri="https://id.example.com/.well-known/jwks.json",
+        )
+    ],
+)
+```
+
+
+
+| `ExternalIssuer` field | Default | Effect |
+| --- | --- | --- |
+| `issuer` | Required | The exact `iss` claim, with its final slash if the tokens have one. |
+| `audience` | Required | The `aud` value, or list of values, of tokens made for your API. A token for another service is refused. |
+| `jwks_uri` | Required | The `https` address of the public keys. |
+| `algorithm` | `"RS256"` | An RSA, ECDSA or `EdDSA` algorithm. A shared secret is refused. |
+
+
+
+`external_user` receives the `issuer`, `subject`, `client_id`, `scopes` and `claims`, never the token.
+It can be `async def`. Return `None` to refuse. With several providers, match the issuer and the
+subject: two providers can use the same subject. Do not match by email unless the provider verifies it.
+
+- A token needs `exp`, `sub` and a `kid` header. A clock difference of 30 seconds is accepted.
+- Keys stay in memory for one hour. An unknown `kid` reads them again, at most every 30 seconds.
+- When the keys cannot be read, a token with an unknown key gets `503` `identity_provider_unavailable`
+  with `Retry-After`. Known keys and your own tokens still work.
+- `token_version` does not revoke these tokens. Deactivate the user, or revoke at the provider.
+
+An MCP server for clients that find the sign-in themselves needs `auth=OAuthIssuer(...)`: see
+[Serve remote MCP clients](../03-guides/06-remote-mcp.md).
+
+## Accept API keys
+
+For scripts and services, give a user an API key. Add to the login application, above `Accounts`:
+
+```python
+from stackemic.plugins.auth import BaseAPIKey, generate_api_key
 
 class APIKey(BaseAPIKey):
     __tablename__ = "api_keys"
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    user: Mapped[User] = relationship(User, lazy="joined")  # the provider returns it
-
-async def load_key(locator):  # one indexed row, never a scan
-    return Session.query(APIKey).filter(APIKey.key_locator == locator).first()
-
-keys = APIKeyProvider(key_loader=load_key)
 ```
 
-Add `Stack(APIKey)` to `stacks`, and these routes to `Accounts`:
+Add `Stack(APIKey)` to `stacks`, `api_keys=APIKey` to `AuthConfig`, and this route to `Accounts`:
 
 ```python
     @POST("new-key")  # a signed-in user creates a key
@@ -524,13 +586,6 @@ Add `Stack(APIKey)` to `stacks`, and these routes to `Accounts`:
         Session.add(key)
         Session.commit()
         return {"key": raw_key}  # show it once
-
-    @GET("whoami", auth=False)  # no bearer token: the route checks the key
-    async def whoami(self):
-        user = await keys.authenticate(self.request)
-        if user is None:
-            raise PermissionDeniedError("Invalid API key")
-        return {"email": user.email}
 ```
 
 At the end of the `with` block of `try_login.py`:
@@ -538,29 +593,35 @@ At the end of the `with` block of `try_login.py`:
 ```python
     key = client.post("/api/accounts/new-key", headers=bearer).json()["key"]
     for value in (key, "sk_wrong"):
-        response = client.get("/api/accounts/whoami", headers={"X-API-Key": value})
+        response = client.get("/api/accounts/reports", headers={"X-API-Key": value})
         print(response.status_code, list(response.json()))
 ```
 
 ```text
-200 ['email']
+200 ['reader']
 403 ['detail']
 ```
 
-A key is `sk_`, 16 hex characters, `_`, then a secret.
+The key acts as its owner, with all the permissions of the owner. A request with a bearer token uses
+only the token. To revoke a key, set `is_active` to `False` or delete the row.
+
+> **Warning:** Do not put an API key in the code of a frontend: each visitor can read it. Give a page a
+> user token.
 
 
 
 | API key member | What it does |
 | --- | --- |
-| `APIKeyProvider(key_loader, header_name="X-API-Key", scheme_name="apiKey")` | `key_loader` is an `async def` from locator to one row, or `None`. |
-| `await keys.authenticate(request)` | The key's `user`, or `None` for a bad, inactive, or expired key, or inactive owner. |
-| `keys.extract_key(request)` | The raw key, unchecked. |
-| `BaseAPIKey.name`, `user_id`, `is_active`, `expires_at` | Declare `user_id` with a `ForeignKey`, and declare `user`. No expiry by default. |
-| `BaseAPIKey.last_used_at` | Set by `authenticate`. Commit the session to keep it. |
+| `generate_api_key()` | A new key: `sk_`, 16 hex characters, `_`, then a secret. |
+| `BaseAPIKey.name`, `user_id`, `is_active`, `expires_at` | Declare `user_id` with a `ForeignKey`. No expiry by default. |
 | `set_key(raw_key)`, `verify_key(raw_key)`, `is_valid()` | Store; check the key; check active and not expired. `set_key` raises `ValueError` for a key not from `generate_api_key()`. |
+| `BaseAPIKey.last_used_at` | Yours to set. `Auth` writes nothing when it checks a key. |
 
 
+
+`api_keys` cannot be used with `tenant_claim`: a key names no tenant. For another header or another
+store, call `APIKeyProvider(key_loader, header_name=...)` in your `auth_policy`. Its `authenticate(request)`
+returns the `user` attribute of the key, or `None`.
 
 ## Separate tenants
 
@@ -637,13 +698,14 @@ The package also has `needs_rehash(hashed)` (not bcrypt with 12 rounds),
 
 | You see | Why | Do this |
 | --- | --- | --- |
-| `403` `Authentication required` | No, bad, expired, refresh, or revoked token; unknown or inactive user; missing tenant claim. | Send a current access token in `Authorization: Bearer`. |
+| `403` `Authentication required` | No, bad, expired, refresh, or revoked credential; another audience; unknown or inactive user; missing tenant claim. | Send a current access token in `Authorization: Bearer`, or a key in `X-API-Key`. |
+| `503` `identity_provider_unavailable` | The keys at `jwks_uri` cannot be read. | Check the address and the network of the server. |
 | A user without the permission gets `200` | `auth="name"`, `auth=["name"]`, and `WEBSOCKET(auth="name")` only check sign-in. | Use `permissions=[...]`, or `auth={"permissions": [...]}` on a WebSocket. |
 | `needs permission 'x', which Stackemic(access=...) does not declare` | A route names an unknown permission. | Add it to `Access(permissions=...)`. |
 | `500` on login, refresh, or `current_user` | A route raised an `AuthError` subclass. | Add an `error_mapper` (see "Log users in"). |
 | `415` `unsupported_media_type` on login | The body is `application/x-www-form-urlencoded`. | Send `multipart/form-data`. |
 | `422` `Unknown body fields.` on login | A form field that the route does not declare. | Add it as a parameter, also `grant_type`. |
-| ``must expose a `user` attribute`` (`TypeError`) | The key model has no `user` relationship. | Declare it. |
+| ``must expose a `user` attribute`` (`TypeError`) | `APIKeyProvider` got a key without a `user` relationship. | Declare it, or use `api_keys`. |
 
 
 
