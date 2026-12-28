@@ -13,7 +13,10 @@ from stackemic.adapters.starlette import StarletteAdapter
 from stackemic.adapters.webmcp import WebMCPAdapter
 from stackemic.databases import SQLite
 from stackemic.paths.cache import cache_root_candidates
-from stackemic.runtime.application_service.paths import runtime_home
+from stackemic.runtime.application_service.paths import (
+    ISOLATED_RUNTIME_ROOT_ENVIRONMENT_KEY,
+    runtime_home,
+)
 
 from ._helpers import materialize_runtime_artifacts
 
@@ -59,6 +62,8 @@ def test_python_node_and_application_runtime_share_windows_default_cache(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv("STACKEMIC_CACHE_DIR", raising=False)
+    # The test session gives each test its own runtime folder; this test reads the default.
+    monkeypatch.delenv(ISOLATED_RUNTIME_ROOT_ENVIRONMENT_KEY, raising=False)
     env = os.environ.copy()
     env.pop("STACKEMIC_CACHE_DIR", None)
 

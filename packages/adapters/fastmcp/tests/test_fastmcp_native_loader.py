@@ -547,6 +547,10 @@ def flat_project(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return _write_flat_project(tmp_path_factory.mktemp("flat-project"))
 
 
+def _venv_python(venv: Path) -> Path:
+    return venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
 @pytest.fixture(scope="module")
 def flat_installation(
     tmp_path_factory: pytest.TempPathFactory,
@@ -567,7 +571,7 @@ def flat_installation(
         str(base_python if base_python.exists() else sys.executable),
         str(venv),
     )
-    venv_python = venv / "bin" / "python"
+    venv_python = _venv_python(venv)
     _uv_run(
         "pip",
         "install",
@@ -646,7 +650,7 @@ def test_flat_editable_install_imports_external_mcp_sdk(
 
     environment = dict(os.environ)
     environment.pop("PYTHONPATH", None)
-    venv_python = str(flat_installation / "bin" / "python")
+    venv_python = str(_venv_python(flat_installation))
 
     sdk = subprocess.run(
         [venv_python, "-c", "import mcp; print(mcp.__file__)"],

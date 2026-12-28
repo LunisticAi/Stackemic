@@ -382,6 +382,9 @@ gen-endpoints:
 PORT ?= 5174
 
 ifeq ($(OS),Windows_NT)
+# The recipe is for cmd.exe. GNU Make prefers a sh.exe that it finds on the PATH.
+ensure-typescript-install: SHELL := cmd.exe
+ensure-typescript-install: .SHELLFLAGS := /C
 ensure-typescript-install:
 	@if not exist "$(TYPESCRIPT_DIR)\node_modules" (echo [make] installing typescript dependencies && cd /d "$(TYPESCRIPT_DIR)" && npm ci)
 	@if not exist "$(WEBMCP_TYPESCRIPT_DIR)\node_modules" (echo [make] installing WebMCP client dependencies && cd /d "$(WEBMCP_TYPESCRIPT_DIR)" && npm ci)

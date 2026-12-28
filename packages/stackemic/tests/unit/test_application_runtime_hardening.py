@@ -1258,6 +1258,7 @@ def test_stale_service_lock_payload_after_owner_exit_is_absent(
     client.home.mkdir(parents=True)
     client.home.chmod(0o700)
     script = """
+import os
 import sys
 import time
 from pathlib import Path
@@ -1265,7 +1266,7 @@ from stackemic.runtime.application_service.service_lock import ServiceLock
 
 lock = ServiceLock(Path(sys.argv[1]))
 assert lock.acquire()
-print("ready", flush=True)
+print(os.getpid(), flush=True)
 time.sleep(30)
 """
     process = subprocess.Popen(
@@ -1275,9 +1276,10 @@ time.sleep(30)
     )
     try:
         assert process.stdout is not None
-        assert process.stdout.readline().strip() == "ready"
+        # On Windows the interpreter of a virtual environment is a launcher with its own pid.
+        reported_pid = int(process.stdout.readline())
         owner_pid = int(runtime_paths.service_lock_file(client.home).read_text(encoding="ascii"))
-        assert owner_pid == process.pid
+        assert owner_pid == reported_pid
     finally:
         process.terminate()
         process.wait(timeout=10)
@@ -1543,7 +1545,10 @@ def test_client_rejects_startup_error_that_stays_unreadable(
     client.home.chmod(0o700)
     error_path = runtime_paths.startup_error_file(client.home)
     _write_startup_error(error_path, str(uuid.uuid4()), "previous attempt failed")
-    error_path.chmod(0o644)
+    if os.name == "nt":  # Windows has no file mode that makes the record unsafe.
+        error_path.write_text("{", encoding="utf-8")
+    else:
+        error_path.chmod(0o644)
 
     with pytest.raises(ApplicationRuntimeError, match="startup error is invalid"):
         client._read_startup_error(str(uuid.uuid4()))

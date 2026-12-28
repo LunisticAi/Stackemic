@@ -50,13 +50,16 @@ _MAX_RELAY_RSS_MB = 12.0
 # pytest parent that already loaded large packages would inflate the probe. The
 # process's own ``VmHWM`` counts only the probe's memory.
 _PROBE = """
-import json, pathlib, resource, sys
+import json, pathlib, sys
 
 def peak_mb():
     status = pathlib.Path("/proc/self/status")
     if status.exists():
         lines = status.read_text(encoding="utf-8").splitlines()
         return next(int(line.split()[1]) for line in lines if line.startswith("VmHWM:")) / 1024
+    if sys.platform == "win32":
+        return 0.0
+    import resource
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return rss / (1024 * 1024) if sys.platform == "darwin" else rss / 1024
 
@@ -92,6 +95,7 @@ def test_launcher_import_loads_no_runtime_or_mcp_server_stack() -> None:
     assert stackemic_runtime == []
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="reads the peak memory of a POSIX process")
 def test_launcher_import_stays_within_memory_budget() -> None:
     probe = _probe_launcher_import()
 
