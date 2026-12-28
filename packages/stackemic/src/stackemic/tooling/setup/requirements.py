@@ -134,7 +134,7 @@ def server_python(probe: Probe) -> tuple[str, str] | None:
 def check_requirements(probe: Probe) -> dict[str, RequirementStatus]:
     """Check every requirement that any setup component declares."""
     statuses = [
-        _versioned(probe, UV, "uv", "uv", "0.5", None),
+        _versioned(probe, UV, "uv", "uv", "0.7", None),
         _versioned(probe, NODE, "Node.js", "node", *NODE_RANGE),
         _versioned(probe, NPM, "npm", "npm", *NPM_RANGE),
         _versioned(probe, VSCODE, "VS Code", "code", VSCODE_MINIMUM, None),
