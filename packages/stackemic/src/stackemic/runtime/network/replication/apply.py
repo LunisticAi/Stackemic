@@ -30,6 +30,7 @@ from stackemic.mesh.values import decode_value
 
 from . import quarantine as waiting
 from .capture import Operation, applying, dumps_columns
+from .covering import column_names, covering
 from .cursors import RESTART_INTERVAL_SECONDS, Cursor, restart_all, store_cursor
 from .plan import COORDINATION_TABLES, ReplicatedTable
 from .signing import verify_change
@@ -163,6 +164,7 @@ def _apply(
         raise RuntimeError("the node network has no replication plan")
     config = runtime.config
     applied = quarantined = obsolete = 0
+    cutoff_ms = (now - config.change_retention_seconds) * 1000
     started: list[tuple[str, str, str]] = []
     digests: dict[str, str | None] = {}
     # Changes of one origin go in sequence order, so an update never waits for its own insert.
@@ -246,23 +248,24 @@ def _apply(
                     _apply_owner(session, entry, row, values)
                 else:
                     _apply_multi_writer(session, entry, row, values)
-                session.execute(
-                    CHANGES_TABLE.insert().values(
-                        origin_node=key[0],
-                        origin_seq=key[1],
-                        hlc=row.hlc,
-                        tenant=row.tenant,
-                        table_name=row.table_name,
-                        primary_key=row.primary_key,
-                        op=row.op,
-                        columns=dumps_columns(row.columns),
-                        schema_fingerprint=row.fingerprint,
-                        signature=change["signature"],
-                        txn_seq=row.txn,
-                        lane="live" if (key[0], row.txn) in live_groups else "bulk",
-                        received_at=now,
+                if not _replaced(session, entry, row, key, cutoff_ms):
+                    session.execute(
+                        CHANGES_TABLE.insert().values(
+                            origin_node=key[0],
+                            origin_seq=key[1],
+                            hlc=row.hlc,
+                            tenant=row.tenant,
+                            table_name=row.table_name,
+                            primary_key=row.primary_key,
+                            op=row.op,
+                            columns=dumps_columns(row.columns),
+                            schema_fingerprint=row.fingerprint,
+                            signature=change["signature"],
+                            txn_seq=row.txn,
+                            lane="live" if (key[0], row.txn) in live_groups else "bulk",
+                            received_at=now,
+                        )
                     )
-                )
             except _Discard:
                 savepoint.rollback()
                 waiting.release(session, key, now)
@@ -304,6 +307,51 @@ def _apply(
             obsolete,
         )
     return ApplyResult(applied, quarantined, tuple(applied_changes), obsolete, tuple(started))
+
+
+def _replaced(
+    session: Any, entry: ReplicatedTable, row: _Change, key: _Key, cutoff_ms: float
+) -> bool:
+    """Whether the log needs no copy of an old change, because stored changes replace it.
+
+    This is the rule of ``sync.compact``, with the age taken from the clock of the origin. A stored
+    change gets a new log position, so each peer reads it again. Without this rule, nodes that
+    compact at different times send their compacted changes to each other without end.
+
+    In an ``owner`` table, a change of a node that does not own the row is always stored: its insert
+    can still arrive and make that node the owner (see ``_replay_own_changes``).
+    """
+
+    if Hlc.decode(row.hlc).wall_ms >= cutoff_ms:
+        return False
+    stored = session.execute(
+        select(
+            CHANGES_TABLE.c.origin_node,
+            CHANGES_TABLE.c.origin_seq,
+            CHANGES_TABLE.c.hlc,
+            CHANGES_TABLE.c.op,
+            column_names().label("column_names"),
+        ).where(
+            CHANGES_TABLE.c.table_name == row.table_name,
+            CHANGES_TABLE.c.primary_key == row.primary_key,
+        )
+    ).mappings()
+    changes = [{**item, "column_names": json.loads(item["column_names"])} for item in stored]
+    if not changes:
+        return False
+    replica = _replica_row(session, entry, row.primary_key)
+    if replica is None or (entry.policy == "owner" and replica["owner_node"] != row.origin):
+        return False
+    changes.append(
+        {
+            "origin_node": key[0],
+            "origin_seq": key[1],
+            "hlc": row.hlc,
+            "op": row.op,
+            "column_names": list(row.columns),
+        }
+    )
+    return key not in covering(entry.policy, replica["owner_node"], changes)
 
 
 def _runs_plan(session: Any, origin: str, digest: str, known: dict[str, str | None]) -> bool:

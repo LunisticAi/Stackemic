@@ -8,7 +8,7 @@ holds the new state. The audit finds these rows on the node that owns them and r
 
 For each row of an ``owner`` table that this node owns (its row metadata names this node, or it
 has none), the audit folds the changes of this node for that row the way apply does (see
-``sync._covering``): the newest life event decides whether the row exists, and after an insert
+``covering.covering``): the newest life event decides whether the row exists, and after an insert
 each column holds the value of its newest write. Compaction keeps exactly these changes, so the
 fold is the state that peers hold. Then:
 

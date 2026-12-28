@@ -1453,6 +1453,57 @@ def test_a_compacted_change_that_arrives_again_changes_nothing(tmp_path, policy_
     assert before[0]["r1"]["title"] == "t2" and "r2" not in before[0]
 
 
+@pytest.mark.parametrize("policy_table", ["apply_owned", "apply_shared"])
+def test_a_compacted_change_that_arrives_again_is_not_stored_again(tmp_path, policy_table) -> None:
+    # A stored change gets a new log position, so every peer reads it again. Nodes that compact at
+    # different times would pass their old changes around without end.
+    app = make_app(tmp_path)
+    old = -10 * 24 * 3600 * 1000
+    try:
+        items = [
+            change(app, policy_table, "insert", "r1", full("r1", title="t0"), seq=1, at=old + 10),
+            change(app, policy_table, "update", "r1", {"title": "t1"}, seq=2, at=old + 20),
+            change(app, policy_table, "update", "r1", {"title": "t2"}, seq=3, at=old + 30),
+        ]
+        apply_batch(app.network, items)
+        sync.compact(app.network, now=time.time() + 10 * 24 * 3600)
+        before = [dict(row) for row in meta(app, CHANGES_TABLE)]
+        assert [row["origin_seq"] for row in before] == [1, 3]
+        apply_batch(app.network, items)
+        after = [dict(row) for row in meta(app, CHANGES_TABLE)]
+    finally:
+        app.database_runtime.engine.dispose()
+    assert after == before
+
+
+def test_a_replaced_change_within_the_retention_time_is_stored(app) -> None:
+    items = [
+        change(app, "apply_shared", "insert", "r1", full("r1", title="t0"), seq=1, at=0),
+        change(app, "apply_shared", "update", "r1", {"title": "t2"}, seq=3, at=2),
+        change(app, "apply_shared", "update", "r1", {"title": "t1"}, seq=2, at=1),
+    ]
+    for item in items:
+        apply_batch(app.network, [item])
+    assert {row["origin_seq"] for row in meta(app, CHANGES_TABLE)} == {1, 2, 3}
+
+
+def test_an_old_update_that_arrives_before_the_insert_of_its_new_owner_is_kept(app) -> None:
+    old = -10 * 24 * 3600 * 1000
+
+    def owned(op, columns, seq, at, origin):
+        return change(app, "apply_owned", op, "k", columns, seq=seq, at=old + at, origin=origin)
+
+    items = [
+        owned("insert", full("k", title="a"), 1, 10, A),
+        owned("update", {"title": "b2"}, 2, 40, B),
+        owned("delete", {}, 2, 20, A),
+        owned("insert", full("k", title="b"), 1, 30, B),
+    ]
+    for item in items:
+        apply_batch(app.network, [item])
+    assert table_rows(app, ApplyOwned)["k"]["title"] == "b2"
+
+
 PLAN = "plan-digest-1"
 
 
