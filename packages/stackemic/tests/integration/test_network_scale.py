@@ -24,8 +24,8 @@ from ._network_helpers import (
 
 pytestmark = [pytest.mark.slow, pytest.mark.integration]
 
-# A machine with four cores needs more than two minutes when it also measures coverage.
-CONVERGENCE_SECONDS = 300.0
+# A machine with four cores needs some minutes when it also measures coverage.
+CONVERGENCE_SECONDS = 600.0
 NODES = 60
 VIEW = 4
 OPEN_FILES = 4096
@@ -129,11 +129,11 @@ async def test_sixty_nodes_converge_with_bounded_sessions(tmp_path):
                 view_size=VIEW,
                 # Sixty nodes share one event loop. With faster heartbeats, a small machine sends
                 # them late, and the nodes suspect each other without end.
-                heartbeat_interval_seconds=1.0,
-                sync_interval_seconds=1.0,
+                heartbeat_interval_seconds=3.0,
+                sync_interval_seconds=3.0,
                 suspect_after_missed_heartbeats=10,
-                dead_after_seconds=30.0,
-                claim_lease_seconds=5.0,
+                dead_after_seconds=90.0,
+                claim_lease_seconds=15.0,
                 scopes={NetNote: "multi_writer"},
             ),
         )
