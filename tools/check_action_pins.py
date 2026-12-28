@@ -36,6 +36,7 @@ def commit_status(repository: str, ref: str) -> int:
         with urlopen(request, timeout=30) as response:
             return int(response.status)
     except HTTPError as error:
+        error.close()
         return error.code
 
 

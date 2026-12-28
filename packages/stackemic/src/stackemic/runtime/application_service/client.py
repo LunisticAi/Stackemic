@@ -2297,6 +2297,8 @@ class ApplicationRuntimeClient:
             except Exception:
                 error = None
                 message = str(exc.reason)
+            finally:
+                exc.close()
             if (
                 exc.code == 429
                 and isinstance(error, dict)

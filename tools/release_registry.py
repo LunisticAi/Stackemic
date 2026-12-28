@@ -604,6 +604,7 @@ class PublicRegistryClient:
                     raise RegistryError(f"registry response is too large: {url}")
                 value = bytes(response.read(MAX_DOWNLOAD_BYTES + 1))
         except urllib.error.HTTPError as exc:
+            exc.close()
             if exc.code == 404:
                 return None
             raise RegistryError(f"registry request failed with HTTP {exc.code}: {url}") from exc

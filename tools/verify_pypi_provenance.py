@@ -96,6 +96,7 @@ def _fetch_provenance(
                 raise PyPIProvenanceError(f"{project}/{filename}: provenance response is too large")
             value = bytes(response.read(MAX_PROVENANCE_BYTES + 1))
     except urllib.error.HTTPError as exc:
+        exc.close()
         raise PyPIProvenanceError(
             f"{project}/{filename}: PyPI provenance returned HTTP {exc.code}"
         ) from exc

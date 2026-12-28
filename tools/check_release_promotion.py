@@ -52,6 +52,7 @@ def current_latest_release_tag(repository: str, token: str) -> str | None:
         with urlopen(request, timeout=30) as response:
             payload = json.load(response)
     except HTTPError as exc:
+        exc.close()
         if exc.code == 404:
             return None
         raise ReleasePromotionError(

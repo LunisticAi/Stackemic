@@ -64,7 +64,7 @@ def test_current_latest_release_reads_published_github_pointer(monkeypatch) -> N
 
 def test_current_latest_release_allows_first_promotion_on_404(monkeypatch) -> None:
     def no_release(request, *, timeout):
-        raise HTTPError(request.full_url, 404, "Not Found", {}, None)
+        raise HTTPError(request.full_url, 404, "Not Found", {}, io.BytesIO())
 
     monkeypatch.setattr(promotion, "urlopen", no_release)
 
