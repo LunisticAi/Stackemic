@@ -10,6 +10,8 @@ jobs:
   benchmarks:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    env:
+      UV_PYTHON: "3.11"
     steps:
       - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
 
