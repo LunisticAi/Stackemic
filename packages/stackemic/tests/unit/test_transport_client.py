@@ -14,7 +14,9 @@ from dataclasses import dataclass
 from typing import Any, List, Optional
 from unittest.mock import patch
 
+import httpx
 import pytest
+from stackemic import GET, BaseModel, Stack
 from stackemic.client.exceptions import (
     StackemicHttpError,
     StackemicNetworkError,
@@ -1147,3 +1149,55 @@ class TestMethodRouting:
             caller.nonexistent()
 
         assert "nonexistent" in str(exc.value)
+
+
+def test_a_client_closes_its_connections_when_the_caller_lets_it_go(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class ReleasedNote(Stack(BaseModel)):
+        __tablename__ = "released_client_notes"
+        id: int
+
+        @GET("read")
+        def read(self) -> dict[str, int]:
+            return {}
+
+    made: list[httpx.Client] = []
+    build = httpx.Client
+
+    def record(**options: Any) -> httpx.Client:
+        made.append(build(**options))
+        return made[-1]
+
+    monkeypatch.setattr(httpx, "Client", record)
+    client = over_http(lambda *_models: ReleasedNote, base_url="http://127.0.0.1:1/api")
+    read = client.read
+    del client
+    assert [item.is_closed for item in made] == [False]  # a method keeps the client open
+
+    del read
+    assert [item.is_closed for item in made] == [True]
+
+
+def test_a_client_leaves_the_transport_of_the_caller_open() -> None:
+    class KeptNote(Stack(BaseModel)):
+        __tablename__ = "kept_client_notes"
+        id: int
+
+        @GET("read")
+        def read(self) -> dict[str, int]:
+            return {}
+
+    class Kept(httpx.MockTransport):
+        closed = False
+
+        def close(self) -> None:
+            self.closed = True
+
+    transport = Kept(lambda _request: httpx.Response(200, json={}))
+    client = over_http(
+        lambda *_models: KeptNote, base_url="http://127.0.0.1:1/api", transport=transport
+    )
+    del client
+
+    assert not transport.closed

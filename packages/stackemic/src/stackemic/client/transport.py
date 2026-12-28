@@ -9,6 +9,7 @@ from __future__ import annotations
 import random
 import re
 import time
+import weakref
 from collections.abc import Callable, Mapping
 from typing import Any, Dict, Optional, Protocol, cast
 from urllib.parse import quote
@@ -527,7 +528,8 @@ def over_http(
             raise ValueError(f"Duplicate client route name '{route.owner}.{route.method_name}'")
         owner_routes[route.method_name] = route.id
 
-    # Create httpx client
+    # Create httpx client. A transport that the caller made stays open: the caller closes it.
+    owns_connections = transport is None
     if (
         transport is not None
         and hasattr(transport, "request")
@@ -560,6 +562,9 @@ def over_http(
         )
 
     caller = _HttpCaller(client, method_map, resolved_base_url, options)
+    if owns_connections:
+        # Each method of the client keeps the caller, so this runs after the last one is gone.
+        weakref.finalize(caller, client.close)
 
     # Hierarchical facade object
     class HttpStackFacade:
