@@ -44,6 +44,12 @@ tokens whose audience is the address of your server.
 
 ## Write the application
 
+`Auth` also signs the tokens of your own sign-in route, so it needs a secret:
+
+```bash
+export AUTH_SECRET="$(uv run python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+```
+
 ```python title="app.py"
 import os
 from pathlib import Path
@@ -85,7 +91,7 @@ api = Stackemic(
     plugins=[
         Auth(
             AuthConfig(
-                jwt=JWTConfig(secret_key=os.environ["JWT_SECRET"]),
+                jwt=JWTConfig(secret_key=os.environ["AUTH_SECRET"]),
                 user_model=Member,
                 external_user=member_of,
             )
