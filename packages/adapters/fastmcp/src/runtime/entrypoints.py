@@ -705,6 +705,7 @@ class FastMCPEntrypointRegistry:
             "meta": spec.meta,
             "routes": [mapping.route_spec.id for mapping in mappings if mapping.enabled],
             "public_routes": explicitly_public_routes(mappings),
+            "stateless_http": bool(config.http_app_options.get("stateless_http")),
             "catalog_scope": "managed",
             "transports": {
                 transport: (

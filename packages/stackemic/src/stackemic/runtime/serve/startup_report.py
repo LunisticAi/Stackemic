@@ -160,6 +160,7 @@ def _collect(instance: Any) -> dict[str, Any]:
             "model_differences": instance.runtime_state.model_differences,
         },
         "jobs": instance.jobs is not None,
+        "processes": int(os.environ.get("STACKEMIC_SERVER_PROCESSES") or 1),
         "workers": instance.workers.describe(),
         "auth": {
             "configured": bool(instance.has_runtime_capability("auth")),
@@ -229,6 +230,9 @@ def _mcp_servers(output: Any, closed: Mapping[str, str]) -> list[dict[str, Any]]
                 "endpoints": len(server.get("routes") or ()),
                 "paths": paths,
                 "opened": [closed[route] for route in public if route in closed],
+                # Sessions and result snapshots live in the memory of one process.
+                "one_process": bool(paths)
+                and (not server.get("stateless_http") or bool(server.get("infrastructure"))),
             }
         )
     return described
@@ -289,6 +293,18 @@ def _notices(facts: Mapping[str, Any]) -> list[dict[str, str]]:
                     f"{_count(len(opened), 'endpoint')} that the HTTP API closes: "
                     f'{", ".join(_listed(opened))}. Remove access="public" to keep the rule of '
                     "each route.",
+                }
+            )
+    if facts.get("processes", 1) > 1:
+        single = [server["server"] for server in facts["mcp"] if server.get("one_process")]
+        if single:
+            notices.append(
+                {
+                    "code": "mcp_needs_one_process",
+                    "message": f"{facts['processes']} processes do not share MCP sessions or "
+                    f"result snapshots: {', '.join(_listed(single))}. Set "
+                    'http_app_options={"stateless_http": True} and '
+                    'tool_content={"decomposition": "never"}, or run one process.',
                 }
             )
     differences = facts["schema"]["model_differences"]

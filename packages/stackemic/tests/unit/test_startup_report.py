@@ -496,3 +496,46 @@ def test_the_report_names_closed_routes_that_a_public_mcp_server_opens(
     if opened:
         assert "Note.read" in messages[0]
         assert "Note.ping" not in messages[0]
+
+
+@pytest.mark.parametrize(
+    ("processes", "options", "needs_one"),
+    [
+        ("2", {}, True),
+        ("1", {}, False),
+        (None, {}, False),
+        ("2", {"http_app_options": {"stateless_http": True}}, False),
+        ("2", {"transports": ("in-process", "stdio")}, False),
+    ],
+)
+def test_several_processes_name_each_mcp_server_that_needs_one(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    processes: str | None,
+    options: dict[str, Any],
+    needs_one: bool,
+) -> None:
+    pytest.importorskip("stackemic.adapters.fastmcp")
+    from stackemic.adapters.fastmcp import FastMCPAdapter
+    from stackemic.adapters.starlette import StarletteAdapter
+
+    if processes is None:
+        monkeypatch.delenv("STACKEMIC_SERVER_PROCESSES", raising=False)
+    else:
+        monkeypatch.setenv("STACKEMIC_SERVER_PROCESSES", processes)
+    application = _application(tmp_path, adapters=[StarletteAdapter(), FastMCPAdapter()])
+    options.setdefault("tool_content", {"decomposition": "never"})
+    application.fastmcp.server("support", **options)
+    with TestClient(application.app):
+        facts = startup_facts(application)
+
+    assert facts is not None
+    messages = [
+        notice["message"]
+        for notice in facts["notices"]
+        if notice["code"] == "mcp_needs_one_process"
+    ]
+    assert len(messages) == needs_one
+    if needs_one:
+        assert "support" in messages[0]
+        assert "stateless_http" in messages[0] and "decomposition" in messages[0]
