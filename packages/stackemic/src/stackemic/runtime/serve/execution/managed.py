@@ -1163,6 +1163,7 @@ class LoopEventStream:
             kind, value = await self._receive.receive()
         except anyio.EndOfStream:
             self._closed = True
+            self._receive.close()
             raise StopAsyncIteration
         if kind == "error":
             await self.aclose()
@@ -1178,6 +1179,7 @@ class LoopEventStream:
         with anyio.CancelScope(shield=True):
             await asyncio.gather(self._producer, return_exceptions=True)
             # A producer that was cancelled before its first step closed nothing.
+            self._send.close()
             await self._close_iterator()
 
     async def _produce(self) -> None:
@@ -1207,9 +1209,17 @@ class LoopEventStream:
     def __del__(self) -> None:
         if not self._producer.done():
             try:
-                self._loop.call_soon_threadsafe(self._producer.cancel)
+                self._loop.call_soon_threadsafe(self._abandon, self._producer, self._receive)
+                return
             except RuntimeError:
-                pass
+                # The loop is closed, so the producer never closes its side.
+                self._send.close()
+        self._receive.close()
+
+    @staticmethod
+    def _abandon(producer: asyncio.Task[None], receive: Any) -> None:
+        producer.cancel()
+        receive.close()
 
 
 class PortalEventStream:
@@ -1240,6 +1250,7 @@ class PortalEventStream:
             kind, value = self._portal.call(self._receive.receive)
         except anyio.EndOfStream:
             self._closed = True
+            self._receive.close()
             raise StopIteration
         if kind == "error":
             self.close()
@@ -1266,6 +1277,7 @@ class PortalEventStream:
             )
         except anyio.EndOfStream:
             self._closed = True
+            self._receive.close()
             raise StopAsyncIteration
         except BaseException:
             with anyio.CancelScope(shield=True):
@@ -1295,6 +1307,7 @@ class PortalEventStream:
                 for refusal in ("portal is not running", "task group is not active")
             ):
                 raise
+            self._send.close()
 
     async def _produce(self) -> None:
         done = self._producer_done = anyio.Event()
@@ -1322,6 +1335,7 @@ class PortalEventStream:
         with anyio.CancelScope(shield=True):
             if self._producer_done is not None:
                 await self._producer_done.wait()
+            self._send.close()
             await self._close_iterator()
 
     async def _close_iterator(self) -> None:
