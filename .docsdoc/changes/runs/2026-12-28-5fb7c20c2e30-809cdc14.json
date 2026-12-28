@@ -1,0 +1,178 @@
+{
+  "base": "005273552f966e191bf95160ff5ab8be6c2d5b20",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "05653d56d5c69b38e2ae8df9e3e1b50add4e99b4",
+    "5fb7c20c2e305262c9b03f35c1f41eba32971e1a",
+    "97f6fa30d71c2c8e0aa3f1f6e73f60398ed353c9",
+    "9f90f70041e1fda43232474ad7c2ced172203c13"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/adapters/fastmcp/src/documentation.py": "sha256:233dc7e8a9949bc21b4301ca21e638a47271ad6358154e66594d416ec6975e53",
+    "packages/adapters/fastmcp/src/runtime/bundle.py": "sha256:1fdd41e4b1724b57ab256d932063aceee22816751d802ca9edb394945eed80a4",
+    "packages/adapters/fastmcp/src/runtime/entrypoints.py": "sha256:cb241f5481ca4915636e27d12ab7baae864acd4475455eac12b28f9f6f8599ca",
+    "packages/adapters/fastmcp/tests/test_fastmcp_package_contract.py": "sha256:50507574968479dd780ae50e40ecf1da824223c3f5a5fabe218c271a68e0022d",
+    "packages/stackemic/src/stackemic/adapters/sdk/lifespan.py": "sha256:3694c39c63bca4296d0b4fc54bfd3e8ce4dc46a3e678dd252388c78e8c5e4a55",
+    "packages/stackemic/src/stackemic/adapters/sdk/mounts.py": "sha256:ec6fa557d9aa4bdfa75d97487c8cd5ee7942f6e4f04e9098bcee7cf12495de12",
+    "packages/stackemic/src/stackemic/runtime/application_service/artifact.py": "sha256:0c40470997c4e0e5055051a4cc05b8ba249bb5a4712d364e855add03cd42f55c",
+    "packages/stackemic/tests/integration/test_network_replication_sync.py": "sha256:2d0f3c29295f613928f13d85f1b14ad25d0693165f3d6eb1e0d148eed77519f3",
+    "packages/stackemic/tests/integration/test_runtime_cache_serverless.py": "sha256:845331a5d48ddc5c99b3b58625f887dbf837766d0e1c47dbabcaa57a1c3923ae",
+    "packages/stackemic/tests/unit/test_adapter_package_architecture.py": "sha256:94650ad6ea971cf9296af2b9ee42c7454821bc45fec158c7805d165f96a53eed",
+    "packages/stackemic/tests/unit/test_application_lifespan_coordinator.py": "sha256:ac4aaa1113f0e60992af19411954f48cd6e32807e43d6af399da5bc5128cf372",
+    "packages/stackemic/tests/unit/test_application_runtime_hardening.py": "sha256:9ebecc545f28271faa3396dfea295b65c966c01f7df9ae4383e76db1870871ea",
+    "packages/stackemic/tests/unit/test_embedding_cache.py": "sha256:f9747f394c1f9e2a75f7248a5b2faa7fc73678d680b40c64b80d1d008b59dbd1",
+    "packages/stackemic/tests/unit/test_embedding_transformers_smoke.py": "sha256:298a2a83506c9d0b55583fafcb727c6eaafe54899d15ff53cc5a9f8e05ff52d7",
+    "packages/stackemic/tests/unit/test_no_legacy_imports.py": "sha256:8ba7feab94e3e44f2a503438457e82f6ad267da3313c501b3cd0f7808ef652e0"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "9f90f70041e1fda43232474ad7c2ced172203c13"
+      ],
+      "commits": [
+        "9f90f700"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-the-runtime-notices-a-source-change-directly-after-another-o.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/application_service/artifact.py",
+        "packages/stackemic/tests/unit/test_application_runtime_hardening.py"
+      ],
+      "title": "The runtime notices a source change directly after another one"
+    },
+    {
+      "commit_shas": [
+        "05653d56d5c69b38e2ae8df9e3e1b50add4e99b4"
+      ],
+      "commits": [
+        "05653d56"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-start-that-is-cancelled-early-leaves-nothing-behind.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/adapters/sdk/lifespan.py",
+        "packages/stackemic/tests/unit/test_application_lifespan_coordinator.py"
+      ],
+      "title": "A start that is cancelled early leaves nothing behind"
+    },
+    {
+      "commit_shas": [
+        "97f6fa30d71c2c8e0aa3f1f6e73f60398ed353c9"
+      ],
+      "commits": [
+        "97f6fa30"
+      ],
+      "id": "g3",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-the-fastmcp-adapter-names-its-starlette-requirement.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/documentation.py",
+        "packages/adapters/fastmcp/src/runtime/bundle.py",
+        "packages/adapters/fastmcp/src/runtime/entrypoints.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_package_contract.py",
+        "packages/stackemic/src/stackemic/adapters/sdk/mounts.py",
+        "packages/stackemic/tests/unit/test_adapter_package_architecture.py",
+        "packages/stackemic/tests/unit/test_no_legacy_imports.py"
+      ],
+      "title": "The FastMCP adapter names its Starlette requirement"
+    }
+  ],
+  "head": "5fb7c20c2e305262c9b03f35c1f41eba32971e1a",
+  "internal_commits": [
+    {
+      "commit": "5fb7c20c",
+      "commit_sha": "5fb7c20c2e305262c9b03f35c1f41eba32971e1a",
+      "reason": "Only test files changed."
+    }
+  ],
+  "patch_ids": [
+    "patch:05e5533d386fc4d0fa6f9619953967cab58ed6210c20141a024c6adfaf845e8e",
+    "patch:330ad90396d77bd2f7294b31e026aa3c6552b95ba191489c96c867e2d4c18893",
+    "patch:533942903e1ef863768386948ee24f84f18f5b2731bbb9e905d56a6c772725d9",
+    "patch:8cdbfb74e274dab1c7cab0f0c25bd74cb35d4f45b43bd6b5aeb9bf1ca0735913",
+    "patch:da6733ff96edc17d65a399740bb96f5c0a2d97bbcfe585a1f32be952f1842e0f",
+    "patch:daa1dd2700328e5749fc5e0f66d89e6c5ffb5f86dd237ed529b51e419be09e6f",
+    "patch:ecc6e79e3e42d95717055edf9d9007f856eac8188a6b586795737cd51a1de6b6"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/01-architecture/05-application-graph": "unaffected",
+    "developer/02-extensions/01-author-extensions": "unaffected",
+    "developer/02-extensions/02-sdk-reference": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/04-mcp": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/03-guides/06-remote-mcp": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/03-fastmcp": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/13-endpoint-projections": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

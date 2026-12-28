@@ -1,0 +1,17 @@
+---
+title: "A start that is cancelled early leaves nothing behind"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "809cdc14"
+group: "g2"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/adapters/sdk/lifespan.py"
+  - "packages/stackemic/tests/unit/test_application_lifespan_coordinator.py"
+commits:
+  - "05653d56"
+---
+When a caller cancelled the start of an application before the start began, Python reported a coroutine that was never awaited. The start now creates its work only when it runs.

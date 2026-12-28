@@ -1,0 +1,22 @@
+---
+title: "The FastMCP adapter names its Starlette requirement"
+category: changed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "809cdc14"
+group: "g3"
+templates: []
+sources:
+  - "packages/adapters/fastmcp/src/documentation.py"
+  - "packages/adapters/fastmcp/src/runtime/bundle.py"
+  - "packages/adapters/fastmcp/src/runtime/entrypoints.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_package_contract.py"
+  - "packages/stackemic/src/stackemic/adapters/sdk/mounts.py"
+  - "packages/stackemic/tests/unit/test_adapter_package_architecture.py"
+  - "packages/stackemic/tests/unit/test_no_legacy_imports.py"
+commits:
+  - "97f6fa30"
+---
+`public_app` returns a Starlette application, so `stackemic-fastmcp` now requires `starlette>=1.10.0,<2` itself. FastMCP already installs it, so your environment does not change.

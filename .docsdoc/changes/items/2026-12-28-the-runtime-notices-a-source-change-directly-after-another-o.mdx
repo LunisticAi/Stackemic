@@ -1,0 +1,17 @@
+---
+title: "The runtime notices a source change directly after another one"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "809cdc14"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/application_service/artifact.py"
+  - "packages/stackemic/tests/unit/test_application_runtime_hardening.py"
+commits:
+  - "9f90f700"
+---
+Two writes to a source file within one step of the file system clock looked like one write, mostly on Windows. The runtime then kept the old application identity. It now reads a file again when its last change is less than one second old.
