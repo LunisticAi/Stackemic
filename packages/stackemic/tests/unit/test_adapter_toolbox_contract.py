@@ -578,6 +578,23 @@ def test_locked_local_source_builds_its_path_without_the_marker(
     assert sources.requirements.read_text() == "\n"
 
 
+def test_locked_relative_wheel_is_required_by_its_full_address(tmp_path: Path) -> None:
+    from stackemic.tooling.toolbox.local_sources import prepare_install_sources
+
+    app = _locked_app(tmp_path)
+    (tmp_path / "wheels").mkdir()
+    wheel = tmp_path / "wheels/ready_made-0.2.0-py3-none-any.whl"
+    wheel.write_bytes(b"ready")
+    builds: list[list[str]] = []
+    run = _locked_export("../wheels/ready_made-0.2.0-py3-none-any.whl\n", builds)
+
+    sources = prepare_install_sources(app, "shop", tmp_path / "build", run=run)
+
+    assert sources.requirements.read_text() == f"{wheel.resolve().as_uri()}\n"
+    assert sources.local_wheels == ()
+    assert builds == []
+
+
 def test_locked_local_source_excluded_by_its_marker_is_not_built(tmp_path: Path) -> None:
     from stackemic.tooling.toolbox.local_sources import prepare_install_sources
 

@@ -224,6 +224,10 @@ def prepare_install_sources(
             if marker and not Marker(marker[0].strip()).evaluate():
                 continue
             directory = (root / location).resolve()
+            if directory.suffix == ".whl" and directory.is_file():
+                # The requirements file is in another folder, so the wheel needs its full address.
+                requirements.append(directory.as_uri())
+                continue
             if not (directory / "pyproject.toml").is_file():
                 raise ValueError(f"Locked local source '{location}' has no pyproject.toml.")
             if directory == project.resolve():
