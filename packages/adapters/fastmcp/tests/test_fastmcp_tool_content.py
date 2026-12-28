@@ -10,6 +10,7 @@ from types import MappingProxyType, SimpleNamespace
 
 import pytest
 from fastmcp import Client
+from fastmcp.server.auth import AccessToken
 from fastmcp.tools import ToolResult
 from mcp.shared.exceptions import MCPError
 from mcp.types import CallToolResult, ResourceLink, TextContent
@@ -22,6 +23,7 @@ from stackemic.adapters.fastmcp.content import (
     snapshot_resources_supported,
 )
 from stackemic.adapters.fastmcp.projection import map_endpoint_definition
+from stackemic.adapters.fastmcp.request.transport import _caller_principal
 from stackemic.adapters.fastmcp.runtime.servers import build_one_fastmcp_server
 from stackemic.adapters.fastmcp.specs import FastMCPServerSpec
 from stackemic.adapters.sdk import ResolvedEndpointDefinition
@@ -92,17 +94,9 @@ def test_policy_rejects_invalid_snapshot_uri_template() -> None:
 def test_snapshot_owner_never_uses_shared_client_application_name() -> None:
     assert snapshot_owner(SimpleNamespace(client_id="shared-client")) is None
     assert snapshot_owner(SimpleNamespace(session_id="session-1")) == "session_id:session-1"
-    authorized = snapshot_owner(
-        SimpleNamespace(
-            session_id="shared-session",
-            headers={"Authorization": "Bearer first"},
-        )
-    )
+    authorized = snapshot_owner(SimpleNamespace(session_id="shared-session", principal="first"))
     other_principal = snapshot_owner(
-        SimpleNamespace(
-            session_id="shared-session",
-            headers={"Authorization": "Bearer second"},
-        )
+        SimpleNamespace(session_id="shared-session", principal="second")
     )
     assert authorized is not None
     assert other_principal is not None
@@ -131,13 +125,13 @@ def test_snapshot_store_allows_same_principal_across_sessions() -> None:
     first_owner = snapshot_owner(
         SimpleNamespace(
             session_id="session-1",
-            headers={"authorization": "Bearer shared-principal"},
+            principal="shared-principal",
         )
     )
     second_owner = snapshot_owner(
         SimpleNamespace(
             session_id="session-2",
-            headers={"authorization": "Bearer shared-principal"},
+            principal="shared-principal",
         )
     )
     snapshot_id = store.put({"value": "shared"}, owner=first_owner)
@@ -837,3 +831,32 @@ def test_snapshot_owner_gives_one_token_per_channel_under_parallel_requests() ->
 
 def test_canonical_json_writes_integers_above_64_bits() -> None:
     assert _canonical_json({"n": 2**70}) == (b'{"n":1180591620717411303424}', {"n": 2**70})
+
+
+def _owner_of(monkeypatch: pytest.MonkeyPatch, token: str, **identity: object) -> str | None:
+    """The snapshot owner of a request whose provider accepted ``token``."""
+
+    access = AccessToken(
+        token=token,
+        client_id=str(identity.get("client_id", "client")),
+        scopes=[],
+        subject=identity.get("sub"),
+        claims={key: value for key, value in identity.items() if key in {"sub", "iss"}},
+    )
+    monkeypatch.setattr("fastmcp.server.sessions.get_access_token", lambda: access)
+    principal = _caller_principal({"authorization": f"Bearer {token}"})
+    return snapshot_owner(SimpleNamespace(principal=principal))
+
+
+def test_a_refreshed_token_keeps_its_snapshots(monkeypatch: pytest.MonkeyPatch) -> None:
+    identity = {"sub": "user-1", "iss": "https://idp.example"}
+    first = _owner_of(monkeypatch, "first", **identity)
+
+    assert _owner_of(monkeypatch, "refreshed", **identity) == first
+    assert _owner_of(monkeypatch, "first", sub="user-2", iss="https://idp.example") != first
+
+
+def test_callers_of_one_client_without_a_subject_stay_separate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert _owner_of(monkeypatch, "first") != _owner_of(monkeypatch, "second")

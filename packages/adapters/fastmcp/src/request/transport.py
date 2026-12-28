@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from hashlib import sha256
 from types import SimpleNamespace
@@ -56,6 +57,7 @@ class MCPRequestContext:
     roots: tuple[dict[str, Any], ...] = ()
     session_state: MCPSessionState = field(default_factory=MCPSessionState.disabled)
     verified_identity: VerifiedIdentity | None = None
+    principal: str | None = None
 
 
 def extract_mcp_headers(request_context: Any) -> dict[str, str]:
@@ -197,6 +199,7 @@ async def resolve_active_fastmcp_request(
         ),
         client_id=_client_identity(active_context, fastmcp_request_context),
         verified_identity=_verified_identity(),
+        principal=_caller_principal(headers),
         state=state,
         url=str(
             _first_not_none(
@@ -239,6 +242,7 @@ async def _normalize_explicit_context(explicit_context: object) -> MCPRequestCon
     state = _value(explicit_context, "state", None)
     session_id = _first_string(_value(explicit_context, "session_id", None))
     return MCPRequestContext(
+        principal=_caller_principal(normalized_headers),
         headers=normalized_headers,
         client=_value(explicit_context, "client", None),
         client_id=_first_string(_value(explicit_context, "client_id", None)),
@@ -350,14 +354,15 @@ def _session_state(
 
 
 def _caller_principal(headers: Mapping[str, str]) -> str | None:
-    """Return FastMCP's authenticated principal, or the caller credential's digest."""
+    """Return the principal of a token with a subject, or the caller credential's digest."""
     from fastmcp.server.sessions import current_principal
 
     try:
         principal: str | None = current_principal()
     except RuntimeError:
         principal = None
-    if principal is not None:
+    # A token without a subject names only its client, which several users share.
+    if principal is not None and json.loads(principal)[2] is not None:
         return str(principal)
     authorization = _first_string(headers.get("authorization"))
     if authorization is None:
