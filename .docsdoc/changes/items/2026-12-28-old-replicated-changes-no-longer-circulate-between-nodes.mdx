@@ -1,0 +1,20 @@
+---
+title: "Old replicated changes no longer circulate between nodes"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "c36f3732"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/network/replication/apply.py"
+  - "packages/stackemic/src/stackemic/runtime/network/replication/audit.py"
+  - "packages/stackemic/src/stackemic/runtime/network/replication/covering.py"
+  - "packages/stackemic/src/stackemic/runtime/network/replication/sync.py"
+  - "packages/stackemic/tests/integration/test_network_replication_apply.py"
+commits:
+  - "c8c008fd"
+---
+Nodes that compacted their change logs at different times could send the deleted changes to each other again and again. A node still applies such a change, but no longer stores it when newer stored changes replace it.

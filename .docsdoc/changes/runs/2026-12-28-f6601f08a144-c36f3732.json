@@ -1,0 +1,117 @@
+{
+  "base": "1adce3e99c87af393a2f1260fda5dca6ec8435c4",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "3201376af3af2651b1786f059951c9e1b21661bf",
+    "c8c008fd9fe09aa420a18e176f17a4ecde269b6d"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/stackemic/src/stackemic/runtime/network/replication/apply.py": "sha256:10dadc488c943f0a94c7ec4c187a5c1b91bbd74ca16508f90605c072c62805fd",
+    "packages/stackemic/src/stackemic/runtime/network/replication/audit.py": "sha256:47cd09a73351547afb59b3cb77e5faa891cc09b09d756ac1e2a99857cc66300d",
+    "packages/stackemic/src/stackemic/runtime/network/replication/covering.py": "sha256:2003ca49be67cabfff7861603bdbaa7c54367901f3c01bf9f4719ad6e149da28",
+    "packages/stackemic/src/stackemic/runtime/network/replication/sync.py": "sha256:35df82ba9a85dd5bc1657036e82c51693e89afe15c5fbb71cc8cd4754200dd08",
+    "packages/stackemic/tests/integration/test_network_live_replication.py": "sha256:109b57deff7ad89d0cc39cc1094107d270fa9c96ad32966ad4ba45897e677db3",
+    "packages/stackemic/tests/integration/test_network_replication_apply.py": "sha256:cc98bf431316148d29a1ece25e83a4ebd571f71c6bb1506c8828a880b6438b73"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "c8c008fd9fe09aa420a18e176f17a4ecde269b6d"
+      ],
+      "commits": [
+        "c8c008fd"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-old-replicated-changes-no-longer-circulate-between-nodes.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/network/replication/apply.py",
+        "packages/stackemic/src/stackemic/runtime/network/replication/audit.py",
+        "packages/stackemic/src/stackemic/runtime/network/replication/covering.py",
+        "packages/stackemic/src/stackemic/runtime/network/replication/sync.py",
+        "packages/stackemic/tests/integration/test_network_replication_apply.py"
+      ],
+      "title": "Old changes no longer circulate between nodes"
+    }
+  ],
+  "head": "f6601f08a144da84a276e8cb19c85700cc5d796f",
+  "internal_commits": [
+    {
+      "commit": "3201376a",
+      "commit_sha": "3201376af3af2651b1786f059951c9e1b21661bf",
+      "reason": "Only a test helper changed."
+    }
+  ],
+  "patch_ids": [
+    "patch:0bc8269ba7579aac55da55f642e54bac9e364260cd5326a3c0c362defc66f531",
+    "patch:db34f23cc62f9e076cc4f37c0b107ee2fb83f643881d7329998a94e908753123",
+    "patch:def962a3293ac6bd1e4b4a4f98675e7fa74c946880783e63ba16538ebe2b84e8",
+    "patch:e3030bf6d3711add69b015b12a5c31e89bfc247b6899b3365768bc9eb141f59f"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/files-agent-notes": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "notes/node-network-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/15-node-network": "unaffected",
+    "user/06-capabilities/16-files": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/09-operate/10-node-network": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}
