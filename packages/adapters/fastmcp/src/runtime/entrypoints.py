@@ -43,6 +43,7 @@ from ..projection.options import MCP_EXTENSION_FIELDS
 from ..specs import FastMCPServerSpec
 from .body_limit import DEFAULT_MAX_BODY_BYTES, body_limit_middleware
 from .catalog import catalog_value
+from .publication import ServerPublication
 from .refresh import McpRefresh, ServerRefresh
 from .servers import (
     _client_transports,
@@ -173,6 +174,8 @@ class FastMCPEntrypointRegistry:
         self._ctx = ctx
         self._bundle = bundle
         self._transports: dict[str, _ServerTransportConfig] = {}
+        self._publications: dict[str, ServerPublication] = {}
+        self._mappings: dict[str, tuple[Any, ...]] = {}
         self._definitions: dict[str, _ServerDefinition] = {}
         self._instance = getattr(getattr(ctx, "bindings", None), "owner_app", None)
 
@@ -269,11 +272,20 @@ class FastMCPEntrypointRegistry:
             if port is not None:
                 options["port"] = port
             if transport in _HTTP_TRANSPORTS:
-                options = _hardened_http_options(options, self._max_body_bytes())
+                options = self._gated_options(name, options)
         show_banner = config.show_banner
         if show_banner is not None:
             options["show_banner"] = show_banner
         return options
+
+    def _gated_options(self, name: str, options: Mapping[str, Any]) -> dict[str, Any]:
+        """HTTP app options of a native launch of one server."""
+
+        hardened = _hardened_http_options(options, self._max_body_bytes())
+        gate = self._publications[name].native_middleware()
+        if gate is not None:
+            hardened["middleware"].append(gate)
+        return hardened
 
     def run(self, name: str | None = None, *, transport: str | None = None) -> None:
         """Run named native FastMCP server with its authored transport settings."""
@@ -304,8 +316,8 @@ class FastMCPEntrypointRegistry:
 
         server_name = self._launch_name(name)
         selected = self._transport(server_name, transport, http=True)
-        options = _hardened_http_options(
-            self._transports[server_name].http_app_options, self._max_body_bytes()
+        options = self._gated_options(
+            server_name, self._transports[server_name].http_app_options
         )
         return self._server(server_name).http_app(
             path="/",
@@ -529,6 +541,13 @@ class FastMCPEntrypointRegistry:
         bundle = self._bundle
         installed_auth = _effective_installed_auth(self._ctx, spec, mappings)
         transports = _client_transports(config, name)
+        publication = ServerPublication(
+            owner=self._instance,
+            name=name,
+            access=spec.auth,
+            auth=server.auth,
+            mappings=lambda: self._mappings[name],
+        )
         http_config = _hardened_config(config, self._max_body_bytes())
         runtime_app = None
         runtime_mounts: list[Any] = []
@@ -558,7 +577,11 @@ class FastMCPEntrypointRegistry:
             )
             mounts.append(
                 FastMCPMount(
-                    client=name, transport=transport, server=name, path=endpoint.path, app=mount_app
+                    client=name,
+                    transport=transport,
+                    server=name,
+                    path=endpoint.path,
+                    app=publication.gate(mount_app),
                 )
             )
         existing_paths = {
@@ -625,6 +648,8 @@ class FastMCPEntrypointRegistry:
                     mounts, runtime_mounts, mappings, name, metadata, config, content_policy
                 )
                 self._transports[name] = config
+                self._publications[name] = publication
+                self._mappings[name] = mappings
                 bundle.servers[name] = server
                 bundle.managed_components[name] = components
                 bundle.generated_clients[name] = client
@@ -654,6 +679,8 @@ class FastMCPEntrypointRegistry:
             except BaseException:
                 self._transports.clear()
                 self._transports.update(previous_transports)
+                self._publications.pop(name, None)
+                self._mappings.pop(name, None)
                 bundle.servers.clear()
                 bundle.servers.update(previous_servers)
                 bundle.managed_components.clear()

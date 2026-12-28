@@ -237,8 +237,9 @@ def register_dynamic_adapter_mounts(instance: Any, mounts: Any) -> None:
             if getattr(mount, "metadata", {}).get("own_host_policy") is True:
                 instance._own_host_policy_paths.add(normalized)
             lifespan = getattr(app, "lifespan", None)
-            if callable(lifespan) and id(app) not in ids:
-                ids.add(id(app))
+            owner = getattr(app, "lifespan_owner", app)
+            if callable(lifespan) and id(owner) not in ids:
+                ids.add(id(owner))
                 lifespans.append((app, lifespan))
             if not str(getattr(mount, "path", "") or "").startswith("/_stackemic/runtime/"):
                 mount_application(target, str(getattr(mount, "path")), app)

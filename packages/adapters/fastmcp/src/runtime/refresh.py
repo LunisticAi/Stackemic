@@ -49,6 +49,7 @@ class McpRefresh:
             if not refresh.instructions_explicit:
                 server.instructions = refresh.spec.instructions
             previous = bundle.generated_clients[name]
+            registry._mappings[name] = refresh.mappings
             bundle.managed_components[name] = refresh.components
             bundle.generated_clients[name] = FastMCPGeneratedClient(
                 name=previous.name,

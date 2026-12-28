@@ -113,6 +113,18 @@ class StackemicFastMCP(FastMCP):
         # FastMCP 4 supplies none, so every client ping would be Method not found.
         self._mcp_server.add_request_handler("ping", types.RequestParams, _ping)
 
+    def transport_app(self, transport: str, **options: Any) -> Any:
+        """Build the HTTP app of one transport without the credential check of ``auth``.
+
+        The publication puts that check in front of the public mount only.
+        """
+
+        auth, self.auth = self.auth, None
+        try:
+            return self.http_app(path="/", transport=transport, **options)
+        finally:
+            self.auth = auth
+
     @property
     def session_state_adapter(self) -> Any:
         """The `StateValue` adapter that 2026-07-28 `Session` buckets read and write."""

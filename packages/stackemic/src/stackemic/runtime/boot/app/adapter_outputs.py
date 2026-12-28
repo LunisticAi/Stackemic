@@ -51,7 +51,7 @@ def build_adapter_outputs(instance: Any) -> dict[str, AdapterOutput]:
     primary_target: Any | None = None
 
     def _queue_lifespan(app: Any) -> None:
-        app_id = id(app)
+        app_id = id(getattr(app, "lifespan_owner", app))
         if app_id in lifespan_app_ids:
             return
         lifespan = getattr(app, "lifespan", None)
