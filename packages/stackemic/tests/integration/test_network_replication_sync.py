@@ -12,6 +12,7 @@ from typing import Optional
 
 import pytest
 from sqlalchemy import event, func, select
+from sqlalchemy.exc import SAWarning
 from sqlalchemy.orm.exc import ObjectDeletedError, StaleDataError
 from stackemic import BaseModel, SchemaManagementConfig, Stack, Stackemic
 from stackemic.access import Access
@@ -233,7 +234,7 @@ def remove(app, model, pk: str) -> None:
         session.delete(row)
         try:
             session.commit()
-        except (StaleDataError, ObjectDeletedError):
+        except (StaleDataError, ObjectDeletedError, SAWarning):  # another node deleted it first
             session.rollback()
 
 

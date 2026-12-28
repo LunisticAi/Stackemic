@@ -77,6 +77,7 @@ def test_sqlite_cache_with_zero_entries_stores_nothing(tmp_path: Path) -> None:
     cache.put_many({_A: (1.0,)})
 
     assert cache.get_many([_A]) == {}
+    cache.close()
 
 
 @pytest.mark.parametrize("value", [-1, True, 1.5])

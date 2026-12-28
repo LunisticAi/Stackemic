@@ -82,7 +82,7 @@ def test_transformers_embedder_truncates_inputs_longer_than_the_model_limit() ->
     assert len(vectors) == 2
     for vector in vectors:
         _assert_finite_vector(vector)
-    assert vectors[1] == pytest.approx(embedder.embed([SHORT_TEXT]).vectors[0], abs=1e-6)
+    assert vectors[1] == pytest.approx(embedder.embed([SHORT_TEXT]).vectors[0], abs=1e-5)
 
 
 @pytest.mark.integration

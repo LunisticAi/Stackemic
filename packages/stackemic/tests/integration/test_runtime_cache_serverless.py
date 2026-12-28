@@ -19,7 +19,7 @@ def test_runtime_cache_serverless(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("STACKEMIC_BASE_URL", "/api")
 
     class Item(Stack(BaseModel)):
-        __tablename__ = "items"
+        __tablename__ = "serverless_cache_items"
         __route__ = "items"
 
         def list(self):
