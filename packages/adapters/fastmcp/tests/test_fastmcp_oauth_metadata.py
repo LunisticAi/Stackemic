@@ -178,3 +178,26 @@ def test_a_provider_for_another_address_stops_the_definition(base_url: str) -> N
     provider.base_url = base_url
     with pytest.raises(ValueError, match="support.*base_url"):
         api.fastmcp.server("support", access="public", auth=provider)
+
+
+@pytest.mark.asyncio
+async def test_a_server_with_its_own_hosts_publishes_its_metadata() -> None:
+    api = _app(public_origin=None)
+    api.fastmcp.server(
+        "support",
+        access="public",
+        auth=_remote("/mcp/support"),
+        http_app_options={"allowed_hosts": ["shop.example.com"]},
+    )
+    host = {"host": "shop.example.com"}
+    async with api.app.router.lifespan_context(api.app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api.app), base_url="http://127.0.0.1:8000"
+        ) as http:
+            refused = await http.post("/mcp/support", json={}, headers=host)
+            assert refused.status_code == 401, refused.text
+            match = re.search(r'resource_metadata="([^"]+)"', refused.headers["www-authenticate"])
+            assert match, refused.headers["www-authenticate"]
+            metadata = await http.get(urlsplit(match.group(1)).path, headers=host)
+            assert metadata.status_code == 200, metadata.text
+            assert (await http.get("/mcp_metadata_orders", headers=host)).status_code == 421

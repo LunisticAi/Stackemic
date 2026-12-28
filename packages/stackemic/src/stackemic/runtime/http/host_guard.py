@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from stackemic.runtime.http.public_origin import LOOPBACK_HOSTS
+from stackemic.runtime.http.well_known import WELL_KNOWN_KINDS
 
 HOST_CHECKED_KEY = "stackemic.host_checked"
 
@@ -53,6 +54,9 @@ class HostGuardMiddleware:
         if not paths:
             return False
         path = str(scope.get("path") or "").removeprefix(str(scope.get("root_path") or ""))
+        # The metadata of a mount follows the rule of the mount.
+        for kind in WELL_KNOWN_KINDS:
+            path = path.removeprefix(f"/.well-known/{kind}")
         return any(path == mount or path.startswith(mount + "/") for mount in paths)
 
 
