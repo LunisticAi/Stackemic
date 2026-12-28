@@ -5,7 +5,7 @@ audience: user
 breaking: true
 breaking_reason: "On Starlette and FastAPI, a leave now raises `stackemic.websocket.WebSocketDisconnect`, not the Starlette class."
 migration: "Import `WebSocketDisconnect` from `stackemic.websocket` where you catch it, or put the cleanup in `finally`."
-version: "unreleased"
+version: "0.3.0"
 date: 2026-12-28
 run: "73cc55ff"
 group: "g3"
