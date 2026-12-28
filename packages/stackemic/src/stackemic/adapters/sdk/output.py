@@ -231,6 +231,8 @@ def register_dynamic_adapter_mounts(instance: Any, mounts: Any) -> None:
         for mount, normalized in zip(values, normalized_paths):
             paths.add(normalized)
             app = getattr(mount, "app", None)
+            if getattr(mount, "metadata", {}).get("own_host_policy") is True:
+                instance._own_host_policy_paths.add(normalized)
             lifespan = getattr(app, "lifespan", None)
             if callable(lifespan) and id(app) not in ids:
                 ids.add(id(app))

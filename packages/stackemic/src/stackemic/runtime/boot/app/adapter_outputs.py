@@ -21,6 +21,7 @@ from stackemic.runtime.boot.app.assembly import (
     build_runtime_bindings,
     build_runtime_executor,
 )
+from stackemic.runtime.http.host_guard import HostGuardMiddleware
 from stackemic.runtime.http.middleware import (
     apply_cors,
     apply_exception_handlers,
@@ -61,6 +62,7 @@ def build_adapter_outputs(instance: Any) -> dict[str, AdapterOutput]:
     instance._adapter_mount_lifespans = pending_mount_lifespans
     instance._adapter_mount_lifespan_ids = lifespan_app_ids
     instance._adapter_dynamic_mount_paths = set()
+    instance._own_host_policy_paths = set()
 
     for output_name, adapter in dict(getattr(instance, "adapters", {})).items():
         is_primary = output_name == primary_output_name
@@ -97,6 +99,8 @@ def build_adapter_outputs(instance: Any) -> dict[str, AdapterOutput]:
             if hasattr(target, "add_middleware"):
                 apply_cors(instance, target)
                 apply_middlewares(instance, target)
+                # Added last, so it is the outermost middleware.
+                target.add_middleware(HostGuardMiddleware, instance=instance)
             if hasattr(target, "add_exception_handler"):
                 apply_exception_handlers(instance, target)
 
@@ -126,6 +130,8 @@ def build_adapter_outputs(instance: Any) -> dict[str, AdapterOutput]:
         for mount in mounts:
             path = str(mount.path or "").strip()
             app = mount.app
+            if path and mount.metadata.get("own_host_policy") is True:
+                instance._own_host_policy_paths.add(path.rstrip("/"))
             if path and app is not None:
                 pending_mounts.append((output_name, path, app))
                 _queue_lifespan(app)
