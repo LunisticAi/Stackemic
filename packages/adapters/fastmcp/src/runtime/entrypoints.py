@@ -39,10 +39,13 @@ from stackemic.adapters.sdk import (
     stack_documentation_instructions,
 )
 from stackemic.adapters.sdk.mcp_names import MCPNameWarning, mcp_name_problem
-from stackemic.adapters.sdk.mounts import mount_application
-from stackemic.runtime.http.host_guard import HostGuardMiddleware
-from stackemic.runtime.http.public_origin import public_base_url, root_public_origin
-from stackemic.runtime.http.well_known import WellKnownMiddleware
+from stackemic.adapters.sdk.mounts import (
+    HostGuardMiddleware,
+    WellKnownMiddleware,
+    mount_application,
+    public_base_url,
+    root_public_origin,
+)
 
 from ..config import _ServerTransportConfig
 from ..content import MCPToolContentPolicy, ToolContentSnapshotStore

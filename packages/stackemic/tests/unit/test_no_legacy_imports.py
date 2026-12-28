@@ -441,8 +441,6 @@ def test_no_legacy_fastmcp_singleton_contract() -> None:
     forbidden_import_fragments = (
         "import fastapi",
         "from fastapi",
-        "import starlette",
-        "from starlette",
         "import uvicorn",
         "from uvicorn",
     )

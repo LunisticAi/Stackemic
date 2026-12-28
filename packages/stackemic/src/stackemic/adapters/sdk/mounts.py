@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...runtime.http.host_guard import HostGuardMiddleware
+from ...runtime.http.public_origin import public_base_url, root_public_origin
+from ...runtime.http.well_known import WellKnownMiddleware
+
 
 class MountRoot:
     """The path of a mount without its final slash: it serves the mounted app, not a redirect."""
@@ -38,4 +42,11 @@ def mount_application(host: Any, path: str, app: Any) -> None:
     host.mount(path, app)
 
 
-__all__ = ["MountRoot", "mount_application"]
+__all__ = [
+    "HostGuardMiddleware",
+    "MountRoot",
+    "WellKnownMiddleware",
+    "mount_application",
+    "public_base_url",
+    "root_public_origin",
+]

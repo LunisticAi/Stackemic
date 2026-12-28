@@ -22,6 +22,7 @@ PACKAGE_REQUIREMENTS = [
     {"distribution": "fastmcp", "version_specifier": ">=4.1.8,<5"},
     {"distribution": "sse-starlette", "version_specifier": ">=3.7.0,<4"},
     {"distribution": "httpx2", "version_specifier": ">=2.16.0,<3"},
+    {"distribution": "starlette", "version_specifier": ">=1.10.0,<2"},
     {"distribution": "toon-format", "version_specifier": ">=1.2.0,<2"},
     {"distribution": "stackemic-fastmcp-relay", "version_specifier": ">=2,<3"},
 ]

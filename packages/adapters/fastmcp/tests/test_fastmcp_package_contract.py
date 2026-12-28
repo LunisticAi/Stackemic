@@ -149,7 +149,7 @@ def test_fastmcp_package_dependency_contract() -> None:
     assert "httpx2>=2.16.0,<3" in dependencies
     assert f"stackemic-core{RELEASE_LINE}" in dependencies
     assert not any(req.startswith("fastapi") for req in dependencies)
-    assert not any(req.startswith("starlette") for req in dependencies)
+    assert "starlette>=1.10.0,<2" in dependencies
     assert not any(req.startswith("stackemic-starlette") for req in dependencies)
     assert not any(req.startswith("uvicorn") for req in dependencies)
 

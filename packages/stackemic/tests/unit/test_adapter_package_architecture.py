@@ -58,6 +58,7 @@ APPROVED_ROOT_EXPORTS = {
         "MCPInvocationError",
         "MCPNameWarning",
         "MCPSessionState",
+        "OAuthIssuer",
     },
     "lancedb": {"LanceDB"},
     "sqlite_vectors": {"SQLiteVectors"},

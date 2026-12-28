@@ -4858,6 +4858,7 @@ dependencies = [
     { name = "sse-starlette" },
     { name = "stackemic-core" },
     { name = "stackemic-fastmcp-relay", marker = "(platform_machine == 'arm64' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (platform_machine == 'ARM64' and sys_platform == 'win32')" },
+    { name = "starlette" },
     { name = "toon-format" },
 ]
 
@@ -4868,6 +4869,7 @@ requires-dist = [
     { name = "sse-starlette", specifier = ">=3.7.0,<4" },
     { name = "stackemic-core", editable = "packages/stackemic" },
     { name = "stackemic-fastmcp-relay", marker = "(platform_machine == 'arm64' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (platform_machine == 'ARM64' and sys_platform == 'win32')", editable = "packages/adapters/fastmcp/relay" },
+    { name = "starlette", specifier = ">=1.10.0,<2" },
     { name = "toon-format", specifier = ">=1.2.0,<2" },
 ]
 

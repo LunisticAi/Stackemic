@@ -6,8 +6,8 @@ from typing import Any, Literal, Mapping, cast
 
 from fastmcp.client import Client
 from stackemic.adapters.sdk import CredentialIssuer
+from stackemic.adapters.sdk.mounts import public_base_url
 from stackemic.plugins.sdk import ConfiguredRecord, option
-from stackemic.runtime.http.public_origin import public_base_url
 
 InstalledMCPAuth = Literal[
     "application-context",

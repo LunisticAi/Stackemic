@@ -28,6 +28,7 @@ keywords = ["stackemic", "fastmcp", "mcp", "adapter"]
 dependencies = [
     "stackemic-core>=0.3,<0.4",
     "fastmcp>=4.1.8,<5",
+    "starlette>=1.10.0,<2",
     # MCP streamable HTTP responses go through sse-starlette. Before 3.5.0 a
     # stopped uvicorn server cancels every later SSE stream in the process
     # (sysid/sse-starlette#211).

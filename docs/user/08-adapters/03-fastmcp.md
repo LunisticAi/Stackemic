@@ -848,6 +848,7 @@ FastMCP adds one `AdapterDocument` v1 to DevTools ([Use developer tools](../06-c
   "packages": [
     {"distribution": "fastmcp", "version_specifier": ">=4.1.8,<5"},
     {"distribution": "httpx2", "version_specifier": ">=2.16.0,<3"},
+    {"distribution": "starlette", "version_specifier": ">=1.10.0,<2"},
     {"distribution": "sse-starlette", "version_specifier": ">=3.7.0,<4"},
     {"distribution": "stackemic-core", "version_specifier": ">=0.3,<0.4"},
     {"distribution": "stackemic-fastmcp-relay", "version_specifier": ">=2,<3"},
