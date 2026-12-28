@@ -188,6 +188,22 @@ def test_artifact_identity_changes_for_same_version_distribution_content(tmp_pat
     assert before["distributions"][0]["version"] == after["distributions"][0]["version"]
 
 
+def test_artifact_identity_reads_a_file_again_that_changed_in_the_same_clock_tick(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = tmp_path / "shop.py"
+    package.write_text("VALUE = 1\n", encoding="utf-8")
+    distribution = _Distribution(tmp_path, "shop", "1.0.0", ("shop.py",))
+    now = time.time_ns()
+    # Windows gives two writes within some milliseconds the same time.
+    monkeypatch.setattr(artifact_module, "_file_state", lambda _path: (1, 1, 1, 10, now, now))
+
+    before = artifact_identity((distribution,))
+    package.write_text("VALUE = 2\n", encoding="utf-8")
+
+    assert artifact_identity((distribution,))["digest"] != before["digest"]
+
+
 def test_artifact_identity_records_missing_installed_files(tmp_path: Path) -> None:
     distribution = _Distribution(tmp_path, "shop", "1.0.0", ("missing.py",))
 
@@ -1124,6 +1140,8 @@ def test_artifact_identity_reuses_unchanged_file_digests_and_invalidates_changes
         return original(path)
 
     monkeypatch.setattr(artifact_module, "_digest_file_contents", record)
+    # The file is old enough for the cache.
+    monkeypatch.setattr(artifact_module, "_CLOCK_STEP_NANOSECONDS", 0)
     before = artifact_identity((distribution,))["digest"]
     assert hashed == [source]
 
@@ -1131,6 +1149,7 @@ def test_artifact_identity_reuses_unchanged_file_digests_and_invalidates_changes
     assert hashed == [source]
 
     source.write_text("VALUE = 2\n", encoding="utf-8")
+    os.utime(source, ns=(1, 1))
     assert artifact_identity((distribution,))["digest"] != before
     assert hashed == [source, source]
 

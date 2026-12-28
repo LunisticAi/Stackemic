@@ -10,6 +10,7 @@ import os
 import stat
 import sys
 import threading
+import time
 from importlib import metadata
 from pathlib import Path
 from typing import Any, Iterable, Iterator, cast
@@ -106,6 +107,7 @@ _NON_RUNTIME_SOURCE_DIRECTORIES = frozenset(
 _DATABASE_STATE_DIRECTORY_SUFFIXES = (".network", ".blobs", ".backups")
 _FILE_DIGEST_CACHE: dict[Path, tuple[tuple[int, ...] | None, str]] = {}
 _FILE_DIGEST_CACHE_LOCK = threading.Lock()
+_CLOCK_STEP_NANOSECONDS = 1_000_000_000
 
 
 def _sha256_payload(payload: Any) -> str:
@@ -182,6 +184,19 @@ def _digest_file_contents(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _can_change_unseen(state: tuple[int, ...] | None) -> bool:
+    """Whether a later write can leave ``state`` as it is.
+
+    A file system clock advances in steps of some milliseconds, so a second write directly after
+    the first one can keep both times.
+    """
+
+    if state is None:
+        return False
+    age = time.time_ns() - max(state[-2:])
+    return 0 <= age < _CLOCK_STEP_NANOSECONDS
+
+
 def _installed_file_digest(path: Path) -> str:
     absolute = Path(os.path.abspath(path))
     for _attempt in range(2):
@@ -193,8 +208,9 @@ def _installed_file_digest(path: Path) -> str:
         digest = _digest_file_contents(absolute)
         after = _file_state(absolute)
         if before == after:
-            with _FILE_DIGEST_CACHE_LOCK:
-                _FILE_DIGEST_CACHE[absolute] = (after, digest)
+            if not _can_change_unseen(after):
+                with _FILE_DIGEST_CACHE_LOCK:
+                    _FILE_DIGEST_CACHE[absolute] = (after, digest)
             return digest
     raise RuntimeError("Installed distribution file changed while its identity was computed.")
 
