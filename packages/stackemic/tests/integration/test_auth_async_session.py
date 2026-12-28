@@ -40,16 +40,10 @@ async def test_auth_resolver_normalizes_async_session_get() -> None:
         user_model=_Principal,
         active_field="active",
     )
-    resolver._jwt_provider = SimpleNamespace(
-        verify_token=lambda *_args, **_kwargs: {"sub": "1", "tv": 0}
-    )
-    request = SimpleNamespace(
-        headers={"authorization": "Bearer test-token"}, state=SimpleNamespace()
-    )
     Session.bind(_AsyncSession())
 
     try:
-        principal = await resolver._resolve_user(request)
+        principal = await resolver._resolve_user({"sub": "1", "tv": 0})
     finally:
         Session.clear()
 
