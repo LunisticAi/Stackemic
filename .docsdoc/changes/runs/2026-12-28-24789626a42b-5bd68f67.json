@@ -1,0 +1,117 @@
+{
+  "base": "005273552f966e191bf95160ff5ab8be6c2d5b20",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "16913b3a250b0a2819acd31d57c9ff929ba51efc",
+    "24789626a42b1319d684b3ed0c7c64833f7b1648",
+    "7a3e39a36ef1bd8e63501c4ac17fab3377f0ffcb"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/stackemic/src/stackemic/runtime/application_service/shutdown.py": "sha256:0614bc34d19c8b5fb2a73c78fdf90a62edfdd74eb21c1b0a79d5ecec4bc3bd58",
+    "packages/stackemic/src/stackemic/runtime/serve/lifecycle.py": "sha256:d77710e86bd9940a4da5935ae84f57212891ccf03b939495a58d85f6278d30ad",
+    "packages/stackemic/tests/integration/test_network_scale.py": "sha256:b31a953bd53a66650ccfc0bc5debea8b843145281aeb8aa2c04d0fd51e1a56c1",
+    "packages/stackemic/tests/unit/test_application_runtime_bounded_stop.py": "sha256:1dd4f10400d6ecd135d5a834f06072396834ce4bf3cf970c45c2a1a40ef89e92",
+    "packages/stackemic/tests/unit/test_application_runtime_service.py": "sha256:394eb3d226216dd0c0114680e3d08bd376187e234e8b2cd5dd8afc7ff928802d"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "24789626a42b1319d684b3ed0c7c64833f7b1648"
+      ],
+      "commits": [
+        "24789626"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-second-stop-signal-no-longer-blocks-the-runtime.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/application_service/shutdown.py",
+        "packages/stackemic/src/stackemic/runtime/serve/lifecycle.py",
+        "packages/stackemic/tests/unit/test_application_runtime_bounded_stop.py"
+      ],
+      "title": "A second stop signal no longer blocks the runtime"
+    }
+  ],
+  "head": "24789626a42b1319d684b3ed0c7c64833f7b1648",
+  "internal_commits": [
+    {
+      "commit": "16913b3a",
+      "commit_sha": "16913b3a250b0a2819acd31d57c9ff929ba51efc",
+      "reason": "Tests only"
+    },
+    {
+      "commit": "7a3e39a3",
+      "commit_sha": "7a3e39a36ef1bd8e63501c4ac17fab3377f0ffcb",
+      "reason": "Tests only"
+    }
+  ],
+  "patch_ids": [
+    "patch:43536b0fe6f0ea5f52582c2a2323a56f7ecc3af0910c8efe5c8fdfe62d562301",
+    "patch:658fd7737c72d2dfcd3db1b24eae09d36505e1f4e725e9c5d85a221606c0e74a",
+    "patch:6f4315d460d57a0356012e155b05001cd801f67ed1247aad8f70848b024c4e08",
+    "patch:f2a9b75cb059015a1c219b5d2c42d9744b06f7172868a864f2f0cabdc6945f18"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

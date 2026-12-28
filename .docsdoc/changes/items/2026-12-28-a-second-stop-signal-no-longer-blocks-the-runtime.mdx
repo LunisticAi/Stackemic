@@ -1,0 +1,18 @@
+---
+title: "A second stop signal no longer blocks the runtime"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "5bd68f67"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/application_service/shutdown.py"
+  - "packages/stackemic/src/stackemic/runtime/serve/lifecycle.py"
+  - "packages/stackemic/tests/unit/test_application_runtime_bounded_stop.py"
+commits:
+  - "24789626"
+---
+When a second SIGTERM or SIGINT arrived while the runtime handled the first one, the process could wait for itself and never end. The first signal now always starts the graceful stop, and the second one always ends it at once.
