@@ -90,7 +90,7 @@
     "client",
     "sdk"
   ],
-  "author": "Stackemic Team",
+  "author": "Lunistic Labs",
   "license": "MPL-2.0",
   "dependencies": {
     "@cfworker/json-schema": "4.1.6",

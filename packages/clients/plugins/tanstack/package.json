@@ -19,7 +19,7 @@
     "test:watch": "vitest"
   },
   "keywords": ["stackemic", "tanstack", "react-query", "client", "plugin"],
-  "author": "Stackemic Team",
+  "author": "Lunistic Labs",
   "license": "MPL-2.0",
   "peerDependencies": {
     "@stackemic/typescript": "0.3.0",

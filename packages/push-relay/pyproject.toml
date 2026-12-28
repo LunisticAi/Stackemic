@@ -7,7 +7,7 @@ name = "stackemic-push-relay"
 version = "0.3.0"
 description = "Reference push relay for Stackemic networks: APNs, FCM and Web Push"
 readme = "README.md"
-authors = [{ name = "Stackemic Team" }]
+authors = [{ name = "Lunistic Labs" }]
 license = "MPL-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"

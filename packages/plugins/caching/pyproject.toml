@@ -7,7 +7,7 @@ name = "stackemic-caching"
 version = "0.3.0"
 description = "Caching plugin for Stackemic applications"
 readme = "README.md"
-authors = [{ name = "Stackemic Team" }]
+authors = [{ name = "Lunistic Labs" }]
 license = "MPL-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"

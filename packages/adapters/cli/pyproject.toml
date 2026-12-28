@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stackemic-cli"
 version = "0.3.0"
-description = "Stackemic CLI adapter -- expose your Stackemic app through a CLI interface"
+description = "Command-line interface for Stackemic applications"
 readme = "README.md"
-authors = [{ name = "Stackemic Team" }]
+authors = [{ name = "Lunistic Labs" }]
 license = "MPL-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"

@@ -5,7 +5,7 @@
   "private": false,
   "publisher": "stackemic",
   "description": "Stackemic language-aware VS Code extension",
-  "author": "Stackemic Team",
+  "author": "Lunistic Labs",
   "license": "MPL-2.0",
   "icon": "media/icon.png",
   "categories": [

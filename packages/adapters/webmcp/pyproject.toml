@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stackemic-webmcp"
 version = "0.3.0"
-description = "WebMCP client-surface integration for Stackemic applications"
+description = "WebMCP tools in the browser for Stackemic applications"
 readme = "README.md"
-authors = [{ name = "Stackemic Team" }]
+authors = [{ name = "Lunistic Labs" }]
 license = "MPL-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"

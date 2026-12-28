@@ -3,7 +3,7 @@
   "version": "0.1.0+codex.20260823140855",
   "description": "Run Stackemic analyzer diagnostics after Codex edits Python files.",
   "author": {
-    "name": "Stackemic Team"
+    "name": "Lunistic Labs"
   },
   "homepage": "https://github.com/LunisticAi/Stackemic",
   "repository": "https://github.com/LunisticAi/Stackemic",
@@ -20,7 +20,7 @@
     "displayName": "Stackemic Codex",
     "shortDescription": "Bubble Stackemic diagnostics after Codex edits",
     "longDescription": "Stackemic Codex runs the Stackemic analyzer after Python file edits and feeds diagnostics back into the Codex thread.",
-    "developerName": "Stackemic Team",
+    "developerName": "Lunistic Labs",
     "category": "Developer Tools",
     "capabilities": [
       "Hooks",

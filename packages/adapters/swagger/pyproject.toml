@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stackemic-swagger"
 version = "0.3.0"
-description = "Swagger UI adapter for Stackemic runtime OpenAPI surfaces"
+description = "Swagger UI for the HTTP API of Stackemic applications"
 readme = "README.md"
-authors = [{ name = "Stackemic Team" }]
+authors = [{ name = "Lunistic Labs" }]
 # MPL-2.0 for the adapter, Apache-2.0 for the Swagger UI files in src/assets.
 license = "MPL-2.0 AND Apache-2.0"
 license-files = ["LICENSE", "src/assets/LICENSE", "src/assets/NOTICE"]

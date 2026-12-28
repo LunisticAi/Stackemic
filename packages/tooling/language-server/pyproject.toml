@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stackemic-lsp"
 version = "0.3.0"
-description = "Stackemic language server"
+description = "Language server for Stackemic projects in code editors"
 readme = "README.md"
-authors = [{ name = "Stackemic Team" }]
+authors = [{ name = "Lunistic Labs" }]
 license = "MPL-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"

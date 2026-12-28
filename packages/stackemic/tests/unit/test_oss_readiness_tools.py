@@ -32,7 +32,7 @@ def _valid_project_metadata() -> dict[str, object]:
         "description": "Example Stackemic package",
         "readme": "README.md",
         "requires-python": ">=3.11",
-        "authors": [{"name": "Stackemic Team"}],
+        "authors": [{"name": "Lunistic Labs"}],
         "license": "MPL-2.0",
         "license-files": ["LICENSE"],
         "classifiers": [
