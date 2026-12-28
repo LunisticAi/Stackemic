@@ -2967,6 +2967,26 @@ def test_spawn_service_prepares_private_log(
         assert stat.S_IMODE((client.home / "service.log").stat().st_mode) == 0o600
 
 
+def test_windows_runtime_starts_with_a_path_that_has_no_system_folders(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("SYSTEMROOT", r"D:\Windows")
+    monkeypatch.setattr(detached_service.subprocess, "CREATE_NO_WINDOW", 0, raising=False)
+    programs: list[str] = []
+    monkeypatch.setattr(
+        detached_service.subprocess,
+        "run",
+        lambda args, **_options: programs.append(args[0]) or SimpleNamespace(returncode=0),
+    )
+
+    detached_service._spawn_windows("shop", _RUNTIME_A)
+
+    assert programs == [r"D:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"]
+
+
 def test_detached_service_launcher_orphans_persistent_runtime(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -2991,8 +3011,8 @@ def test_detached_service_launcher_orphans_persistent_runtime(
     assert len(launches) == 1
     args, options = launches[0]
     if sys.platform == "win32":
-        assert args[:5] == [
-            "powershell.exe",
+        assert Path(args[0]).is_file()
+        assert args[1:5] == [
             "-NoProfile",
             "-NonInteractive",
             "-WindowStyle",

@@ -9,7 +9,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Sequence
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 DETACH_SIGNAL_ENVIRONMENT_KEY = "STACKEMIC_RUNTIME_DETACH_SIGNAL_FD"
 
@@ -43,6 +43,12 @@ def _service_argv(app_name: str, startup_attempt_id: str) -> list[str]:
     return ["--app", app_name, "--startup-attempt", startup_attempt_id]
 
 
+def _windows_powershell() -> str:
+    """The full path: a caller such as an agent can pass a ``PATH`` without the system folders."""
+    root = PureWindowsPath(os.environ.get("SYSTEMROOT", r"C:\Windows"))
+    return str(root / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe")
+
+
 def _spawn_windows(app_name: str, startup_attempt_id: str) -> None:
     cwd = Path.cwd()
     descriptor = cwd / f".detached-runtime-{startup_attempt_id}.json"
@@ -66,7 +72,7 @@ def _spawn_windows(app_name: str, startup_attempt_id: str) -> None:
     encoded_broker = base64.b64encode(_WINDOWS_WMI_BROKER.encode("utf-16-le")).decode("ascii")
     completed = subprocess.run(
         [
-            "powershell.exe",
+            _windows_powershell(),
             "-NoProfile",
             "-NonInteractive",
             "-WindowStyle",
