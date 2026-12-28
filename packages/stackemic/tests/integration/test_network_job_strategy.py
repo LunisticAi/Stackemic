@@ -95,6 +95,7 @@ def cluster(
                 **(networks[index] if networks else {}),
             },
             max_concurrent_jobs=slots,
+            lease_seconds=10.0,
         )
         for index, load in enumerate(loads)
     ]

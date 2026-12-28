@@ -176,4 +176,5 @@ def test_redaction_is_linear_on_long_lines(line: str) -> None:
     redact(line)
     elapsed = time.perf_counter() - started
 
-    assert elapsed < 0.5
+    # Quadratic work takes minutes here; a slow runner with coverage needs almost a second.
+    assert elapsed < 5

@@ -254,12 +254,23 @@ class Admission:
         return [outcome for _offer, outcome in self.releases]
 
 
-def admitting_cluster(tmp_path, admissions, labels=None, jobs=None):
-    """An origin and one runner per admission; ``labels`` and ``jobs`` configure the runners."""
+def admitting_cluster(tmp_path, admissions, labels=None, jobs=None, claim_lease_seconds=10.0):
+    """An origin and one runner per admission; ``labels`` and ``jobs`` configure the runners.
+
+    The leases are long: on a loaded machine, a short one expires and the job correctly runs again.
+    """
 
     local = LocalNetwork()
     seed = new_network_seed()
-    origin = node(tmp_path, "origin", local, seed, roles=("client",), routes=True)
+    origin = node(
+        tmp_path,
+        "origin",
+        local,
+        seed,
+        roles=("client",),
+        routes=True,
+        network={"claim_lease_seconds": claim_lease_seconds},
+    )
     pool = [
         node(
             tmp_path,
@@ -272,7 +283,7 @@ def admitting_cluster(tmp_path, admissions, labels=None, jobs=None):
                 "admission": admission,
                 "labels": (labels or {}).get(index, ()),
             },
-            **{"max_concurrent_jobs": 1, **(jobs or {})},
+            **{"max_concurrent_jobs": 1, "lease_seconds": 10.0, **(jobs or {})},
         )
         for index, admission in enumerate(admissions)
     ]
@@ -453,7 +464,9 @@ async def test_two_workers_that_see_one_offer_admit_and_release_it_once(tmp_path
 
 async def test_a_lost_claim_releases_as_lost(tmp_path):
     admission = Admission()
-    local, origin, (runner,) = admitting_cluster(tmp_path, [admission])
+    local, origin, (runner,) = admitting_cluster(
+        tmp_path, [admission], jobs={"lease_seconds": 1.0}, claim_lease_seconds=0.5
+    )
     async with running(origin, runner):
         await connected(origin, [runner])
         GATES["lost"] = asyncio.Event()
