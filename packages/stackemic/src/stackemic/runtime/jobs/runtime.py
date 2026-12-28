@@ -141,6 +141,7 @@ class JobRuntime:
             node_id=None,
             live=getattr(app, "live", None),
         )
+        self._store.on_committed = self._wake_for_committed
         self._registry_cache: JobOperationRegistry | None = None
         self._state = JobRuntimeState.NEW
         self._wake_event: asyncio.Event | None = None
@@ -490,8 +491,8 @@ class JobRuntime:
             framework=framework,
         )
         if parent is None:
+            # The workers wake after the caller commits the job: before, they cannot see it.
             self._activate_from_enqueue(scope)
-            self._wake()
         else:
             # The workers wake after the boundary commits the child.
             parent.note_child_enqueued()
@@ -512,7 +513,7 @@ class JobRuntime:
 
         self._relay = send
         self._lazy = lazy
-        self._store.on_committed = lambda: send("jobs.wake")
+        self._store.on_committed = lambda _states: send("jobs.wake")
 
     def wake_for_worker(self) -> None:
         """Wake for a job that a worker committed. Safe to call from any thread."""
@@ -1164,6 +1165,10 @@ class JobRuntime:
                 max(0.0, lease_before - renewed_at),
                 _renewal_cause(loop_lag, renewed_at - started, boundary_open),
             )
+
+    def _wake_for_committed(self, states: frozenset[str]) -> None:
+        if "pending" in states:
+            self._wake()
 
     def _wake(self) -> None:
         event = self._wake_event

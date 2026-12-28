@@ -53,6 +53,9 @@ class PipelineProbe(Stack(BaseModel)):
             idempotency_key=key,
             max_attempts=2,
         )
+        if _mode == "slow_request":
+            # The workers look for work now, before this request commits the job.
+            time.sleep(0.3)
         return {"job_id": handle.id}
 
     @job
@@ -81,7 +84,18 @@ class PipelineProbe(Stack(BaseModel)):
             except RuntimeError as exc:
                 _errors.append(str(exc))
         async with self.job.checkpoint("captured", {"name": name}) as checkpoint:
-            if _mode in {"checkpoint", "rollback", "retry", "lease", "hold"} and checkpoint.apply:
+            if (
+                _mode
+                in {
+                    "checkpoint",
+                    "rollback",
+                    "retry",
+                    "lease",
+                    "hold",
+                    "slow_request",
+                }
+                and checkpoint.apply
+            ):
                 Session.query(PipelineProbe).filter_by(name=name).one().stage = "captured"
                 _enqueue_process(self, name)
             if _mode == "unguarded":
@@ -304,6 +318,23 @@ def test_an_enqueue_in_a_replayed_boundary_asks_for_the_apply_guard(tmp_path: Pa
 async def _drain_after_start(app: Stackemic, *, runs: int) -> None:
     await _start(app)
     await _drain(app, runs=runs)
+
+
+@pytest.mark.integration
+def test_the_request_commit_wakes_the_workers_for_the_job(tmp_path: Path) -> None:
+    global _mode
+    _mode = "slow_request"
+    app = _app(tmp_path, poll_interval_seconds=30)
+
+    async def run() -> None:
+        async with build_lifespan_context(app)(app.app):
+            await app.astack(PipelineProbe).start(name="alpha", key="capture:alpha")
+            deadline = time.monotonic() + 5
+            while _stage(app) != "processed" and time.monotonic() < deadline:
+                await asyncio.sleep(0.02)
+
+    asyncio.run(run())
+    assert _stage(app) == "processed"
 
 
 @pytest.mark.integration

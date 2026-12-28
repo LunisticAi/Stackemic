@@ -224,7 +224,8 @@ class JobStore:
         self._session_factory = session_factory
         self._busy_timeout_ms = max(1, round(sqlite_busy_timeout_seconds * 1000))
         self._live = live
-        self.on_committed: Callable[[], None] | None = None
+        # Called after each commit that changed jobs, with the new states of those jobs.
+        self.on_committed: Callable[[frozenset[str]], None] | None = None
         if live is not None:
             # Each job state write notes its change in the session. The commit of that session,
             # whoever owns it, publishes the notes; a rollback drops them.
@@ -241,7 +242,7 @@ class JobStore:
                     "jobs", key=job_id, data={"state": state, "operation": operation}
                 )
         if self.on_committed is not None:
-            self.on_committed()
+            self.on_committed(frozenset(state for _job_id, state, _operation in changes))
 
     @staticmethod
     def _drop_noted(session: Any) -> None:
