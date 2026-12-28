@@ -51,7 +51,7 @@ validate ──▶ reservation: draft GitHub Release from the release notes
 ## Cut a release
 
 1. For a minor or major release, check that `make release-sync` updated the bounded internal dependency ranges and `uv.lock`.
-2. Tag only when every gate passes: version, lock, metadata, Python, TypeScript, DevTools, VS Code, container, and security.
+2. Tag only when every gate passes: version, lock, metadata, Python, TypeScript, DevTools, VS Code, container, and security. The CI of `main` runs only a part of them. Start `reusable-validate.yml`, `container-baseline.yml`, `warnings.yml`, `codeql.yml`, and `dependency-governance.yml` by hand on that commit.
 3. Create the tag `v<version>` on the validated commit of `main`.
 4. Watch the run. If it fails, follow [Release recovery](03-release-recovery.md).
 
