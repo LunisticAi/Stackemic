@@ -1,0 +1,18 @@
+---
+title: "A Factory refresh runs the new MCP tool with FastMCP 4.2.11"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "a894d207"
+group: "g1"
+templates: []
+sources:
+  - "packages/adapters/fastmcp/src/runtime/entrypoints.py"
+  - "packages/adapters/fastmcp/src/runtime/refresh.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_factory_refresh.py"
+commits:
+  - "594710d5"
+---
+With FastMCP 4.2.11, a client could list the refreshed tool and still get the result of the old one. The refresh now replaces every index that FastMCP keeps, so a tool runs the code that the server lists.

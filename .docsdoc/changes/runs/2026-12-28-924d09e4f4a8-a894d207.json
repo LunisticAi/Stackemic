@@ -1,0 +1,217 @@
+{
+  "base": "1adce3e99c87af393a2f1260fda5dca6ec8435c4",
+  "baseline": false,
+  "confirmed_templates": {
+    "developer/03-operations/01-ci": "The page already names the new uv version; it changed together with the source.",
+    "developer/03-operations/02-releasing": "The page already names the new uv version; it changed together with the source.",
+    "user/01-start/02-global-tools": "The page already names the new uv version; it changed together with the source."
+  },
+  "covered_commits": [
+    "1cd08231a96ba3eddcfe61bbb44f932fc329463c",
+    "594710d51b10e4ac1036f5cbfd1558a6303adc43",
+    "924d09e4f4a8c38c8b8ccd4cb0cbca78a9b69e30",
+    "c69dbdf78aa915bb4e00dca98bf4dbfc71dcb381",
+    "d4a58dac13471d8afb6bbd40da030fb21355080a",
+    "d77f2c4a0d242d8be1c204d301a40ff10e2b31e1",
+    "fdbbef7634ed20dbdb0ec2a34191cfe1100e8969"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    ".github/workflows/ci.yml": "sha256:66260ff256db43d1da9eb7cf44ded2f7eb7e82baf718b39d1b82d3f34606addf",
+    ".github/workflows/codeql.yml": "sha256:95406f1100362ff81c7c3db2ce456c61d47148d47ba49b9c813c855c5549f4b5",
+    ".github/workflows/dependency-governance.yml": "sha256:d78dad92b8e99e646479db4588170ae88a9247a257fff3caa883c797657ddf88",
+    ".github/workflows/dependency-refresh.yml": "sha256:e84ef96e74a547e20e858fc7cd5ce5aa9406d329932d851e0dbd86156aa4510a",
+    ".github/workflows/matrix-tests.yml": "sha256:a423cfae911f707b906ec8aaa61108cfdba5c3a899631191bbb3129f254064a6",
+    ".github/workflows/release.yml": "sha256:ad6a3cf1c89b2f45aa6786bd474f08b63f8b5fdfe85bf1c2ab2e737ac6d49e0d",
+    ".github/workflows/reusable-validate.yml": "sha256:65d62740ae1b7e2bd8cde948be80744aba559f50a887457431ecf008d1bebc7b",
+    ".github/workflows/router-openapi.yml": "sha256:56dd618b704f6b5b2e4d4ce4ca943f1b3a71ef52995e40bcf4ae60e3b8b011e4",
+    ".github/workflows/warnings.yml": "sha256:a9055644a29b7005b616d7611e1ac423f47ac87bcb769d892add5c01fabc3693",
+    "deploy/Dockerfile": "sha256:704b94267d52f9cc99d03b67d3458fee01b1043dc8b23316adc87d439699c951",
+    "packages/adapters/fastmcp/src/runtime/entrypoints.py": "sha256:3e4da76b6d263ca4285b267edc16c42a12e418d18d3640f75d8c9fb882da1a45",
+    "packages/adapters/fastmcp/src/runtime/refresh.py": "sha256:d310e4e44eabfa77c69954b3163d8d9785343afafbbd070e7bc1e6ab1f37e544",
+    "packages/adapters/fastmcp/tests/test_fastmcp_factory_refresh.py": "sha256:d01f98751fb85e359d20f217dfa1ee27ddac1b75621be6b5ea8befb666636f18",
+    "packages/adapters/iroh/tests/e2e/docker/Dockerfile": "sha256:94b86af7a801ab28d66b35c6eac9b2177ba883d39a0a0625ff74b3ece5010e5d",
+    "packages/stackemic/src/stackemic/tooling/setup/requirements.py": "sha256:d6305b91b537a8efae0ab6bd9be2993014182eed2d8066c023f968119d191966",
+    "packages/stackemic/src/stackemic/tooling/toolbox/local_sources.py": "sha256:31218f433fb8d6019dc8fb5c684b7207597f6aa7d475f4ce27adf01b8161152b",
+    "packages/stackemic/tests/e2e/test_docs_tracker_browser.py": "sha256:5bef2e52ca3823b9c4d0e0077b57a755f1a949533b27a6ad96ac032baa85a36a",
+    "packages/stackemic/tests/integration/test_docs_learning_path.py": "sha256:4170b85fd31962dfbc15ddbbb2b2f1be0f67201c4853d7b140b4af5e5309e5bc",
+    "packages/stackemic/tests/integration/test_durable_job_lease_supervision.py": "sha256:b92c7259c55f7abf86fbbfb3837708b6d668b89cfa82d9c6c4dec56365476fed",
+    "packages/stackemic/tests/integration/test_network_scale.py": "sha256:e17285e3cd404b15984a910ac4caf6820d45263cbb05b161b04b56f2040971ff",
+    "packages/stackemic/tests/unit/test_adapter_toolbox_contract.py": "sha256:67c9c43a5efeb70aa2f21a8326d3d7f90613eb90235f21309c97e9877c3fd449",
+    "packages/stackemic/tests/unit/test_container_supply_chain_contract.py": "sha256:6fe2cfd17ef40664aeeeafede6df824bf7af1598f0bd0640a3f81a054b7f497c",
+    "packages/stackemic/tests/unit/test_dependency_refresh_workflow_contract.py": "sha256:81c79fda2142cb696aa9f268558fb48cb0f387abd102ada16127f3a367a77fc5",
+    "packages/stackemic/tests/unit/test_error_contract.py": "sha256:40270362410359bc3c9d161b1b4be265751cc417bb1c0a0d977d3fce137b79f8",
+    "packages/stackemic/tests/unit/test_release_hardening_contract.py": "sha256:cee885be33e0916a3f5afcdd8b7b682e5447f8c85b63fbe73efc0e55bbe840ab",
+    "packages/stackemic/tests/unit/test_repository_validation_client_build_contract.py": "sha256:a4b15c5c87ebd41dbc444aa951d0544b37f7608da5c7f44e273fe1eb15ff47fc"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "594710d51b10e4ac1036f5cbfd1558a6303adc43"
+      ],
+      "commits": [
+        "594710d5"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-factory-refresh-runs-the-new-mcp-tool-with-fastmcp-4-2-11.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/runtime/entrypoints.py",
+        "packages/adapters/fastmcp/src/runtime/refresh.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_factory_refresh.py"
+      ],
+      "title": "Run the new MCP tool after a Factory refresh with FastMCP 4.2.11"
+    },
+    {
+      "commit_shas": [
+        "fdbbef7634ed20dbdb0ec2a34191cfe1100e8969"
+      ],
+      "commits": [
+        "fdbbef76"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-install-an-application-that-depends-on-a-local-wheel.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/tooling/toolbox/local_sources.py",
+        "packages/stackemic/tests/unit/test_adapter_toolbox_contract.py"
+      ],
+      "title": "Install an application that depends on a local wheel"
+    },
+    {
+      "commit_shas": [
+        "1cd08231a96ba3eddcfe61bbb44f932fc329463c"
+      ],
+      "commits": [
+        "1cd08231"
+      ],
+      "id": "g3",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-the-application-installer-needs-uv-0-7-or-newer.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/tooling/setup/requirements.py"
+      ],
+      "title": "Require uv 0.7 for the application installer"
+    },
+    {
+      "commit_shas": [
+        "924d09e4f4a8c38c8b8ccd4cb0cbca78a9b69e30"
+      ],
+      "commits": [
+        "924d09e4"
+      ],
+      "id": "g4",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-ci-and-the-container-image-use-uv-0-13-6.mdx"
+      ],
+      "sources": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/codeql.yml",
+        ".github/workflows/dependency-governance.yml",
+        ".github/workflows/dependency-refresh.yml",
+        ".github/workflows/matrix-tests.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/reusable-validate.yml",
+        ".github/workflows/router-openapi.yml",
+        ".github/workflows/warnings.yml",
+        "deploy/Dockerfile",
+        "packages/adapters/iroh/tests/e2e/docker/Dockerfile",
+        "packages/stackemic/tests/unit/test_container_supply_chain_contract.py",
+        "packages/stackemic/tests/unit/test_dependency_refresh_workflow_contract.py",
+        "packages/stackemic/tests/unit/test_release_hardening_contract.py"
+      ],
+      "title": "Use uv 0.13.6 in CI and in the container image"
+    }
+  ],
+  "head": "924d09e4f4a8c38c8b8ccd4cb0cbca78a9b69e30",
+  "internal_commits": [
+    {
+      "commit": "d77f2c4a",
+      "commit_sha": "d77f2c4a0d242d8be1c204d301a40ff10e2b31e1",
+      "reason": "Only a test of the CI layout changed."
+    },
+    {
+      "commit": "d4a58dac",
+      "commit_sha": "d4a58dac13471d8afb6bbd40da030fb21355080a",
+      "reason": "Only the location of a browser test changed."
+    },
+    {
+      "commit": "c69dbdf7",
+      "commit_sha": "c69dbdf78aa915bb4e00dca98bf4dbfc71dcb381",
+      "reason": "Only the time limits of tests changed."
+    }
+  ],
+  "patch_ids": [
+    "patch:19f46638f367d7f10527627b12b44c6803e1c4bbcee3c12a728f1245c5dc2c85",
+    "patch:20e1e3864b8152da71dfaf996aa2868447610c0106ec96b7d2b18f261ce4b310",
+    "patch:48c6d32d42af85b34b94d8718d58c0d8c4f79eb289d0ed7e8489600307c2e21d",
+    "patch:6569aecaee1a21e8a3d5f29355cf6eb3dbf53827819a08df0e9446b96eeb5c11",
+    "patch:80940a50ab8a582e5740879ba11ae36a29135f56afcdc7f2d59f5fda908d4d50",
+    "patch:a909d66cae55a087f7ef9a7b0f61befb49307af58ba9dd10f579af4b3fd32f7a",
+    "patch:b8f6617a95f4322cef2804576dd82ce3bae59d0e9e33bd578e63ee95e246aee2",
+    "patch:e78f262fda6e6994d1a4f79880d8aebb254b48afb6dd486dc8cb0917b1696150"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-operations/01-ci": "confirmed",
+    "developer/03-operations/02-releasing": "confirmed",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "developer/03-operations/07-global-tool-setup": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/02-global-tools": "confirmed",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/04-mcp": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/03-fastmcp": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/08-iroh": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

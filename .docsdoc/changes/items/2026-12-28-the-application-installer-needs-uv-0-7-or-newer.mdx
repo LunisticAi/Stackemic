@@ -1,0 +1,17 @@
+---
+title: "The application installer needs uv 0.7 or newer"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "a894d207"
+group: "g3"
+templates:
+  - "user/01-start/02-global-tools"
+sources:
+  - "packages/stackemic/src/stackemic/tooling/setup/requirements.py"
+commits:
+  - "1cd08231"
+---
+`stackemic setup` accepted uv 0.5, but the installer uses an option that this version does not have. Setup now asks for uv 0.7 or newer.

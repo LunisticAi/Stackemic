@@ -6,7 +6,7 @@ the changes. Your projects keep their own packages ([Install Stackemic](01-insta
 
 ## Run the setup
 
-You need [`uv`](https://docs.astral.sh/uv/getting-started/installation/) 0.5 or newer. Then run:
+You need [`uv`](https://docs.astral.sh/uv/getting-started/installation/) 0.7 or newer. Then run:
 
 ```bash
 uvx -q stackemic setup

@@ -1,0 +1,17 @@
+---
+title: "Install an application that depends on a local wheel"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "a894d207"
+group: "g2"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/tooling/toolbox/local_sources.py"
+  - "packages/stackemic/tests/unit/test_adapter_toolbox_contract.py"
+commits:
+  - "fdbbef76"
+---
+`stackemic tool install` stopped with "has no pyproject.toml" when the lock file named a local wheel by a relative path. It now installs that wheel.

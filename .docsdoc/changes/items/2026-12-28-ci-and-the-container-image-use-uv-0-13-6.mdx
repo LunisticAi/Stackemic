@@ -1,0 +1,31 @@
+---
+title: "CI and the container image use uv 0.13.6"
+category: changed
+audience: developer
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "a894d207"
+group: "g4"
+templates:
+  - "developer/03-operations/01-ci"
+  - "developer/03-operations/02-releasing"
+sources:
+  - ".github/workflows/ci.yml"
+  - ".github/workflows/codeql.yml"
+  - ".github/workflows/dependency-governance.yml"
+  - ".github/workflows/dependency-refresh.yml"
+  - ".github/workflows/matrix-tests.yml"
+  - ".github/workflows/release.yml"
+  - ".github/workflows/reusable-validate.yml"
+  - ".github/workflows/router-openapi.yml"
+  - ".github/workflows/warnings.yml"
+  - "deploy/Dockerfile"
+  - "packages/adapters/iroh/tests/e2e/docker/Dockerfile"
+  - "packages/stackemic/tests/unit/test_container_supply_chain_contract.py"
+  - "packages/stackemic/tests/unit/test_dependency_refresh_workflow_contract.py"
+  - "packages/stackemic/tests/unit/test_release_hardening_contract.py"
+commits:
+  - "924d09e4"
+---
+The earlier pin, uv 0.8.13, installed a release candidate of Python 3.14 that pydantic does not support. The validation workflow also installs the browser before the end-to-end tests.
