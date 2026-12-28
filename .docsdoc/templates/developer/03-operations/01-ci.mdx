@@ -75,7 +75,7 @@ Files are in `.github/workflows`. "Weekly" is a Monday schedule; "manual" is `wo
 | File | Starts on | What it checks or does |
 | --- | --- | --- |
 | `ci.yml` | push and PR to `main` | Lint, format, and types. No tests |
-| `reusable-validate.yml` and `container-baseline.yml` | release | Full validation and the production image |
+| `reusable-validate.yml` and `container-baseline.yml` | manual, release | Full validation and the production image |
 | `warnings.yml` | manual, release | Tests with `-W error` on Python 3.11, without `benchmark` and `e2e` |
 | `router-openapi.yml` | manual | Builds the router cache and OpenAPI file of `examples/minimal_app` |
 | `benchmarks.yml` | manual | Benchmarks against `baseline.json` |
