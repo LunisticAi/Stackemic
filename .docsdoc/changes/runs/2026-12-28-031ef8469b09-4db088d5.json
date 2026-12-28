@@ -1,0 +1,191 @@
+{
+  "base": "1adce3e99c87af393a2f1260fda5dca6ec8435c4",
+  "baseline": false,
+  "confirmed_templates": {
+    "developer/03-operations/01-ci": "The page was edited together with the workflow change and describes the parts and the coverage job."
+  },
+  "covered_commits": [
+    "031ef8469b0904c1b5cbbe0eb6e7aa0364bf343c",
+    "18f7579398976e84cb74d210fd990015563d741b",
+    "27706bb1b725d15a03e4239481d8224877d6d9d6",
+    "2cdd4507c2351eb52008849b455a0135d691e33d",
+    "7426aeefaec1bd11883e5b00fb83285887bb4fc1",
+    "930754435b6726d10fc772d6d5d653772cbb88b0",
+    "de14f66fb321b13c45bf6704d06e46763e9aaeb6"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    ".github/dependency-license-overrides.json": "sha256:5f215ef9c0c55a8f9c527726469d59c8b65c00358e9b4d7db41a63b4935f2ee7",
+    ".github/workflows/container-baseline.yml": "sha256:2a9a63a451d743bba2c943d5e14542839e1bdfd091d7be8972da9477314b9439",
+    ".github/workflows/release.yml": "sha256:9c6a433cccca9750db5652162b6737f5833670efc7a202e333a8d0555cda7df6",
+    ".github/workflows/reusable-validate.yml": "sha256:5e01f7d551f3798621e6a94beffe0932fac4f97bccb140f92b806fc3bda2e94b",
+    ".github/workflows/warnings.yml": "sha256:68bc6ef4422c21aff6d61e26841f32387c0479c3df573cfde0c3462c8a9053e0",
+    "packages/adapters/fastmcp/tests/test_fastmcp_launcher_footprint.py": "sha256:656ccceac0c9bf903f4af8c5c875c3f0a61cffc3a5972199d54173e6ef621354",
+    "packages/adapters/fastmcp/tests/test_fastmcp_native_loader.py": "sha256:1174a9347aa76db645660f3ac02dd07c2a123b50e3b4f5f099e0c5fa78113031",
+    "packages/apps/devtools/tests/package-runtime.test.ts": "sha256:3787f1729193a1d0bc2012a319354de4b2da1dee47396f2f2653e8442ff33afc",
+    "packages/clients/typescript/src/plugins/vite.ts": "sha256:0bc5072903dc0267fcba5e1e72cde20a5c847830d701839f1555e82edd4dbcfb",
+    "packages/stackemic/src/stackemic/runtime/application_service/artifact.py": "sha256:7a326cd015756f6844e402022322965035301b0d73ac7fbbdefafad4c0e73c23",
+    "packages/stackemic/tests/e2e/test_windows_default_cache_vite.py": "sha256:a86f61daccc4c0078a13040d9316a5f32baab4df524aa443729ad20fe5f15c5c",
+    "packages/stackemic/tests/unit/test_application_runtime_execution_identity.py": "sha256:3b1d84bb877611b159907040d06fc49bdd3189027af98d2550eb4f0759d84419",
+    "packages/stackemic/tests/unit/test_application_runtime_hardening.py": "sha256:07bb3a41d4fbd6462132d06194db01484422b81091796363c0bd05d65d5e9cc7",
+    "packages/stackemic/tests/unit/test_container_supply_chain_contract.py": "sha256:c073242e3aaeec1efa9107509e879e11946d91e45c8101b39d3895d95cf6352d",
+    "packages/stackemic/tests/unit/test_python_test_tree_contract.py": "sha256:9a8dbeff763b02bd20ba39ff457256787dc4b5c7e2f8b76a2cb4aace37717803",
+    "packages/stackemic/tests/unit/test_release_workflow_contract.py": "sha256:8fcb9d0d764bdd0410b6256dbdbe6afe21c1a15e6d4affbb451104d2c7b65f88",
+    "packages/stackemic/tests/unit/test_repository_contracts.py": "sha256:aba934dd6276bf0c816cf1b5c5e371b2d5807b903a6fc911e0cc9f2a86239b5c",
+    "packages/stackemic/tests/unit/test_test_parts.py": "sha256:35c7a1868a55ce4d5b016f99c71f1ab82cca36918001a583e1b8ad02640ddcbe",
+    "packages/stackemic/tests/unit/test_workflow_hardening_contract.py": "sha256:878eb49c42ec4ef02db5f4a67ac6c202df82b08f3f60601ab4d31d28650dbf0c",
+    "tools/no_legacy_guard.sh": "sha256:33f72ad5a0c08fa7ed49132fe8432ce0d68fcbe2ab24e2beb17864b41fec71b4",
+    "tools/run_docsdoc_local.py": "sha256:095259828d58eb45c6d9170482864a2870beadec1af2150ee3fdc6fa91b0b83e",
+    "tools/test_parts.py": "sha256:94ca3a3ceab8c74521ed7df3726b1ebc945741a3877b80deb60196d846e6df9b"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "27706bb1b725d15a03e4239481d8224877d6d9d6"
+      ],
+      "commits": [
+        "27706bb1"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-windows-service-stays-active-when-a-command-runs.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/application_service/artifact.py",
+        "packages/stackemic/tests/unit/test_application_runtime_execution_identity.py"
+      ],
+      "title": "A Windows service stays active when a command runs"
+    },
+    {
+      "commit_shas": [
+        "031ef8469b0904c1b5cbbe0eb6e7aa0364bf343c",
+        "2cdd4507c2351eb52008849b455a0135d691e33d"
+      ],
+      "commits": [
+        "031ef846",
+        "2cdd4507"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-ci-runs-the-test-suite-in-six-parts.mdx"
+      ],
+      "sources": [
+        ".github/workflows/container-baseline.yml",
+        ".github/workflows/reusable-validate.yml",
+        ".github/workflows/warnings.yml",
+        "packages/adapters/fastmcp/tests/test_fastmcp_native_loader.py",
+        "packages/stackemic/tests/unit/test_container_supply_chain_contract.py",
+        "packages/stackemic/tests/unit/test_python_test_tree_contract.py",
+        "packages/stackemic/tests/unit/test_release_workflow_contract.py",
+        "packages/stackemic/tests/unit/test_repository_contracts.py",
+        "packages/stackemic/tests/unit/test_test_parts.py",
+        "packages/stackemic/tests/unit/test_workflow_hardening_contract.py",
+        "tools/test_parts.py"
+      ],
+      "title": "CI runs the test suite in parts, and the release checks start by hand"
+    }
+  ],
+  "head": "031ef8469b0904c1b5cbbe0eb6e7aa0364bf343c",
+  "internal_commits": [
+    {
+      "commit": "18f75793",
+      "commit_sha": "18f7579398976e84cb74d210fd990015563d741b",
+      "reason": "Corrects steps of the release workflow and tools; nothing that a user or developer calls changes."
+    },
+    {
+      "commit": "93075443",
+      "commit_sha": "930754435b6726d10fc772d6d5d653772cbb88b0",
+      "reason": "Test settings and one license record."
+    },
+    {
+      "commit": "de14f66f",
+      "commit_sha": "de14f66fb321b13c45bf6704d06e46763e9aaeb6",
+      "reason": "A test measures the same limit in another way."
+    },
+    {
+      "commit": "7426aeef",
+      "commit_sha": "7426aeefaec1bd11883e5b00fb83285887bb4fc1",
+      "reason": "Test corrections for Windows."
+    }
+  ],
+  "patch_ids": [
+    "patch:13f06cb1c2f07cfe3607712d87abff737c3195292a4081939fbfc67d4eb1b0c6",
+    "patch:33487c2097412fd632b6b435074614f597e64afa00aadf9aa49768a2f8eb413e",
+    "patch:55081f4efc3c2bc66af62da46e0ebd5b884e606f669563da6d87914d417759b2",
+    "patch:65096f6d4af5471ba94579de0932dcb63e193993b15916531e48ef994817c64f",
+    "patch:74af8f51d369790455526da5c9f90182bb062e9b71386788a1a65a16cc1aac85",
+    "patch:8118766052b1649f08137767eb8d77bb5ff0fe1975f552f49769021289be8e44",
+    "patch:ad2e9d855fe2f2132edbd6c7f3f51320fe3fb4a8830d74c09b0f0f504b7c2479",
+    "patch:e0bd583e8d2c9d12ab37c766cdb4a621e4276d93500cef0c59e1b60e92dadb64",
+    "patch:f52aae380c9b84fa5e4f9b5411b4c03f5667526ead470bac326bb4a6224fcb88"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "confirmed",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/docsdoc-dispatch": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/04-mcp": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/03-fastmcp": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

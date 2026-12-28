@@ -1,0 +1,17 @@
+---
+title: "A Windows service stays active when a command runs"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "4db088d5"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/application_service/artifact.py"
+  - "packages/stackemic/tests/unit/test_application_runtime_execution_identity.py"
+commits:
+  - "27706bb1"
+---
+On Windows, an application that is installed as a service keeps its runtime when you run one of its commands. Before, the first command stopped the healthy runtime, and the service did not start it again.

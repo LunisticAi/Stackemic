@@ -1,0 +1,28 @@
+---
+title: "CI runs the test suite in six parts"
+category: changed
+audience: developer
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "4db088d5"
+group: "g2"
+templates:
+  - "developer/03-operations/01-ci"
+sources:
+  - ".github/workflows/container-baseline.yml"
+  - ".github/workflows/reusable-validate.yml"
+  - ".github/workflows/warnings.yml"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_native_loader.py"
+  - "packages/stackemic/tests/unit/test_container_supply_chain_contract.py"
+  - "packages/stackemic/tests/unit/test_python_test_tree_contract.py"
+  - "packages/stackemic/tests/unit/test_release_workflow_contract.py"
+  - "packages/stackemic/tests/unit/test_repository_contracts.py"
+  - "packages/stackemic/tests/unit/test_test_parts.py"
+  - "packages/stackemic/tests/unit/test_workflow_hardening_contract.py"
+  - "tools/test_parts.py"
+commits:
+  - "031ef846"
+  - "2cdd4507"
+---
+The validation workflow and the warnings workflow divide the test files over six machines per Python version, and one job combines the coverage. Run one part yourself with `python -m pytest --part 2/6`. You can start each release check by hand before you push a tag.
