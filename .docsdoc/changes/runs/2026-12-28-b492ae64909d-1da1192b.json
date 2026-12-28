@@ -1,0 +1,73 @@
+{
+  "base": "005273552f966e191bf95160ff5ab8be6c2d5b20",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "b492ae64909de37bbe2f3bff1d3a117084613a18"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/plugins/auth/src/providers/README.md": "sha256:d7bb9bc838eb6bfc209060e4449eff0e3a3212b3bc6140d9e90a2ebe82653a68",
+    "packages/stackemic/tests/unit/test_auth_docs_contract.py": "sha256:c7d672e0490ce6df0c9ac8a80901f65f881bdcff425679bf59c8a71b5540c631",
+    "packages/stackemic/tests/unit/test_dependency_manifest_contract.py": "sha256:eb72f75140d776256194e1714b858ae5974d5df7117ef23f824a6f522592af4c"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "b492ae64909de37bbe2f3bff1d3a117084613a18"
+      ],
+      "commits": [
+        "b492ae64"
+      ],
+      "id": "g1",
+      "internal_reason": "Wording of the pages for changes that already have change items, and the tests of that wording.",
+      "items": [],
+      "sources": [
+        "packages/plugins/auth/src/providers/README.md",
+        "packages/stackemic/tests/unit/test_auth_docs_contract.py",
+        "packages/stackemic/tests/unit/test_dependency_manifest_contract.py"
+      ],
+      "title": "docs: state the credential and key storage rules on the security page"
+    }
+  ],
+  "head": "b492ae64909de37bbe2f3bff1d3a117084613a18",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:a425f0364f2762569ccf0686630427817e38d6df2bd2c892a887c8fd9815fd5a",
+    "patch:df0d9a46b119d7d02368562cc6f8ac9d58b3eb6c4c23e6d0097152a3f55df76a"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/06-remote-mcp": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/07-plugins/02-auth": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}
