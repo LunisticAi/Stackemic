@@ -175,6 +175,8 @@ _ROOT_OWNED_UNSET: dict[str, tuple[Any, ...]] = {
     "seeds": (None,),
     "seed_on_startup": (False,),
     "seed_profile": ("default",),
+    "public_origin": (None,),
+    "allowed_hosts": ((),),
     "jobs": (None,),
     "network": (None,),
     "files": (None,),
@@ -476,6 +478,7 @@ def mount_preserved_applications(instance: Any) -> None:
         existing_paths.add(mount_path)
         child_lifespans.append((child_target, child_lifespan))
         mount(mount_path, child_target)
+        child._preserving_parent = (instance, mount_path)
 
     @asynccontextmanager
     async def _combined_lifespan(app: Any) -> AsyncIterator[None]:
