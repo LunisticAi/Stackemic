@@ -20,6 +20,7 @@ from stackemic.adapters.starlette import StarletteAdapter
 from stackemic.plugins.sdk import PluginContribution
 from stackemic.tooling.testing.helpers import testing_database_for
 from stackemic.websocket import WEBSOCKET, WebSocketConnection
+from starlette.routing import Match
 from typer.testing import CliRunner
 
 
@@ -1995,3 +1996,16 @@ async def test_server_records_initialized_sessions() -> None:
     async with Client(built.server, mode="legacy") as client:
         await client.ping()
         assert len(built.sessions._sessions) == 1
+
+
+def test_default_transports_reach_the_sse_app() -> None:
+    api, _ = _app("mcp-sse-mount")
+    api.fastmcp.server("special", transports=("streamable-http", "sse"))
+
+    def mounted_at(path: str) -> str:
+        scope = {"type": "http", "method": "GET", "path": path, "root_path": "", "headers": []}
+        return next(route.path for route in api.app.routes if route.matches(scope)[0] is Match.FULL)
+
+    assert mounted_at("/mcp/special/sse") == "/mcp/special/sse"
+    assert mounted_at("/mcp/special/sse/messages/") == "/mcp/special/sse"
+    assert mounted_at("/mcp/special") == "/mcp/special"

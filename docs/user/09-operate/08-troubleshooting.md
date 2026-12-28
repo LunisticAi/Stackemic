@@ -475,6 +475,19 @@ None
 Nothing was written. Send the field where the error says, as JSON. Keep submitted
 secrets out of your logs.
 
+### 401 and 421 on a public address
+
+
+
+| Answer | Why |
+| --- | --- |
+| `401` from `/mcp/<server>` | The server needs a token, or refused this one |
+| `421 Misdirected Request` | The `Host` header is not `public_origin`, a loopback name, or one of `allowed_hosts` |
+
+
+
+See [Serve remote MCP clients](../03-guides/06-remote-mcp.md).
+
 ### 403
 
 

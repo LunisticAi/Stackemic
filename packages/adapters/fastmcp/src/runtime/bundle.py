@@ -7,6 +7,7 @@ from typing import Any, Literal, Mapping, cast
 from fastmcp.client import Client
 from stackemic.adapters.sdk import CredentialIssuer
 from stackemic.plugins.sdk import ConfiguredRecord, option
+from stackemic.runtime.http.public_origin import public_base_url
 
 InstalledMCPAuth = Literal[
     "application-context",
@@ -55,8 +56,13 @@ class FastMCPRuntimeMount(ConfiguredRecord):
 
 class FastMCPClientsFacade:
     def __init__(
-        self, *, app_name: str, generated_clients: Mapping[str, FastMCPGeneratedClient]
+        self,
+        *,
+        app_name: str,
+        generated_clients: Mapping[str, FastMCPGeneratedClient],
+        owner: Any = None,
     ) -> None:
+        self._owner = owner
         self._app_name = str(app_name or "stackemic")
         self._generated_clients = generated_clients
 
@@ -92,17 +98,27 @@ class FastMCPClientsFacade:
             kwargs["roots"] = _normalize_roots(kwargs["roots"])
         return Client(self.server(name), **kwargs)
 
-    def url(self, name: str, *, transport: str = "streamable-http", base_url: str) -> str:
+    def _base_url(self, base_url: str | None) -> str:
+        """``base_url``, else the public URL of the application."""
+
+        selected = base_url if base_url is not None else public_base_url(self._owner)
+        if selected is None:
+            raise ValueError("FastMCP HTTP URLs require base_url, or Stackemic(public_origin=...).")
+        return str(selected).rstrip("/")
+
+    def url(
+        self, name: str, *, transport: str = "streamable-http", base_url: str | None = None
+    ) -> str:
         endpoint = self._transport_endpoint(name, transport)
         if transport not in {"streamable-http", "sse"}:
             raise ValueError(
                 "FastMCP client URLs are only available for 'streamable-http' and 'sse'."
             )
+        base = self._base_url(base_url)
         if endpoint.url_template is not None:
-            return endpoint.url_template.replace("{base_url}", str(base_url).rstrip("/"))
+            return endpoint.url_template.replace("{base_url}", base)
         if endpoint.path is None:
             raise ValueError(f"FastMCP client '{name}' transport '{transport}' has no URL path.")
-        base = str(base_url).rstrip("/")
         return f"{base}{endpoint.path}"
 
     def command(
@@ -136,8 +152,7 @@ class FastMCPClientsFacade:
         transport: str = "streamable-http",
     ) -> dict[str, Any]:
         if transport in {"streamable-http", "sse"}:
-            if base_url is None:
-                raise ValueError("FastMCP client config requires base_url for HTTP transports.")
+            base_url = self._base_url(base_url)
         elif transport == "stdio":
             if app_ref is None:
                 raise ValueError("FastMCP client config requires app_ref for stdio.")

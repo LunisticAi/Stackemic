@@ -818,13 +818,17 @@ async def test_real_installed_stdio_private_bridge_requires_separate_app_credent
                 "X-Stackemic-Runtime-Token": service_info["token"],
             },
         )
-        async with Client(ordinary_transport, timeout=45) as ordinary_client:
-            ordinary_result = await ordinary_client.call_tool_mcp(
-                "status_service_info",
-                {},
-            )
-        assert ordinary_result.is_error is True
-        assert "application authentication required" in str(ordinary_result.content)
+        # The server requires access, so a runtime token alone cannot connect.
+        with pytest.raises(Exception):
+            async with Client(ordinary_transport, timeout=45):
+                pass
+        refused = httpx.post(
+            f"{service_info['url']}/mcp/default",
+            headers={"X-Stackemic-Runtime-Token": service_info["token"]},
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+        )
+        assert refused.status_code == 401
+        assert refused.headers["www-authenticate"] == "Bearer"
         assert count_file.read_text(encoding="utf-8").splitlines() == [str(ready["pid"])]
     finally:
         _cleanup_runtime(client)

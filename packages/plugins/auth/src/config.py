@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Mapping, Optional, Type
+from typing import Any, Callable, Iterable, Mapping, Optional, Type
 
 from stackemic.plugins.sdk import ConfiguredRecord
 
@@ -62,6 +62,8 @@ class AuthConfig(ConfiguredRecord):
         token_type: Expected token type (`access` by default).
         active_field: Optional boolean field checked on resolved users.
         tenant_claim: Optional verified JWT claim used for tenant isolation.
+        external_user: Function from the ``VerifiedIdentity`` of an external token to an
+            instance of the user model, or ``None``. Sync or async.
     """
 
     jwt: JWTConfig
@@ -70,6 +72,11 @@ class AuthConfig(ConfiguredRecord):
     token_type: str = "access"
     active_field: Optional[str] = "is_active"
     tenant_claim: Optional[str] = None
+    external_user: Optional[Callable[..., Any]] = None
+
+    def validate_options(self) -> None:
+        if self.external_user is not None and not callable(self.external_user):
+            raise TypeError("AuthConfig.external_user must be a function.")
 
     @classmethod
     def from_mapping(

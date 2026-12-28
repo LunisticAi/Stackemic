@@ -439,7 +439,7 @@ api.fastmcp.server(
     transports=("in-process", "streamable-http", "sse", "stdio"),
     workspace_roots=(), mount="/mcp", host=None, port=None, show_banner=None,
     http_options=None, http_app_options=None, stdio_options=None,
-    session_state_store=None, tool_content=None, **options,
+    session_state_store=None, tool_content=None, auth=None, allow_anonymous=False, **options,
 )
 ```
 
@@ -451,6 +451,8 @@ api.fastmcp.server(
 | `endpoints` | [Selection grammar](#selection-grammar) | Default: all routes, as tools. |
 | `common`, `extend` | Exact selector to fields | Shared layer, then MCP-only layer. |
 | `access` | `"inherit"`, `"public"`, `"required"` | Default `"inherit"`. An endpoint or component `access` applies to its own endpoint. `"required"` always wins. |
+| `auth` | `None`, `OAuthIssuer`, or a FastMCP auth provider | Verifies the token of each HTTP connection. A refused one gets `401`. |
+| `allow_anonymous` | `False` | Lets a server with `access="inherit"` and no `auth` start when `public_origin` is set. |
 | `installed_auth` | `"application-context"`, `"runtime-capability"` | Identity of the installed stdio relay. Grants no access by itself. |
 | `credential` | `None` or a function, sync or `async` | The function receives the account and returns the credential headers that `stackemic mcp setup` stores. With `None`, the authentication plugin issues them. |
 | `transports` | One or more distinct names of the four defaults | Which transports this server serves. |
@@ -485,7 +487,7 @@ api.fastmcp.server(
 | Purpose | `**options` names |
 | --- | --- |
 | Identity | `instructions` `version` `website_url` `icons` |
-| Access and errors | `auth` `mask_error_details` `resource_security` `request_state_security` |
+| Access and errors | `mask_error_details` `resource_security` `request_state_security` |
 | Composition | `middleware` `providers` `transforms` `lifespan` |
 | Schemas and lists | `dereference_schemas` `list_page_size` |
 | Protocol | `tasks` `client_log_level` `experimental_capabilities` |

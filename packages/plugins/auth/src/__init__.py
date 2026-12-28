@@ -1,5 +1,7 @@
 """Stackemic auth plugin module."""
 
+from stackemic.transport.request import VerifiedIdentity
+
 from .config import AuthConfig
 from .context import (
     CurrentUserProxy,
@@ -61,5 +63,6 @@ __all__ = [
     "OAuth2PasswordFlow",
     "APIKeyProvider",
     "SessionAuthResolver",
+    "VerifiedIdentity",
     "Auth",
 ]

@@ -1,0 +1,25 @@
+---
+title: "Run endpoints as the user of an external token"
+category: added
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "e275137c"
+group: "g5"
+templates:
+  - "user/07-plugins/02-auth"
+  - "user/03-guides/06-remote-mcp"
+sources:
+  - "packages/adapters/fastmcp/src/request/transport.py"
+  - "packages/adapters/fastmcp/src/runtime/resources.py"
+  - "packages/adapters/fastmcp/src/runtime/tools.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_external_identity.py"
+  - "packages/plugins/auth/src/__init__.py"
+  - "packages/plugins/auth/src/config.py"
+  - "packages/plugins/auth/src/runtime.py"
+  - "packages/stackemic/src/stackemic/transport/request.py"
+commits:
+  - "eff606be"
+---
+AuthConfig(external_user=...) maps the verified identity of a token to your user, with its roles and permissions.

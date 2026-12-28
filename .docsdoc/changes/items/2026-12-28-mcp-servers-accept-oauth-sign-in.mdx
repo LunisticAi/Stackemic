@@ -1,0 +1,33 @@
+---
+title: "MCP servers accept OAuth sign-in"
+category: added
+audience: user
+breaking: true
+breaking_reason: "With public_origin set, an HTTP server with access=\"inherit\" and no auth, or a JWTVerifier with no audience, does not start."
+migration: "Set access, auth= or allow_anonymous=True, and give the verifier an audience."
+version: "0.3.0"
+date: 2026-12-28
+run: "e275137c"
+group: "g3"
+templates:
+  - "user/03-guides/06-remote-mcp"
+  - "user/10-reference/13-endpoint-projections"
+sources:
+  - "packages/adapters/fastmcp/src/__init__.py"
+  - "packages/adapters/fastmcp/src/runtime/bundle.py"
+  - "packages/adapters/fastmcp/src/runtime/entrypoints.py"
+  - "packages/adapters/fastmcp/src/runtime/publication.py"
+  - "packages/adapters/fastmcp/src/runtime/servers.py"
+  - "packages/adapters/fastmcp/tests/_issuer.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_oauth_metadata.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_public_origin.py"
+  - "packages/stackemic/src/stackemic/adapters/sdk/__init__.py"
+  - "packages/stackemic/src/stackemic/adapters/sdk/well_known.py"
+  - "packages/stackemic/src/stackemic/runtime/boot/app/adapter_outputs.py"
+  - "packages/stackemic/src/stackemic/runtime/boot/app/applications.py"
+  - "packages/stackemic/src/stackemic/runtime/http/well_known.py"
+commits:
+  - "5d90697a"
+  - "e86afeaf"
+---
+api.fastmcp.server(auth=OAuthIssuer(...)) verifies the tokens of your identity provider and publishes the OAuth metadata. With public_origin set, unsafe server definitions do not start.

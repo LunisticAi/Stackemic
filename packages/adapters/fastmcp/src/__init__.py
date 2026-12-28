@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from .errors import MCPInvocationError
     from .plugins import MCPIngestPlugin
     from .projection.names import MCPNameWarning
+    from .runtime.publication import OAuthIssuer
     from .runtime.state import MCPSessionState
 
 load_installed_mcp_sdk()
@@ -25,6 +26,7 @@ _EXPORTS = {
     "MCPNameWarning": ".projection.names:MCPNameWarning",
     "MCPIngestPlugin": ".plugins:MCPIngestPlugin",
     "MCPSessionState": ".runtime.state:MCPSessionState",
+    "OAuthIssuer": ".runtime.publication:OAuthIssuer",
 }
 
 __all__ = [
@@ -34,6 +36,7 @@ __all__ = [
     "MCPInvocationError",
     "MCPNameWarning",
     "MCPSessionState",
+    "OAuthIssuer",
 ]
 
 __getattr__, __dir__ = lazy_exports(__name__, _EXPORTS)

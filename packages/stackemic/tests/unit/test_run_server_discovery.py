@@ -78,3 +78,23 @@ def test_run_server_clears_non_loopback_discovery_origin(monkeypatch, capsys):
     assert events["origin"] == ""
     out = capsys.readouterr().out
     assert "Live DevTools discovery is disabled for non-loopback host." in out
+
+
+def test_run_server_tells_the_workers_how_many_processes_serve(monkeypatch):
+    seen: list[str | None] = []
+
+    def fake_run(app_path, host, port, reload, workers, log_level, factory):
+        seen.append(os.environ.get("STACKEMIC_SERVER_PROCESSES"))
+
+    monkeypatch.setitem(sys.modules, "uvicorn", types.SimpleNamespace(run=fake_run))
+    monkeypatch.delenv("STACKEMIC_SERVER_PROCESSES", raising=False)
+    monkeypatch.setattr(
+        run_command, "load_server_target", lambda app_path, import_string: _target()
+    )
+    args = _Args()
+    args.processes = 3
+
+    run_command._run_server(args)
+
+    assert seen == ["3"]
+    assert "STACKEMIC_SERVER_PROCESSES" not in os.environ

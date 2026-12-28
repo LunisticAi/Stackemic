@@ -173,6 +173,7 @@ if TYPE_CHECKING:
     from .stack_documentation import stack_documentation_for_route, stack_documentation_instructions
     from .testing import is_adapter_instance
     from .vector_metadata import VectorRuntimeMetadata, extract_vector_metadata
+    from .well_known import WellKnownResolver, register_well_known
 
 _EXPORTS = {
     "InterfaceDeclaration": "...core.contracts.interfaces:InterfaceDeclaration",
@@ -294,6 +295,8 @@ _EXPORTS = {
     "register_adapter_application": ".output:register_adapter_application",
     "register_dynamic_adapter_mount": ".output:register_dynamic_adapter_mount",
     "register_dynamic_adapter_mounts": ".output:register_dynamic_adapter_mounts",
+    "WellKnownResolver": ".well_known:WellKnownResolver",
+    "register_well_known": ".well_known:register_well_known",
     "AdapterProjection": ".projection:AdapterProjection",
     "build_http_projection": ".projection:build_http_projection",
     "validate_adapter_projection": ".projection:validate_adapter_projection",
@@ -394,6 +397,8 @@ __all__ = [
     "register_adapter_application",
     "register_dynamic_adapter_mount",
     "register_dynamic_adapter_mounts",
+    "WellKnownResolver",
+    "register_well_known",
     "HTTPTransportInput",
     "build_http_execution_request",
     "content_disposition",

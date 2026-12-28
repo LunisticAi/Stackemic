@@ -1,0 +1,22 @@
+---
+title: "Check a path argument against the workspace roots"
+category: added
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "e275137c"
+group: "g7"
+templates:
+  - "user/08-adapters/03-fastmcp"
+sources:
+  - "packages/adapters/fastmcp/src/request/context.py"
+  - "packages/adapters/fastmcp/src/request/roots.py"
+  - "packages/adapters/fastmcp/src/runtime/resources.py"
+  - "packages/adapters/fastmcp/src/runtime/tools.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_workspace_paths.py"
+  - "packages/stackemic/tests/integration/test_fastmcp_request_context_transport.py"
+commits:
+  - "0eaf5ff1"
+---
+self.plugins.mcp.workspaces.resolve(path) returns the real path, or raises 403 workspace_path_refused when an HTTP caller leaves workspace_roots.

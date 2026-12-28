@@ -153,6 +153,7 @@ uv run fastmcp list mcp.py --json         # load the file directly
 | `name` | the `Stackemic` name | Server identity: letters, digits, `.`, `_`, `-`; not `.` or `..` |
 | `endpoints` | all | Which endpoints become tools, resources, or prompts |
 | `access` | `"inherit"` | [Who may call](#set-access-per-server) |
+| `auth`, `allow_anonymous` | `None`, `False` | [Token check at the connection](#set-access-per-server) |
 | `installed_auth` | `"application-context"` | How installed stdio identifies the caller |
 | `transports`, `mount` | all four, `"/mcp"` | [How agents connect](#connect-agents) |
 | `tool_content` | `MCPToolContentPolicy()` | [Tool result encoding and snapshots](#compact-tool-results) |
@@ -515,6 +516,17 @@ api.fastmcp.server("admin", endpoints="AdminJob.*", access="required")
 | `"public"` | Anonymous callers can use every selected endpoint, writes included. An endpoint or component with `access="required"` stays closed |
 | `"required"` | All components need auth |
 
+Over HTTP, a server with `access="required"` or `auth=` answers `401` before MCP starts, so a client knows that it must sign in:
+
+```text
+request ──▶ token accepted? ──no──▶ 401 + WWW-Authenticate
+                  │yes
+                  ▼
+             MCP session ──▶ tool ──▶ endpoint policy ──▶ run, or 403
+```
+
+`auth=` takes `OAuthIssuer(issuer=..., jwks_uri=...)` or a FastMCP auth provider. With `public_origin` set, a server that keeps `access="inherit"` and has no `auth` does not start: choose `"required"`, `auth=`, `"public"`, or `allow_anonymous=True`. A `JWTVerifier` with no `audience` is refused too.
+
 `"required"` always wins: a public server does not open an endpoint that sets `"required"`, and an endpoint cannot open a server that sets `"required"`. When `"public"` opens routes that the HTTP API closes, the startup report warns with `mcp_opens_routes` and names them.
 
 Other values, also `None` and `""`, fail. Protected tools, resources, templates, and prompts reject anonymous calls.
@@ -610,6 +622,7 @@ api.fastmcp.server("client", endpoints=[
 
 ### When results stay inline
 
+- The principal is the subject that the auth provider verified. Without a subject, such as with a Stackemic JWT, each new token starts with no snapshots.
 - Protocols older than `2025-06-18`, and callers with no stable session or principal, get the full result.
 - JSON keeps integers above 64 bits.
 - Inline non-object results arrive as `{"result": ...}`.
@@ -657,11 +670,13 @@ mcp-local-admin required application-context http://localhost:8000/mcp/admin
 
 Each entry also has `transport`, `routes`, and `path`. A stdio entry has `command` and no `url` or `path`. The whole result is `{"mcpServers": {...}}`, keyed `<app>-<server>`. Add `transport="sse"` for SSE. Every server must have the requested transport.
 
-HTTP checks the `Host` and `Origin` headers: a foreign host gets `421`. Change this with `host_origin_protection` in `http_app_options` (default `True`). A body over `Stackemic(max_body_bytes=...)` (default 1 MiB) gets `413`. A server behind a public domain must accept that host name:
+HTTP checks the `Host` and `Origin` headers: a foreign host gets `421`. A body over `Stackemic(max_body_bytes=...)` (default 1 MiB) gets `413`. A server behind a public domain names it once, for every route:
 
 ```python
-api.fastmcp.server("support", http_app_options={"allowed_hosts": ["shop.example.com"]})
+api = Stackemic("shop", public_origin="https://shop.example.com", ...)
 ```
+
+`host_origin_protection` or `allowed_hosts` in `http_app_options` replaces this rule for one server. For OAuth sign-in and a listener that serves only MCP, see <templates.user.03-guides.06-remote-mcp />.
 
 ### Launch a server yourself
 
@@ -669,6 +684,7 @@ api.fastmcp.server("support", http_app_options={"allowed_hosts": ["shop.example.
 api.fastmcp.run("support")                 # blocking; stdio if configured
 await api.fastmcp.run_async("support")     # inside an async host
 asgi = api.fastmcp.http_app("support")     # you own the ASGI server
+public = api.fastmcp.public_app("support") # only these servers and their OAuth metadata
 ```
 
 `support` is one of your server names, and `host` and `port` apply to HTTP. Pass `transport=` when the choice is ambiguous; `in-process` cannot be launched. The FastMCP CLI also works on the export:
@@ -995,7 +1011,7 @@ One state bucket belongs to whatever ties a client's requests together:
 | 2026-07-28, HTTP, no credential, with `mcp-session-id` | header value | `header` | while the client sends it |
 | 2026-07-28, HTTP, neither | nothing | `none` | one call |
 
-The credential is the FastMCP auth principal, else a SHA-256 digest of `Authorization`. In 2026-07-28, `session.id` names one request, not one client.
+The credential is the FastMCP auth principal with its subject, else a SHA-256 digest of `Authorization`. In 2026-07-28, `session.id` names one request, not one client.
 
 - Give each client its own token. A shared token shares state and result snapshots, unless clients send their own `mcp-session-id`.
 - For paging, return a cursor and accept it as an argument. It works in every scope.
@@ -1011,7 +1027,7 @@ The credential is the FastMCP auth principal, else a SHA-256 digest of `Authoriz
 api.fastmcp.server("support", workspace_roots=("/srv/workspaces",))
 ```
 
-Entries must be absolute. A workspace from a caller outside them is ignored; with `()`, every HTTP workspace value is ignored. At most 64 workspace-scoped service activations run at a time; more get `429 endpoint_activation_limit`.
+Entries must be absolute. A workspace from a caller outside them is ignored; with `()`, every HTTP workspace value is ignored. A path that is a tool argument is not checked by itself: call `self.plugins.mcp.workspaces.resolve(path)`, which returns the real path or raises `403 workspace_path_refused`. At most 64 workspace-scoped service activations run at a time; more get `429 endpoint_activation_limit`.
 
 On the 2026-07-28 protocol the server cannot ask for roots during a call. It asks before the tool runs, and the client calls again:
 
@@ -1042,7 +1058,9 @@ Tools and middleware never see this round: `ctx.input_responses` stays `None` un
 | `403: mcp_auth_context_missing` | Protected tool, no identity | Send credentials; do not weaken `access` |
 | `MCP server 'admin' requires an application credential context before the installed proxy can start.` | Installed stdio of a protected server has no headers | [Give it credentials](#give-a-protected-server-credentials), or run `stackemic mcp setup APP` |
 | `AttributeError: mcp` | `self.plugins.mcp` on an HTTP call | Test `"mcp" in self.plugins` |
+| `401` | No token, or a refused one, on a protected server | Sign in; see [access](#set-access-per-server) |
 | `421` or `413` | Foreign host, or body too large | See [streamable HTTP](#expose-streamable-http) |
+| Startup notice `mcp_needs_one_process` | Several processes do not share sessions or snapshots | `http_app_options={"stateless_http": True}` and `tool_content={"decomposition": "never"}`, or one process |
 | `429 endpoint_activation_limit` | More than 64 workspace activations | Retry later |
 | `MCPSessionStateUnavailableError` | Scope `none` | Send `mcp-session-id` or a credential |
 

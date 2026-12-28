@@ -84,6 +84,7 @@ SOURCE_FAMILIES = {
         ".docsdoc/templates/user/03-guides/03-react-query.mdx",
         ".docsdoc/templates/user/03-guides/04-browser-agents.mdx",
         ".docsdoc/templates/user/03-guides/05-client-requests.mdx",
+        ".docsdoc/templates/user/03-guides/06-remote-mcp.mdx",
     ),
     "core": (
         ".docsdoc/templates/user/04-basics/00-stacks.mdx",

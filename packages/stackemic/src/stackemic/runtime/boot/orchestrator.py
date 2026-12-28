@@ -74,6 +74,10 @@ from stackemic.runtime.boot.bootstrap.state import RuntimeState
 from stackemic.runtime.boot.config.options import validate_runtime_limits
 from stackemic.runtime.changes import ChangeDispatcher
 from stackemic.runtime.http.normalization import bootstrap_middleware_state
+from stackemic.runtime.http.public_origin import (
+    normalize_allowed_hosts,
+    normalize_public_origin,
+)
 from stackemic.runtime.internal.identity import resolve_runtime_project_root
 from stackemic.runtime.jobs import JobRuntime, JobsConfig
 from stackemic.runtime.jobs.retention import retention_network_task
@@ -149,6 +153,8 @@ def configure_stackemic_instance(
     migrations: str | PathLike[str] | None,
     project_root: str | PathLike[str] | None,
     runtime_origin: str | None,
+    public_origin: str | None,
+    allowed_hosts: Sequence[str],
     adapters: Sequence[Any] | None,
     interfaces: Sequence[InterfaceSurfaceDeclaration] | None,
 ) -> None:
@@ -165,7 +171,11 @@ def configure_stackemic_instance(
         jobs=jobs,
         network=network,
         files=files,
+        public_origin=public_origin,
+        allowed_hosts=allowed_hosts,
     )
+    instance.public_origin = normalize_public_origin(public_origin)
+    instance.allowed_hosts = normalize_allowed_hosts(allowed_hosts)
     application_contributions = resolve_application_contributions(apps, apps_modes, apps_prefixes)
     database = object_from_class(database, option="database")
     plugins = [object_from_class(item, option="plugins") for item in plugins or ()]

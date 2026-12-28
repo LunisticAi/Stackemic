@@ -401,15 +401,15 @@ def _is_modern_protocol(request_context: Any) -> bool:
 def snapshot_owner(request_context: Any) -> str | None:
     """Return stable request identity used to confine snapshot reads."""
 
+    principal = getattr(request_context, "principal", None)
+    if principal:
+        return f"principal:{sha256(principal.encode('utf-8', 'surrogatepass')).hexdigest()}"
     headers = getattr(request_context, "headers", None)
     session_header: str | None = None
     if isinstance(headers, Mapping):
         for key, value in headers.items():
             normalized_key = str(key).lower()
             normalized_value = str(value).strip()
-            if normalized_key == "authorization" and normalized_value:
-                digest = sha256(normalized_value.encode("utf-8")).hexdigest()
-                return f"authorization:{digest}"
             if normalized_key == "mcp-session-id" and normalized_value:
                 session_header = normalized_value
     transport = str(getattr(request_context, "transport", "")).lower()

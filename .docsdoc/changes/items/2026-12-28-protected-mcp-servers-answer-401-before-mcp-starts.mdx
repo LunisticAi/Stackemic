@@ -1,0 +1,30 @@
+---
+title: "Protected MCP servers answer 401 before MCP starts"
+category: changed
+audience: user
+breaking: true
+breaking_reason: "A client without a valid token gets HTTP 401 instead of a tool error."
+migration: "Send credentials on the connection."
+version: "0.3.0"
+date: 2026-12-28
+run: "e275137c"
+group: "g2"
+templates:
+  - "user/08-adapters/03-fastmcp"
+sources:
+  - "packages/adapters/fastmcp/src/runtime/entrypoints.py"
+  - "packages/adapters/fastmcp/src/runtime/publication.py"
+  - "packages/adapters/fastmcp/src/runtime/refresh.py"
+  - "packages/adapters/fastmcp/src/runtime/server.py"
+  - "packages/adapters/fastmcp/src/runtime/servers.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_connection_auth.py"
+  - "packages/stackemic/src/stackemic/adapters/sdk/output.py"
+  - "packages/stackemic/src/stackemic/runtime/boot/app/adapter_outputs.py"
+  - "packages/stackemic/src/stackemic/runtime/serve/execution/executor.py"
+  - "packages/stackemic/tests/integration/test_auth_policy_identity.py"
+  - "packages/stackemic/tests/integration/test_installed_mcp_private_bridge.py"
+commits:
+  - "8c92c7fd"
+  - "dd873726"
+---
+An MCP server with access="required" now answers 401 with WWW-Authenticate over HTTP when the identity policies refuse the connection.

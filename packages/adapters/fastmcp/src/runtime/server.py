@@ -102,6 +102,8 @@ async def _open_pipe_stdin() -> tuple[_PipeStdin, Callable[[], None]] | None:
 class StackemicFastMCP(FastMCP):
     """FastMCP server that maps stdio EOF and process stops to lifespan teardown."""
 
+    auth: Any
+
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         # The configured store also backs the 2026-07-28 session buckets; it is read
         # from the public constructor argument, not from FastMCP internals.
@@ -112,6 +114,19 @@ class StackemicFastMCP(FastMCP):
         # MCP SDK 2.x registers `ping` only when a handler is supplied, and
         # FastMCP 4 supplies none, so every client ping would be Method not found.
         self._mcp_server.add_request_handler("ping", types.RequestParams, _ping)
+
+    def transport_app(self, transport: str, **options: Any) -> Any:
+        """Build the HTTP app of one transport without the credential check of ``auth``.
+
+        The publication puts that check in front of the public mount only.
+        """
+
+        auth = self.auth
+        self.auth = None
+        try:
+            return self.http_app(path="/", transport=transport, **options)
+        finally:
+            self.auth = auth
 
     @property
     def session_state_adapter(self) -> Any:

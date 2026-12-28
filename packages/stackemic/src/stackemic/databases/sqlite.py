@@ -180,6 +180,9 @@ class SQLite:
         engine_kwargs["hide_parameters"] = True
         if is_sqlite_memory_url(resolved_url):
             engine_kwargs.setdefault("poolclass", StaticPool)
+            # Every thread uses the one connection. A cached statement would be shared too, and
+            # two threads that run it at the same time get wrong rows or end the process.
+            connect_args.setdefault("cached_statements", 0)
         else:
             if self.pool_size is not None:
                 engine_kwargs["pool_size"] = self.pool_size

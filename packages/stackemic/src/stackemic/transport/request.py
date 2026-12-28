@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any, Literal
 
@@ -21,6 +22,24 @@ class InProcessTransportRequest:
         self.url = "in-process://stackemic"
         self.client = None
         self.state = SimpleNamespace(user=principal, request_id=request_id)
+
+
+@dataclass(frozen=True)
+class VerifiedIdentity:
+    """Who an auth provider says the caller of this request is. It never holds the token."""
+
+    issuer: str | None
+    subject: str | None
+    client_id: str | None
+    scopes: tuple[str, ...] = ()
+    claims: Mapping[str, Any] = field(default_factory=dict, repr=False)
+
+
+def verified_identity(request: Any) -> VerifiedIdentity | None:
+    """The identity that the auth provider of this transport verified, or ``None``."""
+
+    identity = getattr(request, "verified_identity", None)
+    return identity if isinstance(identity, VerifiedIdentity) else None
 
 
 def request_transport(request: Any) -> RequestTransport:
@@ -57,6 +76,8 @@ def carries_trusted_principal(request: Any) -> bool:
 __all__ = [
     "InProcessTransportRequest",
     "RequestTransport",
+    "VerifiedIdentity",
     "carries_trusted_principal",
     "request_transport",
+    "verified_identity",
 ]

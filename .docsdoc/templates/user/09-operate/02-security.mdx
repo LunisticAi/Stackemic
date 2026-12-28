@@ -374,6 +374,19 @@ A timeout rolls back the transaction. See
 To return `403` or `422` from your own code, raise `PermissionDeniedError` or `ValidationError`
 from `stackemic.errors`.
 
+## Remote MCP clients
+
+`Stackemic(public_origin=...)` names the one address that remote clients use. Every route then
+refuses another `Host` with `421`, and so does a server that listens on a loopback address.
+
+```text
+internet ──▶ proxy (MCP path + metadata path only) ──▶ api.fastmcp.public_app("shop")
+                                                        no REST route, no runtime tool
+```
+
+A loopback address is not an identity, and a password change does not revoke a token of an external
+identity provider. See <templates.user.03-guides.06-remote-mcp />.
+
 ## Installed FastMCP credential boundary
 
 An installed MCP relay (`stackemic launch <app> mcp`) passes the calls of an MCP client to the

@@ -35,11 +35,7 @@ async def resolve_mcp_workspace_path(
     root check applies.
     """
 
-    trusted = (
-        None
-        if _from_runtime_bridge(request_context)
-        else _trusted_roots(transport, workspace_roots)
-    )
+    trusted = trusted_workspace_roots(request_context, transport, workspace_roots)
     for candidate in _workspace_candidates(request_context, headers=headers or {}):
         resolved = _accepted(_coerce_workspace_path(candidate), trusted)
         if resolved is not None:
@@ -60,6 +56,16 @@ async def resolve_mcp_workspace_path(
         if candidate.is_absolute() and candidate.is_dir():
             return _accepted(candidate.resolve(), trusted)
     return None
+
+
+def trusted_workspace_roots(
+    request_context: Any, transport: str, workspace_roots: Sequence[Path]
+) -> tuple[Path, ...] | None:
+    """Return the roots that caller paths must stay inside, or None when unrestricted."""
+
+    if _from_runtime_bridge(request_context):
+        return None
+    return _trusted_roots(transport, workspace_roots)
 
 
 def _from_runtime_bridge(request_context: Any) -> bool:
@@ -274,4 +280,8 @@ def configured_workspace_roots(ctx: Any, server_name: str) -> tuple[Path, ...]:
     return tuple(registry.workspace_roots(server_name))
 
 
-__all__ = ["configured_workspace_roots", "resolve_mcp_workspace_path"]
+__all__ = [
+    "configured_workspace_roots",
+    "resolve_mcp_workspace_path",
+    "trusted_workspace_roots",
+]

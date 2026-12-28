@@ -183,6 +183,10 @@ class Stackemic:
         mode: Runtime mode. `"auto"` detects local development versus prod/CI/test context.
         runtime_tools: Runtime tools profile or mode-keyed overrides for health,
             DevTools, loopback access, and bearer tokens.
+        public_origin: The one origin remote clients use, `https://host[:port]`. `http`
+            is accepted for loopback hosts only. Requests for another host get 421.
+        allowed_hosts: More accepted host names, with `*` patterns. `["*"]` turns the
+            host rule of HTTP routes off.
         max_body_bytes: Global request body cap (bytes) for JSON payloads.
             Per-route decorators can override with `max_body_bytes=...`.
         readiness_timeout_seconds: Timeout budget (seconds) for readiness checks.
@@ -289,6 +293,8 @@ class Stackemic:
         migrations: str | PathLike[str] | None = None,
         project_root: str | PathLike[str] | None = None,
         runtime_origin: str | None = None,
+        public_origin: str | None = None,
+        allowed_hosts: Sequence[str] = (),
         ctx: Mapping[str, Any] | Callable[..., Mapping[str, Any]] | None = None,
         **kwargs: Any,
     ):
@@ -358,6 +364,8 @@ class Stackemic:
             migrations=migrations,
             project_root=project_root,
             runtime_origin=runtime_origin,
+            public_origin=public_origin,
+            allowed_hosts=allowed_hosts,
             adapters=adapters,
             interfaces=interfaces,
         )

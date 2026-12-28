@@ -225,14 +225,14 @@ def _transport_app(
     transport: str,
     config: Any,
 ) -> Any:
-    if not hasattr(server, "http_app"):
-        raise TypeError("FastMCP transport mounts require a server.http_app(...) helper.")
+    if not hasattr(server, "transport_app"):
+        raise TypeError("FastMCP transport mounts require a server.transport_app(...) helper.")
     if transport not in {"streamable-http", "sse"}:
         raise ValueError(
             "FastMCP transport apps are only available for 'streamable-http' and 'sse'."
         )
     options = dict(config.http_app_options)
-    return server.http_app(path="/", transport=transport, **options)
+    return server.transport_app(transport, **options)
 
 
 def _client_transports(config: Any, client_name: str) -> dict[str, FastMCPTransportEndpoint]:
@@ -312,6 +312,7 @@ def build_fastmcp_bundle(ctx: Any) -> FastMCPBundle:
     clients_facade = FastMCPClientsFacade(
         app_name=str(getattr(ctx, "app_name", None) or "stackemic"),
         generated_clients=generated_clients,
+        owner=getattr(getattr(ctx, "bindings", None), "owner_app", None),
     )
     return FastMCPBundle(
         servers=servers,

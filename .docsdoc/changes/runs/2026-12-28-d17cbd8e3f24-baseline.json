@@ -1,0 +1,16 @@
+{
+  "base": "",
+  "baseline": true,
+  "confirmed_templates": {},
+  "covered_commits": [],
+  "date": "2026-12-28",
+  "described": {},
+  "groups": [],
+  "head": "d17cbd8e3f24e4b527d2ff8f6ea51752b3e132e9",
+  "internal_commits": [],
+  "patch_ids": [],
+  "reason": "R1 to R4 complete behavior that the change items of this branch already describe; the other commit is license text on main",
+  "reviewed_templates": {},
+  "scope": [],
+  "version": 2
+}
