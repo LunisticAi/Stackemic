@@ -77,6 +77,7 @@ items:
   - "2026-12-28-the-fastmcp-adapter-names-its-starlette-requirement"
   - "2026-12-28-the-first-release-can-use-registry-tokens"
   - "2026-12-28-the-npm-packages-are-in-the-lunisticai-scope"
+  - "2026-12-28-the-python-client-closes-its-connections"
   - "2026-12-28-the-runtime-client-closes-failed-requests"
   - "2026-12-28-the-runtime-notices-a-source-change-directly-after-another-o"
   - "2026-12-28-the-startup-report-names-mcp-servers-that-need-one-process"
@@ -138,6 +139,7 @@ paths:
   - "packages/stackemic/src"
   - "packages/stackemic/src/stackemic/adapters/asgi"
   - "packages/stackemic/src/stackemic/adapters/sdk"
+  - "packages/stackemic/src/stackemic/client"
   - "packages/stackemic/src/stackemic/core/factories"
   - "packages/stackemic/src/stackemic/core/schema"
   - "packages/stackemic/src/stackemic/databases"
@@ -277,6 +279,7 @@ The first public release. Stackemic is experimental: use it for local projects a
 - **A job no longer waits for a node that became full**: A runner can leave a job for a better node. When that node became full while the runner asked for jobs, the runner used the old load and left the job until the end of its wait. It now reads the load of the other nodes after the answer.
 - **A start that is cancelled early leaves nothing behind**: When a caller cancelled the start of an application before the start began, Python reported a coroutine that was never awaited. The start now creates its work only when it runs.
 - **The runtime notices a source change directly after another one**: Two writes to a source file within one step of the file system clock looked like one write, mostly on Windows. The runtime then kept the old application identity. It now reads a file again when its last change is less than one second old.
+- **The Python client closes its connections**: A client from `over_http()` left its connections open until Python ended the program or collected them. The client now closes them when your code no longer holds it or one of its methods. When you pass your own `transport`, you still close it yourself.
 
 ## Security
 - **A token signs in only the user whose key it names**: The type of the primary key of your user model decides how the token subject is read. With text keys, "007" and "7" are two different users, and the token of one never signs in the other. A subject that does not fit the key, such as "007" for an integer key, signs in no user.

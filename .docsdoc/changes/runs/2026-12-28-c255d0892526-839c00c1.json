@@ -1,0 +1,126 @@
+{
+  "base": "005273552f966e191bf95160ff5ab8be6c2d5b20",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "2472ca5261bd7e71ea204f0e9baa8b4d0f3c137c",
+    "3ed587ee0be52afcc4f1abbe01d54d13646b2944",
+    "51d18549495a7a2cb303efb8173db297981caa49",
+    "60f504569931dc6c6062dd1c9fd265a00dccb412",
+    "be5ce7b6e68ab51254216449d8c2b672509a394b",
+    "c255d08925262918a7b2a81fd650fe93c407f0d5"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    ".github/workflows/reusable-validate.yml": "sha256:3865f90cadefaced6476118e832b916d479d4783307766a51fda02b2013fa222",
+    "packages/stackemic/src/stackemic/adapters/sdk/mounts.py": "sha256:760e70e3842950269f7517759a83f9da43b79e06278649a7b8f48a58506f9152",
+    "packages/stackemic/src/stackemic/client/transport.py": "sha256:2a23ffad300952520c86f0d0d8563562900a4b1efba0e0268dfd6dc9c94ff323",
+    "packages/stackemic/src/stackemic/runtime/boot/app/adapter_outputs.py": "sha256:fd0e5bcdd7c3cd83c979e4920f1439240bfb4f24c0a4db0021aa212c014f4003",
+    "packages/stackemic/src/stackemic/runtime/boot/orchestrator.py": "sha256:7df64e50d44b338c71b873d79b629f12d9dcc3b657f5f341eeed01c6ac4e1445",
+    "packages/stackemic/src/stackemic/transport/README.md": "sha256:e6ce651f0889622525cd6d9d580402ef836451901765d03eaf3fa71d44ac8453",
+    "packages/stackemic/src/stackemic/transport/host_guard.py": "sha256:91deb04831f4e6bcdc454ab336509d690a6112973d1678513f440a70199194b4",
+    "packages/stackemic/src/stackemic/transport/public_origin.py": "sha256:5e71a24714426368514047feb4adee33eb8b33d324b697ebc6bccd566a7f0b7f",
+    "packages/stackemic/src/stackemic/transport/well_known.py": "sha256:ac9ee7f051c2fb76ac48e0a08bfe3279271cceac457946ab106749a6e4d0240b",
+    "packages/stackemic/tests/e2e/test_browser_websocket_sdk.py": "sha256:cb9448898d66b7ae365901b3d82b18e68b366bc09eeb36bbc005d96f9e862b30",
+    "packages/stackemic/tests/e2e/test_client_startup_wait.py": "sha256:998a2f30b263935d48865d5e58392c8a0bb17a84ea13532d0850b66c042a7286",
+    "packages/stackemic/tests/e2e/test_js_client_generation_simple.py": "sha256:c97f8a29f4fe2086c2875bce6b3e8917403d7477c0f9b13ba9bb8d981097d01e",
+    "packages/stackemic/tests/integration/test_network_live_replication.py": "sha256:cfdc94955835893f2353c4c565be2d9ec4324a91bc608a85c34fd3442d7e477a",
+    "packages/stackemic/tests/integration/test_network_tasks.py": "sha256:aabfdbabf006d30cafcad4aac61fa429c7b0f394512b42dbc313d6fa8e5a426c",
+    "packages/stackemic/tests/unit/test_application_lifespan_coordinator.py": "sha256:552cbc384331a6bf8b558278686816034709f9b30ae7530aefea8a58ba6ff106",
+    "packages/stackemic/tests/unit/test_application_runtime_service.py": "sha256:25568f6fb7e1bf3372b4ad4c5043650a6dc7dd18f0613b343d79813736b26e12",
+    "packages/stackemic/tests/unit/test_public_origin.py": "sha256:50a02f87030c583c6319fa1a3081d25141370317d1393bd8f2c6bce034ca88d2",
+    "packages/stackemic/tests/unit/test_transport_client.py": "sha256:b88a52c4c97821f356909a8f28104d6b1b4b0b31cf9b2e511c0c0ea00c5a2d59"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "3ed587ee0be52afcc4f1abbe01d54d13646b2944"
+      ],
+      "commits": [
+        "3ed587ee"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-the-python-client-closes-its-connections.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/client/transport.py",
+        "packages/stackemic/tests/unit/test_transport_client.py"
+      ],
+      "title": "The Python client closes its connections"
+    }
+  ],
+  "head": "c255d08925262918a7b2a81fd650fe93c407f0d5",
+  "internal_commits": [
+    {
+      "commit": "c255d089",
+      "commit_sha": "c255d08925262918a7b2a81fd650fe93c407f0d5",
+      "reason": "Tests, CI, documentation, or an internal move of modules"
+    },
+    {
+      "commit": "60f50456",
+      "commit_sha": "60f504569931dc6c6062dd1c9fd265a00dccb412",
+      "reason": "Tests, CI, documentation, or an internal move of modules"
+    },
+    {
+      "commit": "51d18549",
+      "commit_sha": "51d18549495a7a2cb303efb8173db297981caa49",
+      "reason": "Tests, CI, documentation, or an internal move of modules"
+    },
+    {
+      "commit": "2472ca52",
+      "commit_sha": "2472ca5261bd7e71ea204f0e9baa8b4d0f3c137c",
+      "reason": "Tests, CI, documentation, or an internal move of modules"
+    },
+    {
+      "commit": "be5ce7b6",
+      "commit_sha": "be5ce7b6e68ab51254216449d8c2b672509a394b",
+      "reason": "Tests, CI, documentation, or an internal move of modules"
+    }
+  ],
+  "patch_ids": [
+    "patch:247ba3ff5ccc7eb08d4b794595e1e94f28fded1c19ab89e8bf0d560e34f90dbf",
+    "patch:2651fe77e38a418ea07806513e808051ce215c8d855822749f045f4d2f5b37f4",
+    "patch:6e4856c23c47ffa14f0b939014d15c3caaddf81085001876eeb6537bda4b8700",
+    "patch:8f5385d2eba828d6cd36d4d6e6723f55682a60ef2e90e248e33cf7094b378fe3",
+    "patch:91d517d1026a10c1a9928abefe7930428b0f1a2d8afeffe648f04f4e24618be8",
+    "patch:a96314f4b6e84b6f1a7e4a34b26df9e11258e0e3dce66c7a469eca8b66576e32",
+    "patch:ca6ae8ca782ee6d1d4e617df973e739630b767c35ca39f3d3c9df1c8cfc8863b",
+    "patch:dd9d3afaff3a0880d3cfaed930411eaeca49f61ca41d8d1848375d6b54683a82"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

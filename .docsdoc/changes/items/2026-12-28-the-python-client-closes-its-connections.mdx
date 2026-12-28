@@ -1,0 +1,17 @@
+---
+title: "The Python client closes its connections"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "839c00c1"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/client/transport.py"
+  - "packages/stackemic/tests/unit/test_transport_client.py"
+commits:
+  - "3ed587ee"
+---
+A client from `over_http()` left its connections open until Python ended the program or collected them. The client now closes them when your code no longer holds it or one of its methods. When you pass your own `transport`, you still close it yourself.
