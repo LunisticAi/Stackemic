@@ -367,11 +367,12 @@ class TestFTSIndexLifecycle:
             stem=True,
         )
 
-        table.create_fts_index.assert_called_once_with(
-            "text",
-            language="English",
-            stem=True,
-        )
+        [call] = table.create_index.call_args_list
+        assert call.args == ("text",)
+        config = call.kwargs["config"]
+        assert (type(config).__name__, config.language, config.stem) == ("FTS", "English", True)
+        assert call.kwargs["name"] == "text_idx"
+        assert call.kwargs["replace"] is False
 
     @pytest.mark.asyncio
     async def test_existing_fts_index_is_not_recreated(self) -> None:
@@ -386,7 +387,7 @@ class TestFTSIndexLifecycle:
 
         await backend.ensure_fts_index("embedding_docs", "text")
 
-        table.create_fts_index.assert_not_called()
+        table.create_index.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_conflicting_named_index_is_rejected(self) -> None:
@@ -1572,6 +1573,7 @@ class TestRealLanceDBBackend:
         assert "late" not in [item["id"] for item in second_page.items]
         assert "late" in [result.id for result in found.results]
 
+    @pytest.mark.filterwarnings("error::DeprecationWarning")
     @pytest.mark.asyncio
     async def test_fts_query_executes_against_real_lancedb(self, tmp_path) -> None:
         backend = LanceDBVectorBackend(uri=str(tmp_path / "lancedb"))

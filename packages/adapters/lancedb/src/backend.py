@@ -547,9 +547,11 @@ class LanceDBVectorBackend:
         field: str,
         config: Dict[str, Any],
     ) -> None:
+        from lancedb.index import FTS  # type: ignore[import-untyped]
+
         table = self._open_table(index_name)
         config.setdefault("stem", False)
-        expected_name = str(config.get("name") or f"{field}_idx")
+        expected_name = str(config.pop("name", None) or f"{field}_idx")
         for index in table.list_indices():
             if str(getattr(index, "name", "")) != expected_name:
                 continue
@@ -561,7 +563,8 @@ class LanceDBVectorBackend:
                     f"FTS index for field '{field}'"
                 )
             return
-        table.create_fts_index(field, **config)
+        # LanceDB reads the column of a full-text index from the first argument.
+        table.create_index(field, config=FTS(**config), name=expected_name, replace=False)
 
     async def ensure_filter_indexes(
         self,
