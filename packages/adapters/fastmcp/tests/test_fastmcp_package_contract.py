@@ -37,6 +37,7 @@ def test_fastmcp_package_exports() -> None:
         MCPNameWarning,
         MCPSessionState,
         MCPToolContentPolicy,
+        OAuthIssuer,
     )
 
     assert FastMCPAdapter is stackemic.adapters.fastmcp.FastMCPAdapter
@@ -46,6 +47,7 @@ def test_fastmcp_package_exports() -> None:
     assert MCPToolContentPolicy is stackemic.adapters.fastmcp.MCPToolContentPolicy
     assert MCPSessionState is stackemic.adapters.fastmcp.MCPSessionState
     assert issubclass(MCPNameWarning, UserWarning)
+    assert OAuthIssuer is stackemic.adapters.fastmcp.OAuthIssuer
     assert set(stackemic.adapters.fastmcp.__all__) == {
         "FastMCPAdapter",
         "MCPToolContentPolicy",
@@ -53,6 +55,7 @@ def test_fastmcp_package_exports() -> None:
         "MCPInvocationError",
         "MCPNameWarning",
         "MCPSessionState",
+        "OAuthIssuer",
     }
     for wrapper in ("MCPTool", "MCPResource", "MCPResourceTemplate", "MCPPrompt"):
         assert not hasattr(stackemic.adapters.fastmcp, wrapper)

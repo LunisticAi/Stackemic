@@ -102,6 +102,8 @@ async def _open_pipe_stdin() -> tuple[_PipeStdin, Callable[[], None]] | None:
 class StackemicFastMCP(FastMCP):
     """FastMCP server that maps stdio EOF and process stops to lifespan teardown."""
 
+    auth: Any
+
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         # The configured store also backs the 2026-07-28 session buckets; it is read
         # from the public constructor argument, not from FastMCP internals.
@@ -119,7 +121,8 @@ class StackemicFastMCP(FastMCP):
         The publication puts that check in front of the public mount only.
         """
 
-        auth, self.auth = self.auth, None
+        auth = self.auth
+        self.auth = None
         try:
             return self.http_app(path="/", transport=transport, **options)
         finally:

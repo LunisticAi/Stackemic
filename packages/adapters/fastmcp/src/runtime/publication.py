@@ -159,7 +159,8 @@ class ServerPublication:
 
         # A preserved application is served below the mount paths of its parents.
         local = next(
-            path for path in sorted(self.mount_paths, key=len, reverse=True)
+            path
+            for path in sorted(self.mount_paths, key=len, reverse=True)
             if public_path.endswith(path)
         )
         prefix = public_path[: -len(local)]
@@ -184,6 +185,7 @@ class ServerPublication:
     def gate(self, app: Any) -> Any:
         """Return the public form of one transport app. The private mount keeps ``app``."""
 
+        gated: Any
         if self.auth is not None:
             gated = self._guarded(ProviderGate(app, self))
         elif self.access == "required":
@@ -222,7 +224,7 @@ class ServerPublication:
         executor = getattr(self.owner, "_executor", None)
         if executor is None:
             return False
-        routes = {}
+        routes: dict[tuple[Any, Any], Any] = {}
         for mapping in self.mappings():
             if mapping.enabled:
                 route = mapping.route_spec
@@ -306,9 +308,7 @@ def _provider_gate(app: Any, provider: Any, routes: tuple[Any, ...], public_path
     metadata_url = None
     resource_base = getattr(provider, "resource_base_url", None)
     if resource_base is not None:
-        url = build_resource_metadata_url(
-            AnyHttpUrl(str(resource_base).rstrip("/") + public_path)
-        )
+        url = build_resource_metadata_url(AnyHttpUrl(str(resource_base).rstrip("/") + public_path))
         if any(getattr(route, "path", None) == url.path for route in routes):
             metadata_url = url
     gated: Any = RequireAuthMiddleware(
@@ -318,9 +318,7 @@ def _provider_gate(app: Any, provider: Any, routes: tuple[Any, ...], public_path
         cls, args, kwargs = entry
         gated = cls(gated, *args, **kwargs)
     operational = [
-        route
-        for route in routes
-        if not str(getattr(route, "path", "")).startswith("/.well-known/")
+        route for route in routes if not str(getattr(route, "path", "")).startswith("/.well-known/")
     ]
     if not operational:
         return gated

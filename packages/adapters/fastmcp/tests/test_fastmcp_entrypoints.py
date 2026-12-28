@@ -2004,9 +2004,7 @@ def test_default_transports_reach_the_sse_app() -> None:
 
     def mounted_at(path: str) -> str:
         scope = {"type": "http", "method": "GET", "path": path, "root_path": "", "headers": []}
-        return next(
-            route.path for route in api.app.routes if route.matches(scope)[0] is Match.FULL
-        )
+        return next(route.path for route in api.app.routes if route.matches(scope)[0] is Match.FULL)
 
     assert mounted_at("/mcp/special/sse") == "/mcp/special/sse"
     assert mounted_at("/mcp/special/sse/messages/") == "/mcp/special/sse"

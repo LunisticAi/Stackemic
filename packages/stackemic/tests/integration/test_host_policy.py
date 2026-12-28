@@ -20,7 +20,6 @@ class HostSurface(Stack(BaseModel)):
         return "pong"
 
 
-
 class SocketSurface(Stack(BaseModel)):
     __tablename__ = "host_policy_sockets"
 

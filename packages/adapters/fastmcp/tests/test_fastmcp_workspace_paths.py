@@ -82,9 +82,7 @@ async def test_a_path_inside_a_root_passes_over_http(tree: dict[str, Path]) -> N
     ],
 )
 @pytest.mark.asyncio
-async def test_a_path_that_leaves_the_roots_is_refused(
-    tree: dict[str, Path], path: str
-) -> None:
+async def test_a_path_that_leaves_the_roots_is_refused(tree: dict[str, Path], path: str) -> None:
     api = _api(tree["root"])
 
     result = await _call(api, api.app, "http://testserver/mcp/files", path.format(**tree))
@@ -113,13 +111,15 @@ async def test_in_process_and_the_runtime_bridge_accept_an_absolute_path(
     note = str(tree["sibling"] / "note.txt")
     async with api.app.router.lifespan_context(api.app):
         async with Client(api.fastmcp.servers["files"]) as client:
-            assert (await client.call_tool("documents_read", {"path": note})).structured_content == {
-                "path": note
-            }
+            assert (
+                await client.call_tool("documents_read", {"path": note})
+            ).structured_content == {"path": note}
     runtime_app = api.outputs["fastmcp"].runtime_mounts[0].app
 
     async def bridged(scope: dict[str, Any], receive: Any, send: Any) -> None:
         state = {**scope.get("state", {}), RUNTIME_BRIDGE_STATE_KEY: RUNTIME_BRIDGE}
         await runtime_app({**scope, "state": state}, receive, send)
 
-    assert (await _call(api, bridged, "http://testserver/", note)).structured_content == {"path": note}
+    assert (await _call(api, bridged, "http://testserver/", note)).structured_content == {
+        "path": note
+    }

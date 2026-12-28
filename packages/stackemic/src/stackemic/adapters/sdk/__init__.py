@@ -137,7 +137,6 @@ if TYPE_CHECKING:
         register_dynamic_adapter_mount,
         register_dynamic_adapter_mounts,
     )
-    from .well_known import WellKnownResolver, register_well_known
     from .projection import AdapterProjection, build_http_projection, validate_adapter_projection
     from .publication import adapter_publication_transaction
     from .refresh import (
@@ -174,6 +173,7 @@ if TYPE_CHECKING:
     from .stack_documentation import stack_documentation_for_route, stack_documentation_instructions
     from .testing import is_adapter_instance
     from .vector_metadata import VectorRuntimeMetadata, extract_vector_metadata
+    from .well_known import WellKnownResolver, register_well_known
 
 _EXPORTS = {
     "InterfaceDeclaration": "...core.contracts.interfaces:InterfaceDeclaration",

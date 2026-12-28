@@ -230,7 +230,5 @@ async def test_the_provider_routes_check_host_and_origin(listener: str) -> None:
                 "/mcp/support/register", json=registration, headers={"origin": ORIGIN}
             )
             assert own.status_code == 201, own.text
-            listed = await http.get(
-                "/mcp/listed/authorize", headers={"host": "other.example.com"}
-            )
+            listed = await http.get("/mcp/listed/authorize", headers={"host": "other.example.com"})
             assert listed.status_code == 421, listed.text

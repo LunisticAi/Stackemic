@@ -117,9 +117,7 @@ def _authorization_server():
             if request is None or request["code_challenge"] != challenge:
                 self._send(400, {"error": "invalid_grant"})
                 return
-            token = issuer.token(
-                form["resource"], subject="user-1", client_id=request["client_id"]
-            )
+            token = issuer.token(form["resource"], subject="user-1", client_id=request["client_id"])
             self._send(200, {"access_token": token, "token_type": "Bearer"})
 
         def log_message(self, *args: Any) -> None:

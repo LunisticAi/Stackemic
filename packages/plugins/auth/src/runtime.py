@@ -100,9 +100,7 @@ class SessionAuthResolver:
         previous_user = self._request_state_value(request, "user")
         previous_tenant = self._request_state_value(request, "tenant_id")
         previous_current_tenant = current_tenant()
-        identity = (
-            verified_identity(request) if self._config.external_user is not None else None
-        )
+        identity = verified_identity(request) if self._config.external_user is not None else None
         # An auth provider already verified an external token: its bearer is not read here.
         claims = dict(identity.claims) if identity else self._verified_claims(request)
         tenant = self._tenant_from_claims(claims)

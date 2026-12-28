@@ -82,7 +82,7 @@ def _request_host(scope: dict[str, Any]) -> str:
     values = [value for name, value in scope.get("headers", ()) if name.lower() == b"host"]
     if len(values) != 1:
         return ""
-    host = values[0].decode("latin-1").strip().lower()
+    host = str(values[0].decode("latin-1")).strip().lower()
     if host.startswith("["):
         return host[1:].partition("]")[0]
     return host.partition(":")[0]

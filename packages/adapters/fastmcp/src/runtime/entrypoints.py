@@ -132,9 +132,7 @@ def _hardened_config(
 
     return replace(
         config,
-        http_app_options=_hardened_http_options(
-            config.http_app_options, max_body_bytes, instance
-        ),
+        http_app_options=_hardened_http_options(config.http_app_options, max_body_bytes, instance),
     )
 
 
@@ -233,13 +231,7 @@ class FastMCPEntrypointRegistry:
                 f"MCP server '{name}' is served below {root_origin}: give its application "
                 f"public_origin='{root_origin}', like the root."
             )
-        if (
-            public_origin
-            and paths
-            and auth is None
-            and access == "inherit"
-            and not allow_anonymous
-        ):
+        if public_origin and paths and auth is None and access == "inherit" and not allow_anonymous:
             raise ValueError(
                 f"MCP server '{name}' is open to anonymous clients on {public_origin}. Set "
                 "access='required', auth=..., access='public', or allow_anonymous=True."
@@ -463,9 +455,7 @@ class FastMCPEntrypointRegistry:
 
         server_name = self._launch_name(name)
         selected = self._transport(server_name, transport, http=True)
-        options = self._gated_options(
-            server_name, self._transports[server_name].http_app_options
-        )
+        options = self._gated_options(server_name, self._transports[server_name].http_app_options)
         return self._server(server_name).http_app(
             path="/",
             transport=selected,

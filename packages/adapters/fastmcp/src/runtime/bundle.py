@@ -103,9 +103,7 @@ class FastMCPClientsFacade:
 
         selected = base_url if base_url is not None else public_base_url(self._owner)
         if selected is None:
-            raise ValueError(
-                "FastMCP HTTP URLs require base_url, or Stackemic(public_origin=...)."
-            )
+            raise ValueError("FastMCP HTTP URLs require base_url, or Stackemic(public_origin=...).")
         return str(selected).rstrip("/")
 
     def url(

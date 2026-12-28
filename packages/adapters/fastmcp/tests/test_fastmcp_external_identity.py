@@ -158,9 +158,7 @@ async def test_the_mapped_user_runs_tools_resources_and_prompts(
     assert token not in caplog.text
 
 
-@pytest.mark.parametrize(
-    "broken", ["issuer", "audience", "expired", "signature"]
-)
+@pytest.mark.parametrize("broken", ["issuer", "audience", "expired", "signature"])
 @pytest.mark.asyncio
 async def test_a_refused_token_gets_401(broken: str) -> None:
     with serving_issuer() as issuer, serving_issuer() as other:

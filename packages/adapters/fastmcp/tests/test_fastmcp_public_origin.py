@@ -66,9 +66,7 @@ async def test_the_public_host_and_origin_work_and_a_foreign_host_does_not() -> 
     api = _app()
     api.fastmcp.server("support", access="public")
     async with _serving(api) as http:
-        accepted = await _initialize(
-            http, "/mcp/support", host="shop.example.com", origin=ORIGIN
-        )
+        accepted = await _initialize(http, "/mcp/support", host="shop.example.com", origin=ORIGIN)
         assert accepted.status_code == 200, accepted.text
         refused = await _initialize(http, "/mcp/support", host="evil.example")
         assert refused.status_code == 421

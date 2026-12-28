@@ -431,9 +431,7 @@ async def test_connection_identity_admission(caller: str, route: str, admitted: 
         "unknown": jwt.create_access_token({"sub": "99"}, token_version=0),
         "inactive": jwt.create_access_token({"sub": "8"}, token_version=0),
         "revoked": jwt.create_access_token({"sub": "7"}, token_version=5),
-        "expired": jwt.create_access_token(
-            {"sub": "7"}, timedelta(seconds=-60), token_version=0
-        ),
+        "expired": jwt.create_access_token({"sub": "7"}, timedelta(seconds=-60), token_version=0),
         "malformed": "not-a-token",
     }
     headers = {} if caller == "anonymous" else {"authorization": f"Bearer {tokens[caller]}"}
