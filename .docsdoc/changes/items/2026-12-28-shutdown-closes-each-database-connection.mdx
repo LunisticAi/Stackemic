@@ -1,0 +1,19 @@
+---
+title: "Shutdown closes each database connection"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "cfbd170b"
+group: "g3"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/databases/pool.py"
+  - "packages/stackemic/src/stackemic/databases/sqlite.py"
+  - "packages/stackemic/tests/integration/test_private_method_deadlines.py"
+  - "packages/stackemic/tests/unit/test_serving_loop_pool.py"
+commits:
+  - "80755b1b"
+---
+A background thread that ended its last database write after the shutdown left its connection open. The application now closes that connection too. An in-memory database no longer causes a warning about the lock timeout, because no other writer can hold its lock.

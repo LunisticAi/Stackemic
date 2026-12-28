@@ -40,17 +40,28 @@ items:
   - "2026-12-27-the-older-mcp-client-commands-are-gone"
   - "2026-12-27-the-vs-code-extension-build-uses-the-python-that-python-name"
   - "2026-12-27-withfullmember-runs-again-on-a-member-whose-session-was-lost"
+  - "2026-12-28-a-factory-refresh-runs-the-new-mcp-tool-with-fastmcp-4-2-11"
+  - "2026-12-28-a-job-starts-as-soon-as-its-request-commits"
   - "2026-12-28-a-network-runtime-always-stops-on-python-3-11"
+  - "2026-12-28-a-request-closes-its-event-stream-when-it-ends"
   - "2026-12-28-a-websocket-handler-can-refuse-a-client-with-a-normal-error"
+  - "2026-12-28-a-windows-service-stays-active-when-a-command-runs"
   - "2026-12-28-alembic-and-your-scripts-work-next-to-a-project-mcp-py"
+  - "2026-12-28-an-app-starts-on-windows-when-path-has-no-system-folders"
   - "2026-12-28-an-installed-app-starts-on-windows-when-its-program-is-calle"
   - "2026-12-28-autogenerate-proposes-no-sql-table-for-a-generated-vector-cl"
   - "2026-12-28-check-a-path-argument-against-the-workspace-roots"
+  - "2026-12-28-ci-and-the-container-image-use-uv-0-13-6"
+  - "2026-12-28-ci-runs-the-test-suite-in-six-parts"
   - "2026-12-28-clearer-advice-for-an-inactive-plugin"
   - "2026-12-28-cli-commands-accept-callable-objects-on-python-3-11-3-12-and"
   - "2026-12-28-concurrent-requests-can-read-one-in-memory-sqlite-database"
   - "2026-12-28-devtools-and-vite-find-an-app-that-has-its-own-cache-folder"
+  - "2026-12-28-every-python-warning-fails-its-test"
+  - "2026-12-28-install-an-application-that-depends-on-a-local-wheel"
+  - "2026-12-28-lancedb-full-text-indexes-use-the-current-lancedb-call"
   - "2026-12-28-mcp-servers-accept-oauth-sign-in"
+  - "2026-12-28-old-replicated-changes-no-longer-circulate-between-nodes"
   - "2026-12-28-protected-mcp-servers-answer-401-before-mcp-starts"
   - "2026-12-28-pull-requests-run-one-short-ci-job"
   - "2026-12-28-result-snapshots-follow-the-caller"
@@ -58,13 +69,18 @@ items:
   - "2026-12-28-serve-selected-mcp-servers-on-their-own-listener"
   - "2026-12-28-set-the-public-address-once-with-public-origin-and-allowed-h"
   - "2026-12-28-several-processes-can-create-one-sqlite-vector-file-at-the-s"
+  - "2026-12-28-shutdown-closes-each-database-connection"
+  - "2026-12-28-the-application-installer-needs-uv-0-7-or-newer"
   - "2026-12-28-the-editor-accepts-every-option-of-job"
   - "2026-12-28-the-first-release-can-use-registry-tokens"
   - "2026-12-28-the-npm-packages-are-in-the-lunisticai-scope"
+  - "2026-12-28-the-runtime-client-closes-failed-requests"
   - "2026-12-28-the-startup-report-names-mcp-servers-that-need-one-process"
+  - "2026-12-28-uploaded-files-are-closed-after-the-response"
 paths:
   - ".github"
   - ".github/workflows"
+  - "deploy"
   - "examples"
   - "examples/mcp_cli_entrypoints"
   - "examples/minimal_app/frontend"
@@ -72,16 +88,21 @@ paths:
   - "packages/adapters"
   - "packages/adapters/cli/src"
   - "packages/adapters/cli/tests"
+  - "packages/adapters/fastapi/src"
+  - "packages/adapters/fastapi/src/runtime"
   - "packages/adapters/fastmcp/src"
   - "packages/adapters/fastmcp/src/internal"
   - "packages/adapters/fastmcp/src/request"
   - "packages/adapters/fastmcp/src/runtime"
   - "packages/adapters/fastmcp/tests"
   - "packages/adapters/iroh/src"
+  - "packages/adapters/iroh/tests"
+  - "packages/adapters/iroh/tests/e2e/docker"
   - "packages/adapters/lancedb/src"
   - "packages/adapters/lancedb/tests"
   - "packages/adapters/sqlite_vectors/src"
   - "packages/adapters/sqlite_vectors/tests"
+  - "packages/adapters/starlette/src"
   - "packages/adapters/starlette/src/runtime"
   - "packages/adapters/starlette/tests"
   - "packages/adapters/starlette/tests/unit"
@@ -106,7 +127,9 @@ paths:
   - "packages/clients/typescript/tests/unit"
   - "packages/plugins"
   - "packages/plugins/auth/src"
+  - "packages/plugins/idempotency/tests"
   - "packages/plugins/push"
+  - "packages/plugins/push/tests"
   - "packages/plugins/telemetry/src"
   - "packages/stackemic/src"
   - "packages/stackemic/src/stackemic/adapters/asgi"
@@ -126,6 +149,7 @@ paths:
   - "packages/stackemic/src/stackemic/runtime/jobs"
   - "packages/stackemic/src/stackemic/runtime/leases"
   - "packages/stackemic/src/stackemic/runtime/network"
+  - "packages/stackemic/src/stackemic/runtime/network/replication"
   - "packages/stackemic/src/stackemic/runtime/plugins"
   - "packages/stackemic/src/stackemic/runtime/serve"
   - "packages/stackemic/src/stackemic/runtime/serve/execution"
@@ -148,13 +172,17 @@ paths:
   - "packages/stackemic/src/stackemic/tooling/skills/stackemic-schema-lifecycle"
   - "packages/stackemic/src/stackemic/tooling/skills/stackemic-vectors"
   - "packages/stackemic/src/stackemic/tooling/testing"
+  - "packages/stackemic/src/stackemic/tooling/toolbox"
   - "packages/stackemic/src/stackemic/transport"
   - "packages/stackemic/src/stackemic/websocket"
+  - "packages/stackemic/tests/benchmarks"
   - "packages/stackemic/tests/e2e"
   - "packages/stackemic/tests/integration"
   - "packages/stackemic/tests/integration/helpers"
   - "packages/stackemic/tests/unit"
+  - "packages/tooling/language-server/tests"
   - "packages/tooling/mcp-server/src/stackemic_mcp/integrations"
+  - "packages/tooling/mcp-server/tests/integration"
   - "packages/tooling/mcp-server/tests/unit"
   - "tools"
 ---
@@ -202,6 +230,7 @@ The first public release. Stackemic is experimental: use it for local projects a
 - **withFullMember runs again on a member whose session was lost**: When the open session with a full member ends while the action runs, withFullMember runs the action once more on a new session with that member. A network with one full member thus recovers inside the same call.
 - **Each single-file example uses its feature and prints the result**: The examples now show a restore through a Constellation, the rollback of two Constellations and of a collection, isolated workspaces in vector search, and a vector index that follows updates and deletes. The project READMEs also call an MCP tool and an HTTP route.
 - **The documentation shows each feature in a short program that runs**: Each page starts with its goal and a complete example, a script that calls it, and the printed result. Options, limits, and errors are in tables. The Constellation page and examples use one class that carries its versions, and show how to call them from an endpoint and from outside.
+- **LanceDB full-text indexes use the current LanceDB call**: The adapter called `create_fts_index`, which LanceDB deprecated. It now calls `create_index` with a full-text configuration, so the deprecation warning is gone.
 
 ## Fixed
 - **A browser light member no longer waits forever for a relay that does not answer**: The browser endpoint waits 5 seconds at most for its relay, as the Node.js endpoint does. When no relay answers, the next connection to a member fails with `PeerUnavailableError`. This needs a new build of the WebAssembly module.
@@ -230,6 +259,17 @@ The first public release. Stackemic is experimental: use it for local projects a
 - **Result snapshots follow the caller**: A refreshed token keeps the snapshots of the same subject. Without a subject, such as with a Stackemic JWT, a new token starts with no snapshots.
 - **Several processes can create one SQLite vector file at the same time**: When two processes opened a new vector file in the same moment, one of them could stop with a VectorError that said the file is not a SQLite vector store. Each process now sees either the empty file or the complete one, so both start.
 - **The editor accepts every option of @job**: `max_running`, `requirements`, and `routing` on `@job` no longer show the warning `STACKEMIC_DECORATOR_OPTION_UNKNOWN`.
+- **A Factory refresh runs the new MCP tool with FastMCP 4.2.11**: With FastMCP 4.2.11, a client could list the refreshed tool and still get the result of the old one. The refresh now replaces every index that FastMCP keeps, so a tool runs the code that the server lists.
+- **A Windows service stays active when a command runs**: On Windows, an application that is installed as a service keeps its runtime when you run one of its commands. Before, the first command stopped the healthy runtime, and the service did not start it again.
+- **A job starts as soon as its request commits**: The workers looked for a new job before the request committed it, so the job could wait for the next poll. They now wake after the commit, also when `poll_interval_seconds` is long.
+- **A request closes its event stream when it ends**: A streamed response left its internal stream open until Python removed it. The stream now closes at the last item, and also when the client disconnects before the first item.
+- **An app starts on Windows when PATH has no system folders**: An agent can start the command of an app with a short `PATH`. On Windows the app then did not start, because Stackemic found PowerShell only through `PATH`. Stackemic now uses the full path of PowerShell.
+- **Install an application that depends on a local wheel**: `stackemic tool install` stopped with "has no pyproject.toml" when the lock file named a local wheel by a relative path. It now installs that wheel.
+- **Old replicated changes no longer circulate between nodes**: Nodes that compacted their change logs at different times could send the deleted changes to each other again and again. A node still applies such a change, but no longer stores it when newer stored changes replace it.
+- **Shutdown closes each database connection**: A background thread that ended its last database write after the shutdown left its connection open. The application now closes that connection too. An in-memory database no longer causes a warning about the lock timeout, because no other writer can hold its lock.
+- **The application installer needs uv 0.7 or newer**: `stackemic setup` accepted uv 0.5, but the installer uses an option that this version does not have. Setup now asks for uv 0.7 or newer.
+- **The runtime client closes failed requests**: Each request that the application runtime refused left its connection open until Python removed it. The client now closes it at once.
+- **Uploaded files are closed after the response**: The temporary file of an upload stayed open until Python removed the request. A route now closes its uploads when the response ends, also after a streamed response. Copy the content when a background task needs it later.
 
 ## Security
 - **A token signs in only the user whose key it names**: The type of the primary key of your user model decides how the token subject is read. With text keys, "007" and "7" are two different users, and the token of one never signs in the other. A subject that does not fit the key, such as "007" for an integer key, signs in no user.
@@ -242,3 +282,6 @@ The first public release. Stackemic is experimental: use it for local projects a
 
 ### Changed
 - **Pull requests run one short CI job**: A pull request or a push to `main` now runs lint, format, and type checks in one Linux job, plus the secret scan. The full test suite runs on a release tag, so run `make test` before you push. Dependabot opens grouped updates one time each month.
+- **CI and the container image use uv 0.13.6**: The earlier pin, uv 0.8.13, installed a release candidate of Python 3.14 that pydantic does not support. The validation workflow also installs the browser before the end-to-end tests.
+- **CI runs the test suite in six parts**: The validation workflow and the warnings workflow divide the test files over six machines per Python version, and one job combines the coverage. Run one part yourself with `python -m pytest --part 2/6`. You can start each release check by hand before you push a tag.
+- **Every Python warning fails its test**: The test suite now stops at each Python warning, on every Python version. Correct the cause, or expect the warning with `pytest.warns`. The separate `warnings` workflow is gone, because each test run does its work.

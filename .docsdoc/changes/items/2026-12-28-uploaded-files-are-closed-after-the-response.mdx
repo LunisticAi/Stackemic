@@ -1,0 +1,22 @@
+---
+title: "Uploaded files are closed after the response"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "cfbd170b"
+group: "g1"
+templates: []
+sources:
+  - ".github/workflows/warnings.yml"
+  - "packages/adapters/fastapi/src/request.py"
+  - "packages/adapters/fastapi/src/runtime/routes.py"
+  - "packages/adapters/starlette/src/request.py"
+  - "packages/adapters/starlette/src/runtime/routes.py"
+  - "packages/stackemic/src/stackemic/adapters/sdk/uploads.py"
+  - "packages/stackemic/tests/integration/test_upload_annotations.py"
+commits:
+  - "9109625f"
+---
+The temporary file of an upload stayed open until Python removed the request. A route now closes its uploads when the response ends, also after a streamed response. Copy the content when a background task needs it later.

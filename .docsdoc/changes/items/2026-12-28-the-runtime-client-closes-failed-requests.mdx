@@ -1,0 +1,21 @@
+---
+title: "The runtime client closes failed requests"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "cfbd170b"
+group: "g4"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/application_service/client.py"
+  - "packages/stackemic/tests/unit/test_release_promotion.py"
+  - "tools/check_action_pins.py"
+  - "tools/check_release_promotion.py"
+  - "tools/release_registry.py"
+  - "tools/verify_pypi_provenance.py"
+commits:
+  - "34f36671"
+---
+Each request that the application runtime refused left its connection open until Python removed it. The client now closes it at once.

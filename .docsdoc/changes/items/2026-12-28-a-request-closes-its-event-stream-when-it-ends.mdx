@@ -1,0 +1,16 @@
+---
+title: "A request closes its event stream when it ends"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "cfbd170b"
+group: "g2"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/serve/execution/managed.py"
+commits:
+  - "6be8651f"
+---
+A streamed response left its internal stream open until Python removed it. The stream now closes at the last item, and also when the client disconnects before the first item.
