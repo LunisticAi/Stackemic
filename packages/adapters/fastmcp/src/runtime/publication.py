@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
+from stackemic.errors import StackemicError
+
 from ..request.transport import build_mcp_transport_request
 from .body_limit import MiddlewareSpec
 
@@ -244,23 +246,27 @@ class PolicyGate:
         self.publication = publication
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
-        if scope["type"] != "http" or await self.publication.admits(scope):
+        if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        challenge = b"Bearer"
+        try:
+            admitted = await self.publication.admits(scope)
+        except StackemicError as error:
+            if error.status != 503:
+                raise
+            # The credential is neither accepted nor refused: the client can try again.
+            await _answer(send, 503, getattr(error, "headers", None))
+            return
+        if admitted:
+            await self.app(scope, receive, send)
+            return
+        challenge = "Bearer"
         if any(
             name.lower() == b"authorization" and value[:7].lower() == b"bearer "
             for name, value in scope.get("headers", ())
         ):
-            challenge = b'Bearer error="invalid_token"'
-        await send(
-            {
-                "type": "http.response.start",
-                "status": 401,
-                "headers": [(b"content-length", b"0"), (b"www-authenticate", challenge)],
-            }
-        )
-        await send({"type": "http.response.body", "body": b""})
+            challenge = 'Bearer error="invalid_token"'
+        await _answer(send, 401, {"WWW-Authenticate": challenge})
 
 
 class ProviderGate:
@@ -323,6 +329,23 @@ def _provider_gate(app: Any, provider: Any, routes: tuple[Any, ...], public_path
     if not operational:
         return gated
     return Router(routes=operational, default=gated, redirect_slashes=False)
+
+
+async def _answer(send: Any, status: int, headers: Mapping[str, str] | None) -> None:
+    """Answer without a body."""
+
+    named = [
+        (name.lower().encode("latin-1"), value.encode("latin-1"))
+        for name, value in (headers or {}).items()
+    ]
+    await send(
+        {
+            "type": "http.response.start",
+            "status": status,
+            "headers": [(b"content-length", b"0"), *named],
+        }
+    )
+    await send({"type": "http.response.body", "body": b""})
 
 
 def _public_path(scope: Mapping[str, Any]) -> str:
