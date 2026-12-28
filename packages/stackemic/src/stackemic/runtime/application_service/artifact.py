@@ -889,14 +889,19 @@ def execution_identity() -> dict[str, str]:
     """Describe the installation that runs this process.
 
     The interpreter and the environment prefix are plain paths: they tell two
-    installations of one app apart, and a client names them in its errors.
+    installations of one app apart, and a client names them in its errors. A Windows
+    service runs with the windowless ``pythonw.exe`` of the installation, so the identity
+    names the ``python.exe`` next to it, which runs the commands.
     """
 
     prefix = str(Path(sys.prefix).expanduser().resolve())
-    executable = str(Path(sys.executable).expanduser().resolve())
+    executable = Path(sys.executable).expanduser().resolve()
+    if executable.name.lower() == "pythonw.exe":
+        console = executable.with_name("python.exe")
+        executable = console if console.is_file() else executable
     return {
         "implementation": sys.implementation.name,
-        "interpreter": executable,
+        "interpreter": str(executable),
         "prefix": prefix,
         "python_version": ".".join(str(value) for value in sys.version_info[:3]),
     }
