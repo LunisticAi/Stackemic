@@ -1,0 +1,17 @@
+---
+title: "An app starts on Windows when PATH has no system folders"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "1f357781"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/application_service/detached_service.py"
+  - "packages/stackemic/tests/unit/test_application_runtime_service.py"
+commits:
+  - "4a782406"
+---
+An agent can start the command of an app with a short `PATH`. On Windows the app then did not start, because Stackemic found PowerShell only through `PATH`. Stackemic now uses the full path of PowerShell.
