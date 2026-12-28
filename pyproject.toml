@@ -1,0 +1,275 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = [
+    "packages/stackemic/tests",
+    "packages/adapters/starlette/tests",
+    "packages/adapters/fastapi/tests",
+    "packages/adapters/cli/tests",
+    "packages/adapters/fastmcp/tests",
+    "packages/adapters/swagger/tests",
+    "packages/orbits/commands/tests",
+    "packages/orbits/files/tests",
+    "packages/orbits/git/tests",
+    "packages/orbits/projects/tests",
+    "packages/plugins/auth/tests",
+    "packages/plugins/caching/tests",
+    "packages/plugins/idempotency/tests",
+    "packages/plugins/push/tests",
+    "packages/push-relay/tests",
+    "packages/plugins/telemetry/tests",
+    "packages/adapters/iroh/tests",
+    "packages/adapters/lancedb/tests",
+    "packages/adapters/sqlite_vectors/tests",
+    "packages/adapters/webmcp/tests",
+    "packages/tooling/language-server/tests",
+    "packages/tooling/mcp-server/tests",
+]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "--import-mode=importlib",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "asyncio: marks asyncio-based tests (requires pytest-asyncio)",
+    "e2e: marks end-to-end tests",
+    "distant: marks the node network test between two machines on different networks",
+    "benchmark: marks benchmark-style performance/memory threshold tests",
+    "migration_lifecycle: Alembic migration contract, framework adoption, and retained-database gate",
+]
+# Several packages have a tests/ package with a conftest.py. The full path from the repository
+# root is the module name, so that two of them never register under the same name.
+consider_namespace_packages = true
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "error:.*asyncio\\.iscoroutinefunction.*:DeprecationWarning:stackemic\\..*",
+]
+
+[tool.mypy]
+python_version = "3.11"
+files = [
+    "packages/stackemic/src",
+    "packages/tooling/language-server/src",
+    "packages/tooling/mcp-server/src",
+]
+mypy_path = [
+    "packages/stackemic/src",
+    "packages/tooling/language-server/src",
+    "packages/tooling/mcp-server/src",
+]
+explicit_package_bases = true
+warn_return_any = true
+warn_unused_configs = true
+exclude = [".venv/", "build/"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+follow_imports = "skip"
+
+# The iroh stub re-exports every name of its generated ``iroh_ffi`` module with a star import;
+# with ``follow_imports = "skip"`` that module, and so every name, would be missing.
+[[tool.mypy.overrides]]
+module = ["iroh.iroh_ffi"]
+follow_imports = "silent"
+
+[tool.uv.workspace]
+members = [
+    "packages/stackemic",
+    "packages/distributions/stackemic",
+    "packages/adapters/starlette",
+    "packages/adapters/fastapi",
+    "packages/adapters/cli",
+    "packages/adapters/fastmcp",
+    "packages/adapters/fastmcp/relay",
+    "packages/adapters/swagger",
+    "packages/plugins/auth",
+    "packages/plugins/caching",
+    "packages/plugins/idempotency",
+    "packages/plugins/push",
+    "packages/push-relay",
+    "packages/orbits/commands",
+    "packages/orbits/files",
+    "packages/orbits/git",
+    "packages/orbits/projects",
+    "packages/plugins/audit",
+    "packages/plugins/events",
+    "packages/plugins/logging",
+    "packages/plugins/middleware",
+    "packages/plugins/ratelimit",
+    "packages/plugins/soft_delete",
+    "packages/plugins/timestamps",
+    "packages/plugins/telemetry",
+    "packages/adapters/iroh",
+    "packages/adapters/lancedb",
+    "packages/adapters/sqlite_vectors",
+    "packages/adapters/webmcp",
+    "packages/tooling/language-server",
+    "packages/tooling/mcp-server",
+]
+
+[tool.uv.sources]
+stackemic = { workspace = true }
+stackemic-core = { workspace = true }
+stackemic-audit = { workspace = true }
+stackemic-events = { workspace = true }
+stackemic-logging = { workspace = true }
+stackemic-middleware = { workspace = true }
+stackemic-ratelimit = { workspace = true }
+stackemic-soft-delete = { workspace = true }
+stackemic-timestamps = { workspace = true }
+stackemic-commands = { workspace = true }
+stackemic-files = { workspace = true }
+stackemic-git = { workspace = true }
+stackemic-projects = { workspace = true }
+stackemic-starlette = { workspace = true }
+stackemic-fastapi = { workspace = true }
+stackemic-cli = { workspace = true }
+stackemic-fastmcp = { workspace = true }
+stackemic-fastmcp-relay = { workspace = true }
+stackemic-swagger = { workspace = true }
+stackemic-auth = { workspace = true }
+stackemic-caching = { workspace = true }
+stackemic-idempotency = { workspace = true }
+stackemic-push = { workspace = true }
+stackemic-push-relay = { workspace = true }
+stackemic-telemetry = { workspace = true }
+stackemic-iroh = { workspace = true }
+stackemic-lancedb = { workspace = true }
+stackemic-sqlite-vectors = { workspace = true }
+stackemic-webmcp = { workspace = true }
+stackemic-lsp = { workspace = true }
+stackemic-mcp = { workspace = true }
+# Private and not published yet: a sibling checkout next to this repository.
+setmyvibe = { path = "../setmyvibe", editable = true }
+
+[tool.ruff]
+# The VS Code e2e fixtures include an intentionally broken application.
+extend-exclude = ["*.md", "*.mdx", "packages/apps/vscode/e2e/fixtures"]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# The explicit rule set keeps lint results stable across ruff releases, which
+# change their default selection.
+select = ["E4", "E7", "E9", "F", "I", "TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"asyncio.wait_for".msg = "It can lose a cancellation on Python 3.11. Use `async with asyncio.timeout(...)`."
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["TID251"]
+
+[tool.importlinter]
+root_package = "stackemic"
+include_external_packages = false
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+name = "core has no upward imports"
+type = "forbidden"
+source_modules = ["stackemic.core"]
+forbidden_modules = [
+    "stackemic.adapters",
+    "stackemic.plugins",
+    "stackemic.runtime",
+    "stackemic.tooling",
+    "stackemic.client",
+    "stackemic.query",
+    "stackemic.resilience",
+    "stackemic.storage",
+    "stackemic.stream",
+    "stackemic.websocket",
+]
+
+[[tool.importlinter.contracts]]
+name = "adapter and plugin sdks stay below runtime and tooling"
+type = "forbidden"
+source_modules = [
+    "stackemic.adapters.sdk",
+    "stackemic.plugins.sdk",
+]
+forbidden_modules = [
+    "stackemic.runtime",
+    "stackemic.tooling",
+]
+
+[[tool.importlinter.contracts]]
+name = "network contracts stay below runtime, tooling, and adapters"
+type = "forbidden"
+source_modules = ["stackemic.mesh"]
+forbidden_modules = ["stackemic.runtime", "stackemic.tooling", "stackemic.adapters", "stackemic.plugins"]
+
+[[tool.importlinter.contracts]]
+name = "runtime does not import tooling"
+type = "forbidden"
+source_modules = ["stackemic.runtime"]
+forbidden_modules = ["stackemic.tooling"]
+
+[[tool.importlinter.contracts]]
+name = "databases stay below runtime and tooling"
+type = "forbidden"
+source_modules = ["stackemic.databases"]
+forbidden_modules = ["stackemic.runtime", "stackemic.tooling"]
+
+[[tool.importlinter.contracts]]
+name = "core contracts stay below higher-level core owners"
+type = "forbidden"
+source_modules = ["stackemic.core.contracts"]
+forbidden_modules = [
+    "stackemic.core.context",
+    "stackemic.core.execution",
+    "stackemic.core.session",
+    "stackemic.core.models",
+    "stackemic.core.stacks",
+]
+
+[[tool.importlinter.contracts]]
+name = "context and session do not import execution"
+type = "forbidden"
+source_modules = [
+    "stackemic.core.context",
+    "stackemic.core.session",
+]
+forbidden_modules = ["stackemic.core.execution"]
+
+[[tool.importlinter.contracts]]
+name = "errors do not import execution"
+type = "forbidden"
+source_modules = ["stackemic.core.errors"]
+forbidden_modules = ["stackemic.core.execution"]
+
+[[tool.importlinter.contracts]]
+name = "identity stays below context session and execution"
+type = "forbidden"
+source_modules = ["stackemic.core.identity"]
+forbidden_modules = [
+    "stackemic.core.context",
+    "stackemic.core.session",
+    "stackemic.core.execution",
+]
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.22.1,<1",
+    "build>=1.6.1,<2",
+    "circuitbreaker>=2.1.3,<3",
+    "greenlet>=3.5.6,<4",
+    "import-linter>=2.16",
+    "mypy>=2.4.1,<3",
+    "pandas>=3.1.1,<4",
+    "pytest>=9.2.0,<10",
+    "pytest-asyncio>=1.5.0,<2",
+    "questionary>=2.1.1,<3",
+    "redis>=8.1.0,<9",
+    "ruff==0.17.5",
+    "setuptools>=84.2.1,<85",
+    "structlog>=26.1.0,<27",
+    "types-psutil>=7.2.2.20261111,<8",
+    "types-pyyaml>=6.0.12.20261113,<7",
+    "wheel>=0.48.0,<1",
+]

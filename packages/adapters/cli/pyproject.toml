@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-cli"
+version = "0.3.0"
+description = "Stackemic CLI adapter -- expose your Stackemic app through a CLI interface"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading :: 1 - Unstable",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+keywords = ["stackemic", "cli", "adapter", "typer"]
+dependencies = [
+    "stackemic-core>=0.3,<0.4",
+    "typer>=0.29.1,<1",
+    "rich>=15.0.0,<16",
+]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[project.entry-points."stackemic.adapters"]
+cli = "stackemic.adapters.cli.adapter:TyperAdapter"
+
+[project.entry-points."stackemic.adapter_commands"]
+cli = "stackemic.adapters.cli.toolbox:COMMANDS"
+
+[tool.stackemic.extension]
+id = "cli"
+profile = "transport"
+python-plugins = []
+client-packages = []
+
+[tool.setuptools]
+packages = [
+    "stackemic.adapters.cli",
+    "stackemic.adapters.cli.projection",
+    "stackemic.adapters.cli.runtime",
+]
+
+[tool.setuptools.package-dir]
+"stackemic.adapters.cli" = "src"
+
+[tool.setuptools.package-data]
+"stackemic.adapters.cli" = ["py.typed"]

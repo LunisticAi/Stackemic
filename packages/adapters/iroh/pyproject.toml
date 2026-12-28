@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-iroh"
+version = "0.3.0"
+description = "iroh peer-to-peer transport for Stackemic node networks"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS :: MacOS X",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: System :: Networking",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+keywords = ["stackemic", "iroh", "p2p", "transport"]
+dependencies = [
+  "stackemic-core[network]>=0.3,<0.4",
+  "iroh>=1.2.0,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[tool.stackemic.extension]
+id = "iroh"
+profile = "peer-transport"
+python-plugins = []
+client-packages = []
+
+[tool.setuptools]
+packages = ["stackemic.adapters.iroh"]
+
+[tool.setuptools.package-dir]
+"stackemic.adapters.iroh" = "src"
+
+[tool.setuptools.package-data]
+"stackemic.adapters.iroh" = ["py.typed"]

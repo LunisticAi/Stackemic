@@ -1,0 +1,83 @@
+{
+  "name": "@stackemic/devtools",
+  "version": "0.3.0",
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "description": "Stackemic DevTools UI (React + Tailwind + React Aria)",
+  "keywords": [
+    "stackemic",
+    "devtools",
+    "api"
+  ],
+  "author": "Stackemic Team",
+  "license": "MPL-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && tsup --config tsup.config.ts",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit --project tsconfig.json && tsc --noEmit --project tsconfig.test.json",
+    "lint": "eslint .",
+    "test": "NODE_OPTIONS=--no-experimental-webstorage vitest run --config vitest.config.ts",
+    "test:smoke": "node tests/package-smoke.mjs",
+    "typecheck:vite-config": "tsc --project tsconfig.node.json",
+    "test:e2e": "playwright test",
+    "preview": "vite preview"
+  },
+  "bin": {
+    "stackemic-devtools": "./dist/server/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@stackemic/typescript": "file:../../clients/typescript",
+    "clsx": "2.1.1",
+    "prismjs": "1.30.0",
+    "react": "19.3.1",
+    "react-aria-components": "1.22.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "25.9.9",
+    "@types/prismjs": "1.26.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@vitest/coverage-v8": "5.1.0",
+    "autoprefixer": "10.6.2",
+    "eslint": "10.15.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "31.0.1",
+    "tailwindcss": "4.3.5",
+    "tsup": "9.0.0",
+    "typescript-eslint": "8.77.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "overrides": {
+    "rollup": "4.68.2",
+    "flatted": "3.4.4"
+  },
+  "engines": {
+    "node": ">=24.18 <25",
+    "npm": ">=11.5.1 <12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LunisticAi/Stackemic.git",
+    "directory": "packages/apps/devtools"
+  },
+  "homepage": "https://github.com/LunisticAi/Stackemic",
+  "bugs": {
+    "url": "https://github.com/LunisticAi/Stackemic/issues"
+  }
+}

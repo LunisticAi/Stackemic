@@ -1,0 +1,23 @@
+---
+title: "A light member leaves a full member connection that stopped answering"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "cc6c4e0c"
+group: "g1"
+templates:
+  - "user/06-capabilities/10-generated-clients"
+sources:
+  - "packages/clients/typescript/src/peer/channel.ts"
+  - "packages/clients/typescript/src/peer/member.ts"
+  - "packages/clients/typescript/src/peer/recovery.ts"
+  - "packages/clients/typescript/src/peer/session.ts"
+  - "packages/clients/typescript/tests/peer/memory-transport.ts"
+  - "packages/clients/typescript/tests/peer/scripted.ts"
+  - "packages/clients/typescript/tests/peer/silent-session.test.ts"
+commits:
+  - "e63c8136"
+---
+When a call or a stream open times out, the TypeScript light member checks whether the full member still answers. Without an answer it closes the session, ends the calls and streams on it, and dials a new session for the next call. A slow route on a session that answers fails alone.

@@ -1,0 +1,126 @@
+name: Relay release
+
+# The native FastMCP relay has its own version line. Push the tag
+# stackemic-fastmcp-relay-v<version> to publish its prebuilt wheels and sdist to PyPI.
+on:
+  push:
+    tags:
+      - "stackemic-fastmcp-relay-v*"
+
+permissions: {}
+
+concurrency:
+  group: stackemic-relay-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13"
+      - name: Check the tag against the relay version files
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python tools/check_relay_release.py version --tag "$RELEASE_TAG"
+      - name: Format, lint, and test the relay
+        working-directory: packages/adapters/fastmcp/relay
+        run: |
+          set -euo pipefail
+          cargo fmt --check
+          cargo clippy --locked -- -D warnings
+          cargo test --locked
+
+  wheels:
+    needs: check
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, manylinux: "2_28" }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, manylinux: "2_28" }
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-musl, manylinux: musllinux_1_2 }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, manylinux: musllinux_1_2 }
+          - { os: macos-15, target: aarch64-apple-darwin, manylinux: "off" }
+          - { os: macos-15, target: x86_64-apple-darwin, manylinux: "off" }
+          - { os: windows-2025, target: x86_64-pc-windows-msvc, manylinux: "off" }
+          - { os: windows-2025, target: aarch64-pc-windows-msvc, manylinux: "off" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: packages/adapters/fastmcp/relay
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked --out dist
+      - uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: relay-wheel-${{ matrix.target }}
+          path: packages/adapters/fastmcp/relay/dist/*.whl
+          if-no-files-found: error
+
+  sdist:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: packages/adapters/fastmcp/relay
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: relay-sdist
+          path: packages/adapters/fastmcp/relay/dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: [wheels, sdist]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: relay-*
+          merge-multiple: true
+          path: dist
+      - name: Check one wheel for each platform and one sdist
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          RELAY_VERSION="${RELEASE_TAG#stackemic-fastmcp-relay-v}"
+          python tools/check_relay_release.py artifacts --dist dist --version "$RELAY_VERSION"
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+        with:
+          packages-dir: dist

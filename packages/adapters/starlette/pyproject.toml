@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-starlette"
+version = "0.3.0"
+description = "Starlette adapter for Stackemic applications"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading :: 1 - Unstable",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+keywords = ["stackemic", "starlette", "asgi", "adapter"]
+dependencies = [
+    "stackemic-core>=0.3,<0.4",
+    "starlette>=1.10.0,<2",
+    "python-multipart>=0.0.33,<1",
+]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[project.entry-points."stackemic.adapters"]
+starlette = "stackemic.adapters.starlette.adapter:StarletteAdapter"
+
+[project.entry-points."stackemic.default_adapters"]
+default = "stackemic.adapters.starlette.adapter:StarletteAdapter"
+
+[tool.stackemic.extension]
+id = "starlette"
+profile = "transport"
+python-plugins = []
+client-packages = []
+
+[tool.setuptools]
+packages = [
+    "stackemic.adapters.starlette",
+    "stackemic.adapters.starlette.internal",
+    "stackemic.adapters.starlette.runtime",
+]
+
+[tool.setuptools.package-dir]
+"stackemic.adapters.starlette" = "src"
+
+[tool.setuptools.package-data]
+"stackemic.adapters.starlette" = ["py.typed"]

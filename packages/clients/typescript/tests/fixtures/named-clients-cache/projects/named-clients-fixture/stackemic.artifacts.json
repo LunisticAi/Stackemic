@@ -1,0 +1,359 @@
+{
+  "application": {
+    "id": "named-clients-fixture",
+    "root": "/tmp/named-clients-fixture"
+  },
+  "applications": {},
+  "base_url": "",
+  "endpoints": {
+    "Note_list_notes": {
+      "description": "",
+      "error_contract": {},
+      "id": "Note_list_notes",
+      "method": "GET",
+      "options": {
+        "cache_ttl": null,
+        "is_async": false,
+        "permissions": [],
+        "rate_limit": null,
+        "stream": false,
+        "validation": false
+      },
+      "path": "/note/notes",
+      "path_param_schemas": {},
+      "path_params": [],
+      "query_param_schemas": {},
+      "query_params": [],
+      "related_methods": [
+        {
+          "export_name": "NoteStack",
+          "init_schema": null,
+          "method_name": "list_notes",
+          "model_id": "app:Note",
+          "model_name": "Note",
+          "result_schema": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "request_example": null,
+      "request_required": false,
+      "request_schema": null,
+      "required_query_params": [],
+      "response_schema": {
+        "additionalProperties": {
+          "type": "boolean"
+        },
+        "type": "object"
+      },
+      "response_transport": "json",
+      "stream_item_schema": null,
+      "success_status": "200",
+      "summary": "",
+      "tags": []
+    },
+    "Task_list_tasks": {
+      "description": "",
+      "error_contract": {},
+      "id": "Task_list_tasks",
+      "method": "GET",
+      "options": {
+        "cache_ttl": null,
+        "is_async": false,
+        "permissions": [],
+        "rate_limit": null,
+        "stream": false,
+        "validation": false
+      },
+      "path": "/task/tasks",
+      "path_param_schemas": {},
+      "path_params": [],
+      "query_param_schemas": {},
+      "query_params": [],
+      "related_methods": [
+        {
+          "export_name": "TaskStack",
+          "init_schema": null,
+          "method_name": "list_tasks",
+          "model_id": "app:Task",
+          "model_name": "Task",
+          "result_schema": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "request_example": null,
+      "request_required": false,
+      "request_schema": null,
+      "required_query_params": [],
+      "response_schema": {
+        "additionalProperties": {
+          "type": "boolean"
+        },
+        "type": "object"
+      },
+      "response_transport": "json",
+      "stream_item_schema": null,
+      "success_status": "200",
+      "summary": "",
+      "tags": []
+    }
+  },
+  "etag": "3fabfa224646f56789be1cf28cc2c5437b097e4b5b8b1559c490781025093dc2",
+  "exports": {
+    "NoteStack": "app:Note",
+    "TaskStack": "app:Task"
+  },
+  "generated_at": "2026-12-21T15:09:42.870800+00:00",
+  "models": {
+    "app:Note": {
+      "constellation_name": null,
+      "description": "",
+      "endpoint_ids": [
+        "Note_list_notes"
+      ],
+      "enums": {},
+      "fields": [],
+      "indexes": [],
+      "kind": "model",
+      "module": "app",
+      "name": "Note",
+      "namespaces": {},
+      "routes": {
+        "list_notes": {
+          "autostart": [],
+          "autostart_scope": "application",
+          "doc": {
+            "deprecated": false,
+            "description": "",
+            "examples": [],
+            "extra": {},
+            "operation_id": null,
+            "parameters": {},
+            "request_body_description": "",
+            "response_description": "",
+            "returns": "",
+            "summary": "",
+            "tags": []
+          },
+          "http_method": "GET",
+          "is_async": false,
+          "openapi_path": "/note/notes",
+          "operation_id": "Note_list_notes",
+          "path": "/note/notes",
+          "permissions": [],
+          "rate_limit": null,
+          "request_schema": null,
+          "response_schema": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "route": "notes",
+          "router_method": "GET",
+          "stream": false,
+          "summary": ""
+        }
+      },
+      "schemas": {
+        "input": {},
+        "output": {}
+      },
+      "summary": "",
+      "table_name": "Note"
+    },
+    "app:Task": {
+      "constellation_name": null,
+      "description": "",
+      "endpoint_ids": [
+        "Task_list_tasks"
+      ],
+      "enums": {},
+      "fields": [],
+      "indexes": [],
+      "kind": "model",
+      "module": "app",
+      "name": "Task",
+      "namespaces": {},
+      "routes": {
+        "list_tasks": {
+          "autostart": [],
+          "autostart_scope": "application",
+          "doc": {
+            "deprecated": false,
+            "description": "",
+            "examples": [],
+            "extra": {},
+            "operation_id": null,
+            "parameters": {},
+            "request_body_description": "",
+            "response_description": "",
+            "returns": "",
+            "summary": "",
+            "tags": []
+          },
+          "http_method": "GET",
+          "is_async": false,
+          "openapi_path": "/task/tasks",
+          "operation_id": "Task_list_tasks",
+          "path": "/task/tasks",
+          "permissions": [],
+          "rate_limit": null,
+          "request_schema": null,
+          "response_schema": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "route": "tasks",
+          "router_method": "GET",
+          "stream": false,
+          "summary": ""
+        }
+      },
+      "schemas": {
+        "input": {},
+        "output": {}
+      },
+      "summary": "",
+      "table_name": "Task"
+    },
+    "stackemic.core.models.base:BaseModel": {
+      "constellation_name": null,
+      "description": "Provides:\n- Field extraction from type annotations\n- HTTP method registration via decorators\n- Unified configuration via get_config()\n\nUsage:\n    class User(BaseModel):\n        __tablename__ = \"users\"\n        name: str\n        email: str\n\n        @GET\n        def list(self):\n            return Session.query(User).all()\n\n        @POST\n        def create(self, name, email):\n            user = User(name=name, email=email)\n            Session.add(user)\n            return user",
+      "endpoint_ids": [],
+      "enums": {},
+      "fields": [
+        {
+          "constraints": {},
+          "default": "(no name)",
+          "name": "id",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "constraints": {},
+          "default": "(no name)",
+          "name": "created_at",
+          "required": false,
+          "type": "datetime"
+        },
+        {
+          "constraints": {},
+          "default": "(no name)",
+          "name": "updated_at",
+          "required": false,
+          "type": "datetime"
+        }
+      ],
+      "indexes": [],
+      "kind": "model",
+      "module": "stackemic.core.models.base",
+      "name": "BaseModel",
+      "namespaces": {},
+      "routes": {},
+      "schemas": {
+        "input": {},
+        "output": {}
+      },
+      "summary": "Base class for Stackemic models.",
+      "table_name": null
+    }
+  },
+  "schemas": {
+    "BaseModel": {
+      "properties": {},
+      "title": "BaseModel",
+      "type": "object"
+    }
+  },
+  "stacks": {
+    "app:Note": {
+      "constellation_ids": [],
+      "description": "",
+      "endpoint_ids": [
+        "Note_list_notes"
+      ],
+      "export_name": "NoteStack",
+      "methods": {
+        "list_notes": {
+          "endpoint_id": "Note_list_notes",
+          "has_body": false,
+          "http_method": "GET",
+          "openapi_path": "/note/notes",
+          "path": "/note/notes",
+          "path_param_schemas": {},
+          "path_params": [],
+          "query_param_schemas": {},
+          "query_params": [],
+          "request_required": false,
+          "request_schema": null,
+          "required_query_params": [],
+          "response_schema": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "success_status": "200"
+        }
+      },
+      "model_ids": [
+        "app:Note"
+      ],
+      "model_name": "Note",
+      "module": "app",
+      "primary_model_id": "app:Note",
+      "summary": "",
+      "surface_ids": []
+    },
+    "app:Task": {
+      "constellation_ids": [],
+      "description": "",
+      "endpoint_ids": [
+        "Task_list_tasks"
+      ],
+      "export_name": "TaskStack",
+      "methods": {
+        "list_tasks": {
+          "endpoint_id": "Task_list_tasks",
+          "has_body": false,
+          "http_method": "GET",
+          "openapi_path": "/task/tasks",
+          "path": "/task/tasks",
+          "path_param_schemas": {},
+          "path_params": [],
+          "query_param_schemas": {},
+          "query_params": [],
+          "request_required": false,
+          "request_schema": null,
+          "required_query_params": [],
+          "response_schema": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "success_status": "200"
+        }
+      },
+      "model_ids": [
+        "app:Task"
+      ],
+      "model_name": "Task",
+      "module": "app",
+      "primary_model_id": "app:Task",
+      "summary": "",
+      "surface_ids": []
+    }
+  },
+  "version": 3
+}

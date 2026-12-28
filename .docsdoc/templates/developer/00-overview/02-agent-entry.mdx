@@ -1,0 +1,302 @@
+---
+paths:
+- ./packages/stackemic/src/stackemic
+- ./examples
+tags:
+- developer-facing
+- overview
+- agents
+skills:
+  stackemic:
+    description: Build an ordinary Stackemic application, then choose a focused task guide for its next capability.
+developer_facing:
+  website_prefix: 11-contributor/
+  section: contributor-overview
+  section_order: 11
+  order: 2
+  title: Application agent entry
+  translation_id: stackemic-developer-overview-agent-entry
+---
+
+# Application agent entry
+
+This page is the source of the `stackemic` agent skill: core names, one complete
+application, its checks, and where to go next. Building your first application?
+Follow <templates.user.02-tutorial.01-first-app />.
+
+<Skill skill="stackemic" part="overview">
+## The four names in a Stackemic application
+
+| Name | Meaning | In the application below |
+| --- | --- | --- |
+| Model | One kind of saved record and its fields | `name`, `email` |
+| Stack | A model and its operations | `class User(Stack(BaseModel))` |
+| Endpoint | An operation that a caller invokes | `post`, `get` under `/api/users` |
+| `self` | The request context, never the saved row | `self.ctx` |
+
+`Session` is the database work of the current request: query, add, commit, roll
+back. Exact rules: <templates.user.04-basics.01-models-and-fields />,
+<templates.user.04-basics.02-endpoints />,
+<templates.user.04-basics.03-session-and-database />.
+
+## Your first result
+
+One tutorial grows one project-tracker application. It resets the database once,
+in chapter 4.
+
+| Page | You get |
+| --- | --- |
+| <templates.user.01-start.01-install /> | the `stackemic` initializer, `uv`, the project layout |
+| <templates.user.02-tutorial.01-first-app /> | one SQLite `Task` application, called over HTTP |
+| <templates.user.02-tutorial.02-frontend /> | a typed browser interface |
+| <templates.user.02-tutorial.03-cli /> | terminal commands |
+| <templates.user.02-tutorial.04-mcp /> | agent tools |
+| <templates.user.02-tutorial.05-project-task-hybrid /> | projects |
+| <templates.user.02-tutorial.06-task-comments /> | comments |
+| <templates.user.02-tutorial.07-shared-report-service /> | a shared report |
+| <templates.user.02-tutorial.08-reporting-orbit /> | a reporting Orbit |
+| <templates.user.02-tutorial.09-plugins /> | a plugin |
+</Skill>
+
+<Skill skill="stackemic" part="body">
+## Choose a specialist guide
+
+Use <templates.user.02-tutorial.01-first-app /> for ordinary create, read,
+update, and delete. Otherwise choose by task:
+
+| Task | Read | Skill |
+| --- | --- | --- |
+| Combine features in one application | <templates.user.05-composition.03-hybrid-stacks /> | <skills.stackemic-composition /> |
+| Decide who owns data, tenancy, transactions, providers | <templates.user.05-composition.09-app-architecture /> | <skills.stackemic-app-architecture /> |
+| Create many resources from configuration | <templates.user.05-composition.05-factories /> | <skills.stackemic-dynamic-stacks /> |
+| Find documents by meaning, not keywords | <templates.user.06-capabilities.04-vectors /> | <skills.stackemic-vectors /> |
+| Turn text into vectors | <templates.user.06-capabilities.18-embeddings /> | <skills.stackemic-embeddings /> |
+| Serve HTTP, frontend, CLI, MCP from one graph | <templates.user.03-guides.02-publish-endpoints /> | <skills.stackemic-integrations /> |
+| Customize terminal commands | <templates.user.08-adapters.04-typer /> | <skills.stackemic-cli /> |
+| Expose agent tools, resources, prompts | <templates.user.08-adapters.03-fastmcp /> | <skills.stackemic-mcp /> |
+| Write a plugin or adapter | <templates.developer.02-extensions.01-author-extensions /> | <skills.stackemic-extension-authoring /> |
+| Change stored structure (Alembic is the only schema writer) | <templates.user.09-operate.05-schema-lifecycle /> | <skills.stackemic-schema-lifecycle /> |
+| Serve real users | <templates.user.09-operate.03-production /> | <skills.stackemic-production /> |
+
+## Find a capability
+
+- Stack — <templates.user.04-basics.00-stacks />
+- Models and fields — <templates.user.04-basics.01-models-and-fields />
+- Relationships — connect records: <templates.user.04-basics.01-models-and-fields />
+- Validation and returns — <templates.user.04-basics.04-request-contracts />
+- Endpoints, root verbs, and decorators — <templates.user.04-basics.02-endpoints />
+- Queries — filter, order, paginate: <templates.user.04-basics.06-query-helpers />
+- Collections — <templates.user.06-capabilities.02-collection-endpoints />
+- Session and transactions — <templates.user.04-basics.03-session-and-database />
+- SQL database choice — SQLite: <templates.user.10-reference.05-sqlite-options />
+- Services and capabilities — <templates.user.04-basics.07-endpoint-context />
+- Static composition — <templates.user.05-composition.03-hybrid-stacks />
+- Constellations — companion data: <templates.user.05-composition.04-constellations />
+- Orbits — group of Stacks and plugins: <templates.user.05-composition.05-orbits />
+- Child applications — <templates.user.05-composition.06-application-composition />
+- Plugins — <templates.user.06-capabilities.00-plugins />
+- Adapters — <templates.user.06-capabilities.01-adapters />
+- Python and TypeScript clients — <templates.user.06-capabilities.12-python-client />, <templates.user.06-capabilities.10-generated-clients />
+- MCP, CLI, and WebMCP — <templates.user.08-adapters.03-fastmcp />, <templates.user.08-adapters.04-typer />, <templates.user.08-adapters.06-webmcp />
+- Streaming and WebSockets — <templates.user.06-capabilities.09-streaming-and-websockets />
+- Live feed — push changes to browsers: <templates.user.06-capabilities.09-streaming-and-websockets />
+- File uploads — <templates.user.06-capabilities.03-file-uploads />
+- Generated and stored files — `self.files`: <templates.user.06-capabilities.16-files />
+- Factories and Artefacts — <templates.user.05-composition.05-factories />
+- Vectors — <templates.user.06-capabilities.04-vectors />
+- Embeddings — <templates.user.06-capabilities.18-embeddings />
+- Durable jobs, scheduled jobs, and watchers — <templates.user.06-capabilities.05-durable-jobs />, <templates.user.06-capabilities.14-route-watcher />
+- Node network — <templates.user.06-capabilities.15-node-network />
+- Network tasks and leases — <templates.user.06-capabilities.17-network-tasks-and-leases />
+- Security — authentication and policy: <templates.user.09-operate.02-security />
+- Rate limiting — <templates.user.06-capabilities.07-rate-limiting />
+- Route resilience — <templates.user.06-capabilities.08-route-resilience />
+- Idempotency — safe retries: <templates.user.07-plugins.05-idempotency />
+- Caching — <templates.user.07-plugins.03-caching />
+- Push — <templates.user.07-plugins.13-push />
+- Testing — <templates.user.09-operate.01-testing />
+- Schema lifecycle — <templates.user.09-operate.05-schema-lifecycle />
+- Production — <templates.user.09-operate.03-production />
+- DevTools and editor tooling — <templates.user.06-capabilities.13-developer-tools />, <templates.user.06-capabilities.14-editor-diagnostics />
+</Skill>
+
+<Skill skill="stackemic" part="workflow">
+## Build the smallest application
+
+One stack, one database, one `Stackemic` object. `api` is the runtime; `app` is
+the ASGI application that an HTTP server runs. Save this as `app.py`:
+
+```python
+from pathlib import Path
+
+from stackemic import BaseModel, POST, Session, Stack, Stackemic
+from stackemic.errors import ValidationError
+from stackemic.databases import SQLite
+from stackemic.schema import Integer, Mapped, String, mapped_column
+
+
+class UserAlreadyExists(Exception):
+    code = "user_already_exists"
+
+    def __init__(self, email: str):
+        self.message = "Email is already registered"
+        self.details = {"email": email}
+        super().__init__(self.message)
+
+
+class NotificationService:
+    def send_user_created(self, email: str) -> dict[str, str]:
+        return {"channel": "memory", "email": email}
+
+
+class User(Stack(BaseModel)):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    display_name: Mapped[str] = mapped_column(String(160), nullable=False)
+
+    def post(self, name, email, display_name) -> "User":
+        if not display_name.strip():
+            raise ValidationError("display_name cannot be empty")
+        if Session.query(User).filter(User.email == email).first() is not None:
+            raise UserAlreadyExists(email)
+        row = User(name=name, email=email, display_name=display_name)
+        Session.add(row)
+        Session.commit()
+        return row
+
+    def get(self, email=None) -> list["User"]:
+        query = Session.query(User).order_by(User.id)
+        if email:
+            query = query.filter(User.email == email)
+        return query.all()
+
+    def patch(self, email, display_name: str | None = None) -> "User":
+        row = Session.query(User).filter(User.email == email).one()
+        if display_name is not None:
+            if not display_name.strip():
+                raise ValidationError("display_name cannot be empty")
+            row.display_name = display_name
+        Session.commit()
+        return row
+
+    @POST
+    def register(self, name, email, display_name):
+        user = User.post(self, name=name, email=email, display_name=display_name)
+        receipt = self.ctx.notifications.send_user_created(user.email)
+        return {"user": user, "notification": receipt}
+
+
+def build_api(database_path: str | Path = "quickstart.db") -> Stackemic:
+    return Stackemic(
+        "quickstart",
+        stacks=[User],
+        database=SQLite(database_path),
+        prefix="/api",
+        mode="dev",
+        ctx={"notifications": NotificationService()},
+        error_mappings={UserAlreadyExists: {"status": 409}},
+        policy_defaults={"auth": {"enabled": False, "required": False}},
+    )
+
+
+api = build_api()
+app = api.app
+```
+
+A parameter that matches a field takes its type and nullability from the field.
+Omit the annotation, repeat the exact type, or write `T | None = None` when
+`None` means the caller omitted it.
+
+Import `Session` from `stackemic`, and pass `self` to a nested call. The root
+operation owns commit and rollback:
+
+```text
+POST /api/users/register       one transaction
+  ├─ User.post(self, ...)      stages the row, commit() waits
+  └─ send_user_created(...)    runs before the SQL commit
+success ─▶ commit        error ─▶ rollback, no row
+```
+
+So a notification can be sent for a row that is never committed. Use idempotency
+for safe retries, and a durable outbox when delivery must follow the commit.
+</Skill>
+
+## See what it answers
+
+Save this next to `app.py` and run `python call.py`. It prints the status of
+each call, then the names that stayed in the database.
+
+```python title="call.py"
+from stackemic.tooling.testing.helpers import LifespanTestClient
+from app import api, app
+
+ada = {"name": "Ada", "email": "ada@example.com", "display_name": "Ada"}
+bob = {"name": "Bob", "email": "bob@example.com", "display_name": "Bob"}
+
+
+def fail(email):
+    raise RuntimeError("notification unavailable")
+
+
+with LifespanTestClient(app, raise_server_exceptions=False) as client:
+    def register(body):
+        response = client.post("/api/users/register", json=body)
+        data = response.json() if response.status_code < 500 else {}
+        print(response.status_code, data.get("notification") or data.get("detail", {}).get("code"))
+
+    register(ada)
+    register(ada)                             # same email
+    register({**bob, "display_name": " "})    # blank name
+    api.ctx["notifications"].send_user_created = fail
+    register(bob)                             # fails after User.post
+    print([user["name"] for user in client.get("/api/users").json()])
+```
+
+```text
+201 {'channel': 'memory', 'email': 'ada@example.com'}
+409 user_already_exists
+422 validation_failed
+500 None
+['Ada']
+```
+
+The last call failed after `User.post`, so Bob was not saved.
+
+<Skill skill="stackemic" part="examples">
+## Call another operation in the same request
+
+In `User`, this `register` returns the saved row, read back through `get`:
+
+```python
+@POST
+def register(self, name, email, display_name):
+    user = User.post(self, name=name, email=email, display_name=display_name)
+    return User.get(self, email=user.email)
+```
+</Skill>
+
+With this method, the same call for Ada on an empty database returns a list:
+
+```python
+users = client.post("/api/users/register", json=ada).json()
+print([(user["id"], user["email"]) for user in users])
+```
+
+```text
+[(1, 'ada@example.com')]
+```
+
+<Skill skill="stackemic" part="checks">
+## Check the application
+
+Before you add an advanced capability, check:
+
+- one database and one route graph;
+- field, method, `self` context, and client names agree in Python and HTTP;
+- one successful request;
+- one validation failure;
+- one assertion that reads the saved row.
+</Skill>

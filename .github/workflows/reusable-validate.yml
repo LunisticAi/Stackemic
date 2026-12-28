@@ -1,0 +1,725 @@
+name: Reusable Validate
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-runtime-validation:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up Node
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+
+      - name: Build TypeScript client
+        run: |
+          npm ci --prefix packages/clients/typescript
+          npm ci --prefix packages/adapters/webmcp/client/typescript
+          npm ci --prefix packages/clients/plugins/tanstack
+          npm run build --prefix packages/clients/typescript --silent
+          npm run build --prefix packages/adapters/webmcp/client/typescript --silent
+          npm run build --prefix packages/clients/plugins/tanstack --silent
+
+      - name: Install GNU Make
+        run: choco install make --no-progress -y
+
+      - name: Validate Windows runtime contracts
+        env:
+          STACKEMIC_REQUIRE_OPTIONAL_TESTS: "1"
+        run: >-
+          uv run python -m pytest
+          packages/stackemic/tests/unit/test_cache_paths.py
+          packages/stackemic/tests/unit/test_runtime_registry.py
+          packages/stackemic/tests/e2e/test_windows_default_cache_vite.py
+          packages/stackemic/tests/unit/test_application_runtime_coordination.py
+          packages/stackemic/tests/unit/test_application_runtime_hardening.py
+          packages/stackemic/tests/unit/test_cli_command_launcher.py
+          packages/adapters/cli/tests/test_cli_launcher.py
+          packages/stackemic/tests/integration/test_migration_contract.py
+          packages/stackemic/tests/integration/test_application_runtime_singleton.py::test_installed_singleton_cli_help_uses_configured_name_not_python_c
+          packages/stackemic/tests/integration/test_application_runtime_singleton.py::test_runtime_cli_reports_and_stops_exact_installed_application
+          packages/adapters/fastmcp/tests
+          packages/stackemic/tests/integration/test_installed_mcp_private_bridge.py::test_installed_subprocess_sqlite_write_session_state_and_result_completion
+          packages/stackemic/tests/integration/test_fastmcp_request_context_transport.py::test_real_streamable_http_transport_uses_fallback_but_roots_override_it
+          packages/tooling/language-server/tests/test_lsp_protocol.py::test_file_uri_paths_preserve_windows_drives_and_unc_hosts
+          packages/stackemic/tests/unit/test_node_toolchain_contract.py::test_typescript_install_make_target_runs_with_native_windows_make
+
+      # Registers real scheduled tasks; the hosted runner is elevated, which a boot task needs.
+      - name: Validate the supervised runtime under Task Scheduler
+        if: ${{ !cancelled() }}
+        env:
+          STACKEMIC_E2E_SUPERVISOR: "1"
+        run: >-
+          uv run python -m pytest
+          packages/stackemic/tests/e2e/test_windows_supervised_runtime.py
+          -rA
+
+  macos-runtime-validation:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.14"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+
+      # macOS exposes /var through the /private/var symlink, which these contracts cover.
+      - name: Validate macOS runtime contracts
+        run: >-
+          uv run python -m pytest
+          packages/stackemic/tests/unit/test_application_runtime_hardening.py
+          -rs
+
+  # The packages that an Intel Mac needs for vectors. LanceDB has no wheel for this platform.
+  macos-intel-vector-validation:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install the SQLite vector backend from wheels only
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv venv
+          uv pip install --only-binary numpy \
+            ./packages/stackemic ./packages/adapters/starlette \
+            ./packages/adapters/sqlite_vectors \
+            httpx packaging pytest pytest-asyncio
+
+      - name: Validate the SQLite vector backend
+        run: |
+          test "$(uname -m)" = x86_64
+          uv run --no-project python -c "import importlib.util as u; assert not u.find_spec('lancedb')"
+          uv run --no-project python -m pytest packages/adapters/sqlite_vectors/tests -rs
+
+  optional-backend-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    services:
+      redis:
+        image: redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+      REDIS_URL: redis://localhost:6379/0
+      STACKEMIC_REQUIRE_OPTIONAL_TESTS: "1"
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.14"
+
+      - name: Install every workspace package and extra
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --all-packages --all-extras
+
+      # Redis, Transformers, circuitbreaker, and pandas tests fail here instead of skipping.
+      - name: Validate optional backends
+        run: >-
+          uv run python -m pytest
+          packages/stackemic/tests/integration/test_redis_cache_backend.py
+          packages/stackemic/tests/unit/test_embedding_transformers_smoke.py
+          packages/stackemic/tests/unit/test_circuit_breaker.py
+          packages/stackemic/tests/unit/test_vector_query.py
+          -rs
+
+  documentation-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.14"
+
+      - name: Install locked documentation environment
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+
+      - name: Validate documentation and examples
+        run: |
+          uv run python tools/check_documentation.py
+          uv run python tools/check_docs_topology.py --all
+          uv run python -m py_compile \
+            examples/minimal_app/src/minimal_app/app.py \
+            examples/production_baseline/src/production_baseline/app.py \
+            examples/quickstart.py
+
+  # Docsdoc is not public yet, so a public runner cannot install it. Until then, `make release-check`
+  # does this check on the computer of a maintainer. To turn this job on, first use public https
+  # addresses or PyPI versions in .docsdoc/requirements.txt, then set the repository variable
+  # DOCSDOC_VALIDATION to "true".
+  docsdoc-validation:
+    if: ${{ vars.DOCSDOC_VALIDATION == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.14"
+
+      - name: Install the locked environment and Docsdoc
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv python install 3.13
+          uv sync --locked --extra dev --extra all
+          make docsdoc-bootstrap
+
+      - name: Compare the generated documentation with its templates
+        run: uv run python tools/check_docsdoc_sync.py
+
+  release-operations-typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+
+      - name: Type-check release operations
+        run: |
+          . .venv/bin/activate
+          python -m mypy --config-file mypy-operations.ini
+
+  repository-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    services:
+      redis:
+        image: redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+
+      - name: Install Python deps
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+
+      # Rust reads rust-toolchain.toml and .cargo/config.toml from the working directory.
+      - name: Validate the native MCP relay
+        working-directory: packages/adapters/fastmcp/relay
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --check
+          cargo clippy --locked -- -D warnings
+          cargo test --locked
+
+      - name: Validate the WebAssembly module of the TypeScript client
+        working-directory: packages/clients/typescript/native/iroh-wasm
+        run: |
+          cargo fmt --check
+          cargo clippy --target wasm32-unknown-unknown --locked -- -D warnings
+
+      - name: Build TypeScript client packages
+        run: |
+          npm ci --prefix packages/clients/typescript
+          npm ci --prefix packages/adapters/webmcp/client/typescript
+          npm ci --prefix packages/clients/plugins/tanstack
+          npm run build --prefix packages/clients/typescript --silent
+          npm run build --prefix packages/adapters/webmcp/client/typescript --silent
+          npm run build --prefix packages/clients/plugins/tanstack --silent
+
+      - name: Enforce mypy policy
+        run: |
+          . .venv/bin/activate
+          python tools/check_mypy_policy.py
+
+      - name: Enforce OSS readiness policy
+        run: |
+          . .venv/bin/activate
+          python tools/check_repository_tree.py
+          python tools/check_oss_readiness.py
+          python tools/check_release_packages.py --metadata-only
+          python tools/check_release_versions.py
+
+      - name: Run Python static checks
+        run: |
+          . .venv/bin/activate
+          python -m ruff check .
+          python -m ruff format --check .
+          python tools/complexity_budget.py
+          uvx --from pre-commit==4.3.0 pre-commit run actionlint --all-files
+          lint-imports
+          python tools/run_mypy.py
+
+      - name: Run Python tests
+        run: |
+          . .venv/bin/activate
+          coverage_arguments="$(python tools/check_coverage_floor.py --print-pytest-args)"
+          read -ra coverage <<< "$coverage_arguments"
+          python -m pytest \
+            "${coverage[@]}" \
+            --cov-branch \
+            --cov-report=xml \
+            --cov-report=json:coverage.json \
+            --cov-report=term-missing:skip-covered \
+            -m "not benchmark and not e2e"
+          python tools/check_coverage_floor.py coverage.json
+
+      - name: Upload Python coverage
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: coverage-xml-py${{ matrix.python-version }}
+          path: |
+            coverage.xml
+            coverage.json
+
+      - name: Retained SQLite migration lifecycle gate
+        run: |
+          . .venv/bin/activate
+          python -m pytest -m migration_lifecycle
+
+  python-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up Node
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+
+      - name: Install Python dependencies
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+
+      - name: Build TypeScript client
+        run: |
+          npm ci --prefix packages/clients/typescript
+          npm ci --prefix packages/adapters/webmcp/client/typescript
+          npm ci --prefix packages/clients/plugins/tanstack
+          npm run build --prefix packages/clients/typescript --silent
+          npm run build --prefix packages/adapters/webmcp/client/typescript --silent
+          npm run build --prefix packages/clients/plugins/tanstack --silent
+
+      - name: Run isolated Python E2E lane
+        run: |
+          . .venv/bin/activate
+          python -m pytest -m e2e
+
+      - name: Install WebMCP E2E browser
+        working-directory: packages/clients/typescript
+        run: npx playwright install --with-deps chromium
+
+      - name: Run WebMCP browser E2E
+        working-directory: packages/clients/typescript
+        run: npm run test:e2e:webmcp
+
+      - name: Install native WebMCP E2E browser
+        working-directory: packages/clients/typescript
+        run: npx playwright install --with-deps chrome
+
+      - name: Run native WebMCP browser E2E
+        working-directory: packages/clients/typescript
+        run: npm run test:e2e:webmcp:native
+
+      - name: Upload WebMCP browser failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: webmcp-playwright-failures
+          path: .test-data/webmcp-e2e-*/test-results
+          if-no-files-found: ignore
+
+  free-threaded-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.14"
+
+      - name: Install free-threaded Python dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.13.6"
+          uv python install 3.14t
+          uv sync --locked --python 3.14t \
+            --package stackemic \
+            --package stackemic-core \
+            --package stackemic-starlette \
+            --package stackemic-fastapi \
+            --package stackemic-cli \
+            --package stackemic-fastmcp \
+            --package stackemic-auth \
+            --package stackemic-caching \
+            --package stackemic-idempotency \
+            --package stackemic-swagger \
+            --extra dev --extra network --extra setup
+
+      # LanceDB and grpcio have no free-threaded wheel: the LanceDB route tests, the telemetry
+      # tests, and the lane collection test (it imports LanceDB) stay out.
+      - name: Run the free-threaded lane
+        run: |
+          . .venv/bin/activate
+          python -m pytest -m "not benchmark" \
+            --ignore=packages/adapters/starlette/tests/test_vectors_lancedb_routes.py \
+            --ignore=packages/adapters/starlette/tests/unit/test_telemetry.py \
+            --deselect=packages/stackemic/tests/unit/test_test_lane_contract.py::test_pytest_collection_applies_directory_lanes \
+            packages/stackemic/tests/e2e/test_free_threaded_server.py \
+            packages/stackemic/tests/e2e/test_startup_report.py \
+            packages/stackemic/tests/unit/test_startup_report.py \
+            packages/stackemic/tests/unit/test_isolated_threads.py \
+            packages/stackemic/tests/unit/test_shared_state_threads.py \
+            packages/stackemic/tests/e2e/test_supervised_runtime.py \
+            packages/stackemic/tests/integration/test_installed_mcp_private_bridge.py \
+            packages/stackemic/tests/unit/test_sync_execution_threading.py \
+            packages/stackemic/tests/unit/test_session.py \
+            packages/stackemic/tests/unit/test_cli_workers.py \
+            packages/stackemic/tests/unit/test_application_runtime_service.py \
+            packages/stackemic/tests/unit/test_application_runtime_bounded_stop.py \
+            packages/stackemic/tests/unit/test_watcher_plugin.py \
+            packages/stackemic/tests/unit/test_folder_watcher.py \
+            packages/stackemic/tests/unit/test_runtime_registry.py \
+            packages/stackemic/tests/unit/test_hotswap_lifecycle.py \
+            packages/stackemic/tests/unit/test_repository_contracts.py \
+            packages/stackemic/tests/unit/test_test_lane_contract.py \
+            packages/stackemic/tests/integration/test_managed_private_sync_execution.py \
+            packages/stackemic/tests/integration/test_managed_private_execution.py \
+            packages/stackemic/tests/integration/test_plugin_private_method_capability.py \
+            packages/adapters/starlette/tests \
+            packages/adapters/fastapi/tests \
+            packages/adapters/cli/tests \
+            packages/orbits/commands/tests \
+            packages/orbits/files/tests \
+            packages/orbits/git/tests \
+            packages/orbits/projects/tests \
+            packages/plugins/auth/tests \
+            packages/plugins/caching/tests \
+            packages/plugins/idempotency/tests \
+            packages/adapters/fastmcp/tests
+
+  fastmcp-compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - lane: minimum
+            python-version: "3.11"
+            fastmcp-spec: "fastmcp==4.1.8"
+          - lane: latest
+            python-version: "3.14"
+            fastmcp-spec: "fastmcp>=4.1.8,<5"
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+      FASTMCP_SPEC: ${{ matrix.fastmcp-spec }}
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install ${{ matrix.lane }} supported FastMCP
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --extra dev --extra all --upgrade-package "$FASTMCP_SPEC"
+          uv pip check
+          python -c 'from importlib.metadata import version; print(version("fastmcp"))'
+
+      - name: Test FastMCP compatibility
+        run: |
+          . .venv/bin/activate
+          python -m pytest -q \
+            -k "fastmcp or installed_mcp_private_bridge or application_runtime_singleton"
+
+  frontend-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.14"
+
+      # The peer tests of the client and the end-to-end tests of DevTools start Python programs.
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+
+      - name: Set up Node
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+
+      - name: Install JS deps
+        working-directory: packages/clients/typescript
+        run: npm ci
+
+      - name: Install WebMCP client deps
+        working-directory: packages/adapters/webmcp/client/typescript
+        run: npm ci
+
+      - name: Install TanStack client deps
+        working-directory: packages/clients/plugins/tanstack
+        run: npm ci
+
+      - name: Build TypeScript client dependency chain
+        run: |
+          npm run build --prefix packages/clients/typescript
+          npm run build --prefix packages/adapters/webmcp/client/typescript
+          npm run build --prefix packages/clients/plugins/tanstack
+
+      - name: Run TS client typecheck
+        working-directory: packages/clients/typescript
+        run: npm run typecheck --silent
+
+      - name: Run TS client tests with coverage
+        working-directory: packages/clients/typescript
+        run: npm test --silent -- --coverage
+
+      - name: Run JS lint
+        working-directory: packages/clients/typescript
+        run: npm run lint --silent
+
+      - name: Install ripgrep for the no-legacy checks
+        run: sudo apt-get update && sudo apt-get install --yes ripgrep
+
+      - name: Enforce no-legacy TS client split-era markers
+        run: |
+          if rg -n "compileStrictClientArtifacts|loadArtifacts\\(|writeGeneratedClient|StackemicArtifacts|emitOpenApiJson|emitRouterJson|emitManifestJson" packages/clients/typescript/src packages/clients/typescript/tests; then \
+            echo "Legacy split-era TS-client markers found; fail."; \
+            exit 1; \
+          fi
+
+      - name: Build JS client
+        working-directory: packages/clients/typescript
+        run: npm run build --silent
+
+      - name: Run no-legacy guardrail check
+        run: bash tools/no_legacy_guard.sh
+
+      - name: Enforce generated-artifact hygiene
+        run: bash tools/check_no_generated_artifacts.sh
+
+      - name: Install DevTools dependencies
+        working-directory: packages/apps/devtools
+        run: npm ci
+
+      - name: Run DevTools typecheck
+        working-directory: packages/apps/devtools
+        run: npm run typecheck --silent
+
+      - name: Run DevTools tests with coverage
+        working-directory: packages/apps/devtools
+        run: npm test --silent -- --coverage
+
+      - name: Run DevTools Vite config typecheck
+        working-directory: packages/apps/devtools
+        run: npm run typecheck:vite-config
+
+      - name: Run DevTools lint
+        working-directory: packages/apps/devtools
+        run: npm run lint --silent
+
+      - name: Run DevTools E2E
+        working-directory: packages/apps/devtools
+        run: |
+          npx playwright install chromium
+          npm run test:e2e
+
+      - name: Build DevTools
+        working-directory: packages/apps/devtools
+        run: npm run build --silent
+
+  vscode-validation:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15-intel, macos-15]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+
+      - name: Install VS Code extension dependencies
+        working-directory: packages/apps/vscode
+        run: npm ci
+
+      - name: Test VS Code extension
+        working-directory: packages/apps/vscode
+        run: npm test
+
+      - name: Typecheck VS Code extension
+        working-directory: packages/apps/vscode
+        run: npm run typecheck
+
+      - name: Package target-qualified VSIX
+        working-directory: packages/apps/vscode
+        env:
+          PYTHON: python
+        run: npm run package:vsix
+
+      - name: Clean-install VSIX and start bundled LSP
+        run: >-
+          python tools/verify_vscode_vsix.py
+          --vsix packages/apps/vscode/dist/stackemic-vscode.vsix
+          --output-dir packages/apps/vscode/dist
+
+      - name: Upload tested platform-qualified VSIX
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: vscode-vsix-${{ runner.os }}-${{ runner.arch }}-py${{ matrix.python-version }}
+          path: |
+            packages/apps/vscode/dist/stackemic-vscode-*-py*.vsix
+            packages/apps/vscode/dist/stackemic-vscode-*-py*.vsix.sha256
+            packages/apps/vscode/dist/stackemic-vscode-*-py*.vsix.json
+          if-no-files-found: error

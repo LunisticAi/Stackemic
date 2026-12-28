@@ -1,0 +1,15 @@
+---
+title: "A loose file beside `app.py` no longer restarts the application"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+In a project with its code at the root, a root file counts as a source change only when it is code or a settings file, such as `.py`, `.toml`, `.yaml`, `.json`, or `.env`. A file in a folder still counts, except log files.

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stackemic.dev/push/relay-v1.schema.json",
+  "title": "Stackemic push relay contract, version 1",
+  "$defs": {
+    "PushRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "endpoint",
+        "record",
+        "kind",
+        "collapse_key",
+        "ttl_seconds",
+        "priority",
+        "topic"
+      ],
+      "properties": {
+        "platform": {
+          "enum": [
+            "apns",
+            "fcm",
+            "webpush"
+          ]
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "record": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5464,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "kind": {
+          "enum": [
+            "notify",
+            "clear"
+          ]
+        },
+        "collapse_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        },
+        "ttl_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2419200
+        },
+        "priority": {
+          "enum": [
+            "normal",
+            "high"
+          ]
+        },
+        "topic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "PushAnswer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "gone",
+            "invalid"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

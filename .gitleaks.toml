@@ -1,0 +1,22 @@
+title = "Stackemic"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fixed example values of the tests. Each entry is one exact value, so a new secret still fails."
+regexTarget = "secret"
+regexes = [
+  '''^0123456789abcdef$''',
+  '''^sk_0123456789abcdef_$''',
+  '''^sk-test-secret-0123456789abcdef$''',
+  '''^testsecretkey123456789012345678901234$''',
+  '''^mcp-validation-secret-3194$''',
+  '''^e2e-guarantees-secret-of-32-bytes$''',
+  # A token without a signature, whose payload is only an expiry date.
+  '''^a\.eyJleHAiOiA0MTAyMzU4NDAwfQ\.c$''',
+  # The authentication secret of the example in RFC 8291.
+  '''^BTBZMqHH6r4Tts7J_aSIgg$''',
+  # The bytes 0x40 to 0x5f, for the node network vectors. The invite ticket there also holds it.
+  '''^QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=?$''',
+]

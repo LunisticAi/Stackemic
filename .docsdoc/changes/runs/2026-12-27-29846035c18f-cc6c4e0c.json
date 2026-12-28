@@ -1,0 +1,147 @@
+{
+  "base": "c7a45b1aef8eccb296a7bf0ce737e0de8ef703d1",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "29846035c18fd4f14a76f3060fc793a35b6c2d72",
+    "e63c81366e7f785515fa59c7612b1d8bec9cad20"
+  ],
+  "date": "2026-12-27",
+  "described": {
+    "packages/clients/typescript/src/peer/channel.ts": "sha256:f4d613fecbd97e59e125670848e4775b82cd0ce0718673bcb83cec246e412cac",
+    "packages/clients/typescript/src/peer/member.ts": "sha256:c8d060caf64010a4288e2eba8298074b9bf9998ce778779d719cd8f46946ae8b",
+    "packages/clients/typescript/src/peer/recovery.ts": "sha256:8e83d80255cb6a23fd3d7c854263613db074c343cdd25fda879d8ce51b38d8ad",
+    "packages/clients/typescript/src/peer/session.ts": "sha256:095e15be93a672e41774b4ff1f53ccc78b49e4d9d3b0a98c231ef2a6fd024476",
+    "packages/clients/typescript/tests/peer/memory-transport.ts": "sha256:c90d640f636b8b6c4be74d05c1b074069d90d9d993dece05232eba729c3d0178",
+    "packages/clients/typescript/tests/peer/scripted.ts": "sha256:e136daebe58c4a6d2dfbb00ea6b861716885eb785bf01e4b9a4fed5e9015c1c4",
+    "packages/clients/typescript/tests/peer/silent-session.test.ts": "sha256:acbfd28d08d7c41baa1f8d14a6c395b44eb05851dd899565575d52787ac0c94e",
+    "packages/stackemic/src/stackemic/runtime/network/rpc.py": "sha256:9b553ff8e578f7f018a1ad823bd002938be44a8ca028bca45198dde862aa5623",
+    "packages/stackemic/tests/unit/test_network_rpc.py": "sha256:f8b382cfa90ba806ae17230628353868fa40a6b1839e597c74317662f0e5a65c"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "e63c81366e7f785515fa59c7612b1d8bec9cad20"
+      ],
+      "commits": [
+        "e63c8136"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-27-a-light-member-leaves-a-full-member-connection-that-stopped.mdx",
+        ".docsdoc/changes/items/2026-12-27-withfullmember-runs-again-on-a-member-whose-session-was-lost.mdx"
+      ],
+      "sources": [
+        "packages/clients/typescript/src/peer/channel.ts",
+        "packages/clients/typescript/src/peer/member.ts",
+        "packages/clients/typescript/src/peer/recovery.ts",
+        "packages/clients/typescript/src/peer/session.ts",
+        "packages/clients/typescript/tests/peer/memory-transport.ts",
+        "packages/clients/typescript/tests/peer/scripted.ts",
+        "packages/clients/typescript/tests/peer/silent-session.test.ts"
+      ],
+      "title": "fix(typescript): drop a peer session that stopped answering"
+    },
+    {
+      "commit_shas": [
+        "29846035c18fd4f14a76f3060fc793a35b6c2d72"
+      ],
+      "commits": [
+        "29846035"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-27-a-full-member-logs-when-the-requests-of-a-peer-wait-for-a-fr.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/network/rpc.py",
+        "packages/stackemic/tests/unit/test_network_rpc.py"
+      ],
+      "title": "feat(network): log a peer request that waits for a request slot"
+    }
+  ],
+  "head": "29846035c18fd4f14a76f3060fc793a35b6c2d72",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:2adbe05778773b3840f427585ef2bbd2ee7da5e8ad3345670848f22da45f7e17",
+    "patch:cf97891f1a5544b9ff22e4e22eccde7ae628b03f6aa63d8871e19e3e44d4ea80"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/01-architecture/04-request-pipeline": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/files-agent-notes": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "notes/node-network-agent-notes": "updated",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/02-frontend": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/03-guides/04-browser-agents": "unaffected",
+    "user/03-guides/05-client-requests": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/02-javascript-client": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/04-request-contracts": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/10-generated-clients": "updated",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/15-node-network": "unaffected",
+    "user/06-capabilities/16-files": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/06-webmcp": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/09-operate/10-node-network": "updated",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/10-client-artifacts": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

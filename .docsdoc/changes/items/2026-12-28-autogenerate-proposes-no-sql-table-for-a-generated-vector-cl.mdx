@@ -1,0 +1,20 @@
+---
+title: "Autogenerate proposes no SQL table for a generated vector class"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-28
+run: "092fb462"
+group: "g1"
+templates:
+  - "user/05-composition/05-factories"
+sources:
+  - "packages/stackemic/src/stackemic/core/factories/refreshable.py"
+  - "packages/stackemic/src/stackemic/core/schema/model_graph.py"
+  - "packages/stackemic/tests/unit/test_factory_refresh_declaration.py"
+  - "packages/stackemic/tests/unit/test_schema_bootstrap.py"
+commits:
+  - "8e42ae27"
+---
+The rows of a vector class that a Factory generates, or of a named stack over a vector model, live in the vector backend. Alembic autogenerate and the startup comparison with the revisions no longer report these classes as missing SQL tables.

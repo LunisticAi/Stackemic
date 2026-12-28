@@ -1,0 +1,27 @@
+# Override of compose.yml for the internet run of the Docker end-to-end tests.
+#
+# Every network gets internet access, and every node uses the public https relay in
+# STACKEMIC_E2E_INTERNET_RELAYS instead of the local plain-HTTP relay. Nodes on different
+# networks reach each other through that relay over the internet (or directly, when hole
+# punching through the NAT of this machine succeeds).
+
+x-internet: &internet
+  STACKEMIC_E2E_RELAYS: ${STACKEMIC_E2E_INTERNET_RELAYS:?set STACKEMIC_E2E_INTERNET_RELAYS to a public https relay}
+  STACKEMIC_E2E_INSECURE_RELAYS: "0"
+
+services:
+  admin: { environment: *internet }
+  runner_1: { environment: *internet }
+  runner_2: { environment: *internet }
+  tenant: { environment: *internet }
+  late: { environment: *internet }
+  direct_a: { environment: *internet }
+  direct_b: { environment: *internet }
+
+networks:
+  lan_admin: { internal: false }
+  lan_runner_1: { internal: false }
+  lan_runner_2: { internal: false }
+  lan_tenant: { internal: false }
+  lan_late: { internal: false }
+  lan_shared: { internal: false }

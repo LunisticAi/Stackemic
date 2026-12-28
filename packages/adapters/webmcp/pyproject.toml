@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-webmcp"
+version = "0.3.0"
+description = "WebMCP client-surface integration for Stackemic applications"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+keywords = ["stackemic", "webmcp", "client-surface"]
+dependencies = ["stackemic-core>=0.3,<0.4"]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[project.entry-points."stackemic.adapters"]
+webmcp = "stackemic.adapters.webmcp.adapter:WebMCPAdapter"
+
+[tool.stackemic.extension]
+id = "webmcp"
+profile = "client-adapter"
+artifact-version = 3
+python-plugins = []
+client-packages = ["client/typescript"]
+
+[tool.setuptools]
+packages = ["stackemic.adapters.webmcp"]
+
+[tool.setuptools.package-dir]
+"stackemic.adapters.webmcp" = "src"
+
+[tool.setuptools.package-data]
+"stackemic.adapters.webmcp" = ["py.typed"]

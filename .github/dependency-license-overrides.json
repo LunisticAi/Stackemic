@@ -1,0 +1,15 @@
+{
+  "pkg:pypi/iroh@1.2.0": {
+    "licenses": [
+      "MIT",
+      "Apache-2.0"
+    ],
+    "evidence": "https://github.com/n0-computer/iroh-ffi/blob/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
+  },
+  "pkg:pypi/protobuf@7.36.2": {
+    "licenses": [
+      "BSD-3-Clause"
+    ],
+    "evidence": "https://github.com/protocolbuffers/protobuf/blob/2c74169b34066ceb8ddb6b882fcb3fb32d737a55/LICENSE"
+  }
+}

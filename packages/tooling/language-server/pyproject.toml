@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-lsp"
+version = "0.3.0"
+description = "Stackemic language server"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Text Editors :: Integrated Development Environments (IDE)",
+  "Typing :: Typed",
+]
+keywords = ["stackemic", "lsp", "language-server", "editor"]
+dependencies = ["stackemic-core>=0.3,<0.4", "pygls>=2.1.1,<3", "lsprotocol>=2025.0.0,<2027"]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[project.scripts]
+stackemic-lsp = "stackemic_lsp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["stackemic_lsp*"]
+namespaces = true
+
+[tool.setuptools.package-dir]
+"" = "src"

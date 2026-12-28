@@ -1,0 +1,137 @@
+# Topology of the Docker end-to-end tests (see ../harness.py and ../test_network_docker_e2e.py).
+#
+# Every node is on exactly one internal network. The relay is on all of them, so nodes on
+# different networks can reach each other only through the relay. direct_a and direct_b share
+# lan_shared, so they also have a direct path. No port is published: the test driver reaches a
+# node only with `docker compose exec -T <service> python /e2e/ctl.py ...`.
+
+x-node: &node
+  image: stackemic-e2e-node:local
+  restart: "no"
+  stop_grace_period: 5s
+
+x-env: &env
+  STACKEMIC_E2E_RELAYS: http://relay:3340
+  STACKEMIC_E2E_INSECURE_RELAYS: "1"
+  STACKEMIC_E2E_RETENTION: ${STACKEMIC_E2E_RETENTION:-2}
+  # Certificates last 5 minutes and renew 4 minutes before expiry, so every node renews
+  # through the admin session several times during a run.
+  STACKEMIC_E2E_CERTIFICATE_TTL: "300"
+  STACKEMIC_E2E_RENEW_BEFORE: "240"
+
+services:
+  relay:
+    image: n0computer/iroh-relay:v1.1.0@sha256:7805aaf67ca59e04cd54999d142c85ed72e38e5bd4515c902fa5c8d838674747
+    command: ["--dev"]
+    restart: "no"
+    stop_grace_period: 2s
+    networks:
+      lan_admin: { aliases: [relay] }
+      lan_runner_1: { aliases: [relay] }
+      lan_runner_2: { aliases: [relay] }
+      lan_tenant: { aliases: [relay] }
+      lan_late: { aliases: [relay] }
+      lan_shared: { aliases: [relay] }
+
+  admin:
+    <<: *node
+    build:
+      context: ../../../../../..
+      dockerfile: packages/adapters/iroh/tests/e2e/docker/Dockerfile
+    environment:
+      <<: *env
+      STACKEMIC_E2E_NAME: admin
+      # The roles test gives the admin the runner role (stackemic network roles).
+      STACKEMIC_E2E_ROLES: ${STACKEMIC_E2E_ADMIN_ROLES:-admin,client}
+      STACKEMIC_E2E_ADMIN: "1"
+    volumes: [admin_data:/data]
+    networks: [lan_admin]
+
+  runner_1:
+    <<: *node
+    environment:
+      <<: *env
+      STACKEMIC_E2E_NAME: runner_1
+      STACKEMIC_E2E_ROLES: client,runner
+      STACKEMIC_E2E_QUEUES: e2e
+      # Refuses the offers that ask for a decision (see ProbeAdmission in ../node_app.py).
+      STACKEMIC_E2E_ADMIT: refuse
+      STACKEMIC_E2E_TICKET: ${TICKET_RUNNER_1:-}
+    volumes: [runner_1_data:/data]
+    networks: [lan_runner_1]
+
+  runner_2:
+    <<: *node
+    environment:
+      <<: *env
+      STACKEMIC_E2E_NAME: runner_2
+      STACKEMIC_E2E_ROLES: client,runner
+      STACKEMIC_E2E_QUEUES: e2e
+      STACKEMIC_E2E_ADMIT: admit
+      STACKEMIC_E2E_LABELS: e2e-admit
+      STACKEMIC_E2E_APP_VERSION: ${APP_VERSION_RUNNER_2:-}
+      STACKEMIC_E2E_PROTOCOLS: ${PROTOCOLS_RUNNER_2:-}
+      # Garbage collection: a limit below two 6 MiB test blobs, checked every second.
+      STACKEMIC_E2E_BLOB_STORE_MAX_BYTES: "10485760"
+      STACKEMIC_E2E_BLOB_GC_INTERVAL: "1"
+      STACKEMIC_E2E_TICKET: ${TICKET_RUNNER_2:-}
+    volumes: [runner_2_data:/data]
+    networks: [lan_runner_2]
+
+  tenant:
+    <<: *node
+    environment:
+      <<: *env
+      STACKEMIC_E2E_NAME: tenant
+      STACKEMIC_E2E_ROLES: client
+      STACKEMIC_E2E_TICKET: ${TICKET_TENANT:-}
+    volumes: [tenant_data:/data]
+    networks: [lan_tenant]
+
+  late:
+    <<: *node
+    profiles: [late]
+    environment:
+      <<: *env
+      STACKEMIC_E2E_NAME: late
+      STACKEMIC_E2E_ROLES: client
+      STACKEMIC_E2E_TICKET: ${TICKET_LATE:-}
+    volumes: [late_data:/data]
+    networks: [lan_late]
+
+  direct_a:
+    <<: *node
+    environment:
+      <<: *env
+      STACKEMIC_E2E_NAME: direct_a
+      STACKEMIC_E2E_ROLES: client
+      STACKEMIC_E2E_TICKET: ${TICKET_DIRECT_A:-}
+    volumes: [direct_a_data:/data]
+    networks: [lan_shared]
+
+  direct_b:
+    <<: *node
+    environment:
+      <<: *env
+      STACKEMIC_E2E_NAME: direct_b
+      STACKEMIC_E2E_ROLES: client
+      STACKEMIC_E2E_TICKET: ${TICKET_DIRECT_B:-}
+    volumes: [direct_b_data:/data]
+    networks: [lan_shared]
+
+networks:
+  lan_admin: { internal: true }
+  lan_runner_1: { internal: true }
+  lan_runner_2: { internal: true }
+  lan_tenant: { internal: true }
+  lan_late: { internal: true }
+  lan_shared: { internal: true }
+
+volumes:
+  admin_data:
+  runner_1_data:
+  runner_2_data:
+  tenant_data:
+  late_data:
+  direct_a_data:
+  direct_b_data:

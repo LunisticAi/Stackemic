@@ -1,0 +1,11 @@
+{
+  "Rules": [
+    {
+      "ID": "stackemic-backup-retention",
+      "Status": "Enabled",
+      "Filter": {"Prefix": "stackemic/"},
+      "Expiration": {"Days": 365},
+      "NoncurrentVersionExpiration": {"NoncurrentDays": 35}
+    }
+  ]
+}

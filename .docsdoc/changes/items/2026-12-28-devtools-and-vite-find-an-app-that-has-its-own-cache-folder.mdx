@@ -1,0 +1,36 @@
+---
+title: "DevTools and Vite find an app that has its own cache folder"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "73cc55ff"
+group: "g4"
+templates: []
+sources:
+  - "packages/apps/devtools/runtimeCatalog.ts"
+  - "packages/apps/devtools/tests/projects.test.ts"
+  - "packages/apps/devtools/tests/vite-middleware-artifacts.test.ts"
+  - "packages/clients/typescript/README.md"
+  - "packages/clients/typescript/src/cache.ts"
+  - "packages/clients/typescript/src/node.ts"
+  - "packages/clients/typescript/src/runtime-origin.ts"
+  - "packages/clients/typescript/tests/cache-root.test.ts"
+  - "packages/clients/typescript/tests/runtime-origin.test.ts"
+  - "packages/clients/typescript/tests/vite-contract-reload.test.ts"
+  - "packages/clients/typescript/tests/vite-runtime-proxy.test.ts"
+  - "packages/clients/typescript/tests/vite-start-runtime.test.ts"
+  - "packages/stackemic/src/stackemic/paths/cache.py"
+  - "packages/stackemic/src/stackemic/runtime/codegen/catalog/runtime_registry.py"
+  - "packages/stackemic/src/stackemic/tooling/dev/README.md"
+  - "packages/stackemic/src/stackemic/tooling/testing/helpers.py"
+  - "packages/stackemic/tests/e2e/test_vite_dev_runtime_proxy.py"
+  - "packages/stackemic/tests/unit/test_cache_paths.py"
+  - "packages/stackemic/tests/unit/test_runtime_registry.py"
+  - "packages/stackemic/tests/unit/test_stackemic_test_client.py"
+  - "packages/tooling/mcp-server/tests/unit/test_runtime_control.py"
+commits:
+  - "32a3285e"
+---
+Each running app now registers in one folder for each user, also when its project sets `STACKEMIC_CACHE_DIR`. Set `STACKEMIC_RUNTIME_REGISTRY_DIR` only to isolate a group of processes, such as a test session.

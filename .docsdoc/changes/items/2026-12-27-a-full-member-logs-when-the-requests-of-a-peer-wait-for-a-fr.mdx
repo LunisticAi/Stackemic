@@ -1,0 +1,19 @@
+---
+title: "A full member logs when the requests of a peer wait for a free slot"
+category: added
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "cc6c4e0c"
+group: "g2"
+templates:
+  - "user/09-operate/10-node-network"
+  - "notes/node-network-agent-notes"
+sources:
+  - "packages/stackemic/src/stackemic/runtime/network/rpc.py"
+  - "packages/stackemic/tests/unit/test_network_rpc.py"
+commits:
+  - "29846035"
+---
+One connection runs 32 requests at once. The full member logs one warning with the node ID when a request has waited 5 seconds for a slot. Before, the peer saw a time-out and the full member logged nothing.

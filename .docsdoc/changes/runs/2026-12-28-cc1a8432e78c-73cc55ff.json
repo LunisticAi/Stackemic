@@ -1,0 +1,275 @@
+{
+  "base": "8238e18ffbdf890527fb999a62f381ce00616d9f",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "313bc0dea5882ab2d63e534f36ce38ac424c3318",
+    "32a3285eec0f4ef4df609608ac8d51c4af21c59f",
+    "6546c46b65553a6476805d86a232b7095b5e4f40",
+    "a8588aa78ab72adcd17f5ecf4ac3d701d0ec84c2",
+    "bd75838330f2060838c795a121fef356953c639b",
+    "cc1a8432e78c68c59099a595b366a65b8aa452f7"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/adapters/fastmcp/src/__init__.py": "sha256:10a925761668a63e2f43d303df202ddae4798ad729349a40fbf7ad4ccc854cf6",
+    "packages/adapters/fastmcp/src/internal/mcp_sdk.py": "sha256:dab35ceec531a29d7971e0547419d0ba58d6bcc512a639de36bcd96ca8ef1129",
+    "packages/adapters/fastmcp/tests/test_fastmcp_local_module_names.py": "sha256:0b472347c6bf9c39ed2f4d618e865b70c083129d3a36df03241806778470fd34",
+    "packages/adapters/starlette/src/runtime/websocket.py": "sha256:c6bbe71b0ca34412584ba1510f0683935c5696c7e68308c044a7703bcd42bce0",
+    "packages/adapters/starlette/tests/unit/test_websocket_bridge_regression.py": "sha256:80b19fc1b4b5c32b25ddddfae5beec369f3391b6b333c44701636ce967d4d048",
+    "packages/adapters/starlette/tests/unit/test_websocket_close_outcomes.py": "sha256:719b197fcba1a39238eab2a282ea23c25f55560d18130d72ec0b54d51dcb922d",
+    "packages/apps/devtools/runtimeCatalog.ts": "sha256:3d2a1aa989cebfa2439e595b5049fc245c6d8faf37112e77ef2ee6f218572cef",
+    "packages/apps/devtools/tests/projects.test.ts": "sha256:6f6dc427a95abec24053816daf49309799343bed3dddc515d2646bb12bef85de",
+    "packages/apps/devtools/tests/vite-middleware-artifacts.test.ts": "sha256:3df11f3d307d0fe65a1e8693e36e01095a8175a1f92aa721f90d2f8d1b46aa2b",
+    "packages/clients/typescript/README.md": "sha256:387d180b900206093db7fe780909475c72c934548f2c2fb35ff0efbde468c394",
+    "packages/clients/typescript/src/cache.ts": "sha256:ac33f20be453a8e6a2c757e57cba07c572a7f06c9e6154786db15cae68b207f9",
+    "packages/clients/typescript/src/node.ts": "sha256:46f0dd60735741bb476fa85adce9cfb3ac9492e2d939dfa7724f47f42724e7b1",
+    "packages/clients/typescript/src/runtime-origin.ts": "sha256:e731384164827224785c95fcb97484bfceb0219bb71c1c866f89a3c10e21aac2",
+    "packages/clients/typescript/src/websocket.ts": "sha256:077e02a993abc52736237aab55d695faee2990b255e7a5d38f0d40413391647d",
+    "packages/clients/typescript/tests/cache-root.test.ts": "sha256:b24b588149b5c7bf17db7efca9dce626e3bfa2d2f0d449fb88379893671f5085",
+    "packages/clients/typescript/tests/runtime-origin.test.ts": "sha256:462fe98b0e035d2a8f685b2d501c33a5fcbdaf2eb18d0ade9358eeb843e7ed86",
+    "packages/clients/typescript/tests/vite-contract-reload.test.ts": "sha256:35aabb7d53fdd1b000b02a73057b432e29159d7594587cea3f65771a00287905",
+    "packages/clients/typescript/tests/vite-runtime-proxy.test.ts": "sha256:b01516e55c9c69c6d358b79e5e8c51bbeb0922d6c7dec07954f7f996553cc030",
+    "packages/clients/typescript/tests/vite-start-runtime.test.ts": "sha256:eb0627d664fa1197b871a8e6adb52513caf5d6fa2b00d77e36d1d567562498ec",
+    "packages/clients/typescript/tests/websocket.test.ts": "sha256:3a75b8ed75db87ae2efa863dddd0a604f30639f2457bb728d13ede909f16e5f8",
+    "packages/stackemic/src/stackemic/paths/cache.py": "sha256:4366e04c8ea2952e3b0927df063f8bb0ca6d5d95145b035c5a3f2804f278aee9",
+    "packages/stackemic/src/stackemic/runtime/codegen/catalog/runtime_registry.py": "sha256:590b50ea5cf7b92a0cd1b818d5437e104b391396618d337149a3b62cd34ebb8a",
+    "packages/stackemic/src/stackemic/runtime/network/peer_websocket.py": "sha256:cf13613606c06bacb7c24ef8cbe4192e974fa7a65666ddc81dc1b2c9de433e85",
+    "packages/stackemic/src/stackemic/runtime/plugins/diagnostics.py": "sha256:e0462e0de3955e9691bb8af6427fd2da0bc192ddabef05fd6333b80b7fe2c5dd",
+    "packages/stackemic/src/stackemic/runtime/serve/execution/websocket.py": "sha256:0826bc560d9a998cd605a4f34cc0bd33c676cfcdf22a0bda0c0bb1abe09fa5ce",
+    "packages/stackemic/src/stackemic/tooling/analysis/rules_method_kind.py": "sha256:917fa37ce6668d5d76dbf29a584c107a60d2d828279e289a76bdeb086321ee12",
+    "packages/stackemic/src/stackemic/tooling/dev/README.md": "sha256:5fb6478572fc19737a529cc70a1f39ee9e3750f111c37e533989aee5fde09c5b",
+    "packages/stackemic/src/stackemic/tooling/testing/helpers.py": "sha256:99139373fbaf34aaddb5644e804cd25b538deb95c2b25e05c6e0932443c19458",
+    "packages/stackemic/src/stackemic/websocket/connection.py": "sha256:a7acee6a385b10719c18de7a7a78ef355a63184afbb94d8d97ee42d8fc3091fb",
+    "packages/stackemic/tests/e2e/test_vite_dev_runtime_proxy.py": "sha256:2774bea49e5332093a623ac4d186e5c8fe5e56d6c68e7d43af1fbf65c6644367",
+    "packages/stackemic/tests/integration/_vector_worker_scenarios.py": "sha256:98964cd1040667e6dea3e3ce89d31b3eff0991f8108ac2fcfdc5f1ca107daaf3",
+    "packages/stackemic/tests/unit/test_analysis_method_kind_rules.py": "sha256:a6d134b9af0fab89d713d59a0a94b2533445e758d0511bb0c61b47a6081f3293",
+    "packages/stackemic/tests/unit/test_cache_paths.py": "sha256:1501abdb8b0159074f7a506f19ba0ced2185fc8aba9e523521bd424d7912e11d",
+    "packages/stackemic/tests/unit/test_peer_websocket_transport.py": "sha256:0850bf0cf8cf9c9da75dc54fef8768434e9076dabffcd06bd9da3e28d905a6c7",
+    "packages/stackemic/tests/unit/test_runtime_registry.py": "sha256:81070def7061c4e9f706f92e5d6c193bb14c40caeeb595ca0c1afc726415d345",
+    "packages/stackemic/tests/unit/test_stackemic_test_client.py": "sha256:26131585d8e1d7e94b2d677b9fbf5561d38cd9369b5fc996e878cb0b1eacc702",
+    "packages/stackemic/tests/unit/test_websocket.py": "sha256:1bfd310d33612025565a1460724eb1f6ae2725c9c97fee4bcdc2687ba680f4e1",
+    "packages/tooling/mcp-server/tests/unit/test_runtime_control.py": "sha256:f9e4069281471f22294999546635e74a188bc8e3fcdeca4768aa92a0f8d72ef4"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "bd75838330f2060838c795a121fef356953c639b"
+      ],
+      "commits": [
+        "bd758383"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-alembic-and-your-scripts-work-next-to-a-project-mcp-py.mdx"
+      ],
+      "sources": [
+        "packages/adapters/fastmcp/src/__init__.py",
+        "packages/adapters/fastmcp/src/internal/mcp_sdk.py",
+        "packages/adapters/fastmcp/tests/test_fastmcp_local_module_names.py"
+      ],
+      "title": "A project mcp.py no longer hides the installed MCP SDK"
+    },
+    {
+      "commit_shas": [
+        "a8588aa78ab72adcd17f5ecf4ac3d701d0ec84c2"
+      ],
+      "commits": [
+        "a8588aa7"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-the-editor-accepts-every-option-of-job.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/tooling/analysis/rules_method_kind.py",
+        "packages/stackemic/tests/unit/test_analysis_method_kind_rules.py"
+      ],
+      "title": "The editor accepts every option of @job"
+    },
+    {
+      "commit_shas": [
+        "6546c46b65553a6476805d86a232b7095b5e4f40"
+      ],
+      "commits": [
+        "6546c46b"
+      ],
+      "id": "g3",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-websocket-handler-can-refuse-a-client-with-a-normal-error.mdx"
+      ],
+      "sources": [
+        "packages/adapters/starlette/src/runtime/websocket.py",
+        "packages/adapters/starlette/tests/unit/test_websocket_bridge_regression.py",
+        "packages/adapters/starlette/tests/unit/test_websocket_close_outcomes.py",
+        "packages/clients/typescript/src/websocket.ts",
+        "packages/clients/typescript/tests/websocket.test.ts",
+        "packages/stackemic/src/stackemic/runtime/network/peer_websocket.py",
+        "packages/stackemic/src/stackemic/runtime/serve/execution/websocket.py",
+        "packages/stackemic/src/stackemic/websocket/connection.py",
+        "packages/stackemic/tests/unit/test_peer_websocket_transport.py",
+        "packages/stackemic/tests/unit/test_websocket.py"
+      ],
+      "title": "WebSocket errors reach the client in the close frame"
+    },
+    {
+      "commit_shas": [
+        "32a3285eec0f4ef4df609608ac8d51c4af21c59f"
+      ],
+      "commits": [
+        "32a3285e"
+      ],
+      "id": "g4",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-devtools-and-vite-find-an-app-that-has-its-own-cache-folder.mdx"
+      ],
+      "sources": [
+        "packages/apps/devtools/runtimeCatalog.ts",
+        "packages/apps/devtools/tests/projects.test.ts",
+        "packages/apps/devtools/tests/vite-middleware-artifacts.test.ts",
+        "packages/clients/typescript/README.md",
+        "packages/clients/typescript/src/cache.ts",
+        "packages/clients/typescript/src/node.ts",
+        "packages/clients/typescript/src/runtime-origin.ts",
+        "packages/clients/typescript/tests/cache-root.test.ts",
+        "packages/clients/typescript/tests/runtime-origin.test.ts",
+        "packages/clients/typescript/tests/vite-contract-reload.test.ts",
+        "packages/clients/typescript/tests/vite-runtime-proxy.test.ts",
+        "packages/clients/typescript/tests/vite-start-runtime.test.ts",
+        "packages/stackemic/src/stackemic/paths/cache.py",
+        "packages/stackemic/src/stackemic/runtime/codegen/catalog/runtime_registry.py",
+        "packages/stackemic/src/stackemic/tooling/dev/README.md",
+        "packages/stackemic/src/stackemic/tooling/testing/helpers.py",
+        "packages/stackemic/tests/e2e/test_vite_dev_runtime_proxy.py",
+        "packages/stackemic/tests/unit/test_cache_paths.py",
+        "packages/stackemic/tests/unit/test_runtime_registry.py",
+        "packages/stackemic/tests/unit/test_stackemic_test_client.py",
+        "packages/tooling/mcp-server/tests/unit/test_runtime_control.py"
+      ],
+      "title": "Running apps register in one folder for each user"
+    },
+    {
+      "commit_shas": [
+        "cc1a8432e78c68c59099a595b366a65b8aa452f7"
+      ],
+      "commits": [
+        "cc1a8432"
+      ],
+      "id": "g5",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-clearer-advice-for-an-inactive-plugin.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/plugins/diagnostics.py"
+      ],
+      "title": "Clearer advice for an inactive plugin"
+    }
+  ],
+  "head": "cc1a8432e78c68c59099a595b366a65b8aa452f7",
+  "internal_commits": [
+    {
+      "commit": "313bc0de",
+      "commit_sha": "313bc0dea5882ab2d63e534f36ce38ac424c3318",
+      "reason": "test only"
+    }
+  ],
+  "patch_ids": [
+    "patch:3723a4e7ae825fb036fc930e0e660764100c7aea12f4324599870a66a5bf7880",
+    "patch:533227dfff4af352a9091852b86d36d13427a72a64e87d248f0e67b45b4e3923",
+    "patch:6b36112d7c2009c710f83a0e2d7c13da45492ffdb53d77985608cc4114a1f140",
+    "patch:d43018de994bc95bd5317cf0b78671ec74de72df1a5f2ef770cf4df599abb27a",
+    "patch:dbef0997d38230132c4121340110ee3acebfe0e4b5e0092dd2e70f45b24d0947",
+    "patch:e318a64caf65e646778626e4ff259a344da8193043bdc916270f550ca2c28cbb",
+    "patch:e943461fcfceb5d75be1d3eda5ebc1d9d062ff75aae24f4639f4126b2e0c27aa"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/01-architecture/04-request-pipeline": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/files-agent-notes": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "notes/node-network-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/02-frontend": "unaffected",
+    "user/02-tutorial/04-mcp": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/03-guides/04-browser-agents": "unaffected",
+    "user/03-guides/05-client-requests": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/02-javascript-client": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/04-request-contracts": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/10-generated-clients": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-editor-diagnostics": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/15-node-network": "unaffected",
+    "user/06-capabilities/16-files": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/07-plugins/05-idempotency": "unaffected",
+    "user/08-adapters/01-starlette": "unaffected",
+    "user/08-adapters/03-fastmcp": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/06-webmcp": "unaffected",
+    "user/08-adapters/07-lancedb": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/09-operate/10-node-network": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/03-endpoint-decorators-and-autostart": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/10-client-artifacts": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

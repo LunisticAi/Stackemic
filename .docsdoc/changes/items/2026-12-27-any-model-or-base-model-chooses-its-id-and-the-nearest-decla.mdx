@@ -1,0 +1,17 @@
+---
+title: "Any model or base model chooses its id, and the nearest declaration decides"
+category: changed
+audience: user
+breaking: true
+breaking_reason: "Any model or base model chooses its id, and the nearest declaration decides."
+migration: "Run `alembic revision --autogenerate` and examine the id columns and the new columns. Compare UUID fields with `uuid.UUID` values."
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+An `id` that you declare in an app base model now applies to each model below it, also through `Stack(AppBaseModel)`, which now gets every field of the base. `id: UUID` is generated, and UUID fields hold `uuid.UUID` values on every database. A text or UUID key that nothing generates raises a `ValueError` that names the fix.

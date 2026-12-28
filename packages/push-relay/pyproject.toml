@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-push-relay"
+version = "0.3.0"
+description = "Reference push relay for Stackemic networks: APNs, FCM and Web Push"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Typing :: Typed",
+]
+keywords = ["stackemic", "push", "relay", "apns", "fcm", "webpush"]
+dependencies = [
+  "starlette>=1.10.0,<2",
+  "uvicorn>=0.54.0,<1",
+  "httpx[http2]>=0.28.1,<1",
+  "cryptography>=50.0.2,<51",
+  "google-auth>=2,<3",
+]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[project.scripts]
+stackemic-push-relay = "stackemic_push_relay.__main__:main"
+
+[tool.setuptools]
+packages = ["stackemic_push_relay"]
+
+[tool.setuptools.package-dir]
+"stackemic_push_relay" = "src"
+
+[tool.setuptools.package-data]
+"stackemic_push_relay" = ["py.typed"]

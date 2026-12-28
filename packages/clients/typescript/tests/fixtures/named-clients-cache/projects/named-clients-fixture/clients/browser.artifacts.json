@@ -1,0 +1,166 @@
+{
+  "application": {
+    "id": "named-clients-fixture",
+    "root": "/tmp/named-clients-fixture"
+  },
+  "applications": {},
+  "base_url": "",
+  "endpoints": {
+    "Task_list_tasks": {
+      "description": "",
+      "error_contract": {},
+      "id": "Task_list_tasks",
+      "method": "GET",
+      "options": {
+        "cache_ttl": null,
+        "is_async": false,
+        "permissions": [],
+        "rate_limit": null,
+        "stream": false,
+        "validation": false
+      },
+      "path": "/task/tasks",
+      "path_param_schemas": {},
+      "path_params": [],
+      "query_param_schemas": {},
+      "query_params": [],
+      "related_methods": [
+        {
+          "export_name": "TaskStack",
+          "init_schema": null,
+          "method_name": "all",
+          "model_id": "app:Task",
+          "model_name": "Task",
+          "result_schema": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "request_example": null,
+      "request_required": false,
+      "request_schema": null,
+      "required_query_params": [],
+      "response_schema": {
+        "additionalProperties": {
+          "type": "boolean"
+        },
+        "type": "object"
+      },
+      "response_transport": "json",
+      "stream_item_schema": null,
+      "success_status": "200",
+      "summary": "",
+      "tags": []
+    }
+  },
+  "etag": "5818506b9902e1edbb1236b8228e99b11182c1f8489e4a08fbe26e91d13ba27b",
+  "exports": {
+    "TaskStack": "app:Task"
+  },
+  "generated_at": "2026-12-21T15:09:42.871435+00:00",
+  "models": {
+    "app:Task": {
+      "constellation_name": null,
+      "description": "",
+      "endpoint_ids": [
+        "Task_list_tasks"
+      ],
+      "enums": {},
+      "fields": [],
+      "indexes": [],
+      "kind": "model",
+      "module": "app",
+      "name": "Task",
+      "namespaces": {},
+      "routes": {
+        "all": {
+          "autostart": [],
+          "autostart_scope": "application",
+          "doc": {
+            "deprecated": false,
+            "description": "",
+            "examples": [],
+            "extra": {},
+            "operation_id": null,
+            "parameters": {},
+            "request_body_description": "",
+            "response_description": "",
+            "returns": "",
+            "summary": "",
+            "tags": []
+          },
+          "http_method": "GET",
+          "is_async": false,
+          "openapi_path": "/task/tasks",
+          "operation_id": "Task_list_tasks",
+          "path": "/task/tasks",
+          "permissions": [],
+          "rate_limit": null,
+          "request_schema": null,
+          "response_schema": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "route": "tasks",
+          "router_method": "GET",
+          "stream": false,
+          "summary": ""
+        }
+      },
+      "schemas": {
+        "input": {},
+        "output": {}
+      },
+      "summary": "",
+      "table_name": "Task"
+    }
+  },
+  "schemas": {},
+  "stacks": {
+    "app:Task": {
+      "constellation_ids": [],
+      "description": "",
+      "endpoint_ids": [
+        "Task_list_tasks"
+      ],
+      "export_name": "TaskStack",
+      "methods": {
+        "all": {
+          "endpoint_id": "Task_list_tasks",
+          "has_body": false,
+          "http_method": "GET",
+          "openapi_path": "/task/tasks",
+          "path": "/task/tasks",
+          "path_param_schemas": {},
+          "path_params": [],
+          "query_param_schemas": {},
+          "query_params": [],
+          "request_required": false,
+          "request_schema": null,
+          "required_query_params": [],
+          "response_schema": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "success_status": "200"
+        }
+      },
+      "model_ids": [
+        "app:Task"
+      ],
+      "model_name": "Task",
+      "module": "app",
+      "primary_model_id": "app:Task",
+      "summary": "",
+      "surface_ids": []
+    }
+  },
+  "version": 3
+}

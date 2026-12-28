@@ -1,0 +1,15 @@
+---
+title: "`--module` finds a module of the current folder"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+`stackemic endpoints`, `freeze`, `openapi emit`, and `router build` stopped with `ModuleNotFoundError` for a module such as `app.py` in the current folder.

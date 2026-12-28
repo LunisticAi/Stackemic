@@ -1,0 +1,73 @@
+{
+  "base": "c7a45b1aef8eccb296a7bf0ce737e0de8ef703d1",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "37f5021cde87c989ea34257a945290114aa8cd81"
+  ],
+  "date": "2026-12-27",
+  "described": {
+    "packages/stackemic/tests/unit/test_docs_topology.py": "sha256:eab086550c331841c68e37d84f321e3fc5913db3efd5bab189730c3226d9bf3a",
+    "tools/run_docsdoc_local.py": "sha256:26c841bad2d0550c651641187c1fe53c92dee2ba668302891bc873bb5882cce9"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "37f5021cde87c989ea34257a945290114aa8cd81"
+      ],
+      "commits": [
+        "37f5021c"
+      ],
+      "id": "g1",
+      "internal_reason": "Repository tooling: the isolated documentation check allows the dispatch hook of this repository.",
+      "items": [],
+      "sources": [
+        "packages/stackemic/tests/unit/test_docs_topology.py",
+        "tools/run_docsdoc_local.py"
+      ],
+      "title": "Run the dispatch hook in the isolated documentation check"
+    }
+  ],
+  "head": "37f5021cde87c989ea34257a945290114aa8cd81",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:0cfc08e674f601bd719380aa784fbbd751c1182233fd649f5de571ea5dc91dd0",
+    "patch:32b53d6a905206d338d9a7f48ff91c6b10de17a51c8bd0936ba60c2b5e84be57"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/docsdoc-dispatch": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

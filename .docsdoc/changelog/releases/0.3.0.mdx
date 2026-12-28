@@ -1,0 +1,115 @@
+---
+version: 0.3.0
+date: 2026-12-28
+items:
+  - "2026-12-27-a-browser-light-member-no-longer-waits-forever-for-a-relay-t"
+  - "2026-12-27-a-folder-watcher-can-watch-the-direct-files-only"
+  - "2026-12-27-a-full-member-logs-when-the-requests-of-a-peer-wait-for-a-fr"
+  - "2026-12-27-a-light-member-leaves-a-full-member-connection-that-stopped"
+  - "2026-12-27-a-link-or-an-edit-outside-the-code-of-an-editable-app-no-lon"
+  - "2026-12-27-a-local-agent-gets-its-own-credential-from-the-application"
+  - "2026-12-27-a-loose-file-beside-app-py-no-longer-restarts-the-applicatio"
+  - "2026-12-27-a-server-can-issue-its-own-credential-with-credential"
+  - "2026-12-27-a-token-signs-in-only-the-user-whose-key-it-names"
+  - "2026-12-27-a-user-role-or-api-key-model-can-choose-its-id-type"
+  - "2026-12-27-adapters-can-issue-agent-credentials"
+  - "2026-12-27-an-application-can-read-a-private-environment-file-at-each-s"
+  - "2026-12-27-an-environment-file-that-other-users-can-read-is-refused"
+  - "2026-12-27-any-model-or-base-model-chooses-its-id-and-the-nearest-decla"
+  - "2026-12-27-clients-show-why-an-application-is-disabled"
+  - "2026-12-27-keep-an-installed-application-stopped-until-you-enable-it"
+  - "2026-12-27-module-finds-a-module-of-the-current-folder"
+  - "2026-12-27-npm-pack-includes-the-webassembly-module-of-the-typescript-c"
+  - "2026-12-27-one-persistent-marker-refuses-every-start-of-a-disabled-appl"
+  - "2026-12-27-reserve-graphics-memory-on-one-card-with-capacity-try-reserv"
+  - "2026-12-27-responses-can-contain-uuid-values"
+  - "2026-12-27-route-a-job-by-the-graphics-memory-of-one-card"
+  - "2026-12-27-setup-update-and-uninstall-include-the-mcp-servers-of-your-i"
+  - "2026-12-27-stackemic-mcp-setup-registers-the-servers-of-an-app-in-your"
+  - "2026-12-27-stackemic-records-and-removes-agent-entries-that-already-exi"
+  - "2026-12-27-stackemic-uninstall-removes-everything-that-setup-installed"
+  - "2026-12-27-the-browser-transport-takes-the-webassembly-module-from-the"
+  - "2026-12-27-the-editor-shows-the-id-type-and-advises-a-default-for-a-tex"
+  - "2026-12-27-the-files-of-the-generation-commands-no-longer-affect-a-runn"
+  - "2026-12-27-the-first-start-of-a-login-service-always-reports-supervisor"
+  - "2026-12-27-the-mcp-address-without-a-final-slash-answers-directly"
+  - "2026-12-27-the-older-mcp-client-commands-are-gone"
+  - "2026-12-27-the-vs-code-extension-build-uses-the-python-that-python-name"
+  - "2026-12-27-withfullmember-runs-again-on-a-member-whose-session-was-lost"
+  - "2026-12-28-autogenerate-proposes-no-sql-table-for-a-generated-vector-cl"
+paths:
+  - "packages/apps/vscode"
+  - "packages/clients/typescript"
+  - "packages/clients/typescript/src/peer"
+  - "packages/clients/typescript/tests/peer"
+  - "packages/stackemic/src"
+  - "packages/stackemic/src/stackemic/adapters/asgi"
+  - "packages/stackemic/src/stackemic/core/factories"
+  - "packages/stackemic/src/stackemic/core/schema"
+  - "packages/stackemic/src/stackemic/runtime/application_service"
+  - "packages/stackemic/src/stackemic/runtime/network"
+  - "packages/stackemic/src/stackemic/tooling"
+  - "packages/stackemic/src/stackemic/tooling/commands"
+  - "packages/stackemic/src/stackemic/tooling/migrations"
+  - "packages/stackemic/tests/integration"
+  - "packages/stackemic/tests/unit"
+  - "packages/tooling/mcp-server/src/stackemic_mcp/integrations"
+  - "packages/tooling/mcp-server/tests/unit"
+---
+# Changes in 0.3.0
+
+The first public release. Stackemic is experimental: use it for local projects and prototypes. Routes refuse a caller without an identity unless you open them. The breaking changes and the fixes concern users of the versions before this release.
+
+## Breaking changes
+- **A user, role, or API key model can choose its id type**: Declare `id` with another type in your subclass of `BaseUser`, `BaseUserRole`, or `BaseAPIKey`, or take it from your app base model. Without a declaration, these models use integer ids. What to do: To keep text ids, declare the text `id` column with its default in the subclass. Otherwise, create a revision for the new column type.
+- **An environment file that other users can read is refused**: Every environment file must have mode 600, also the file of the login service. What to do: Run `chmod 600` on the file.
+- **Any model or base model chooses its id, and the nearest declaration decides**: An `id` that you declare in an app base model now applies to each model below it, also through `Stack(AppBaseModel)`, which now gets every field of the base. `id: UUID` is generated, and UUID fields hold `uuid.UUID` values on every database. A text or UUID key that nothing generates raises a `ValueError` that names the fix. What to do: Run `alembic revision --autogenerate` and examine the id columns and the new columns. Compare UUID fields with `uuid.UUID` values.
+- **The browser transport takes the WebAssembly module from the app**: `irohBrowserTransport` needs the `module` option, so that Metro (Expo web) and Vite can bundle it. The `.wasm` file is also exported as `@stackemic/typescript/wasm/iroh_wasm_bg.wasm`. What to do: Import `* as iroh` from `@stackemic/typescript/wasm` and call `irohBrowserTransport({ relays, module: iroh })`.
+- **The older MCP client commands are gone**: `stackemic tool mcp config`, `connect`, `disconnect`, and `entry`, the option `--context-file`, and the options `--transport` and `--base-url` of `stackemic mcp config` no longer exist. What to do: Before the upgrade, run the old `tool mcp disconnect` for each server, then run `stackemic mcp setup`.
+
+## Added
+- **One class, every interface**: A model and its methods become an HTTP API (Starlette or FastAPI), MCP tools, a terminal CLI, Swagger documentation, and typed TypeScript, React Query, and Python clients.
+- **Storage**: SQLAlchemy models on SQLite, standard Alembic migrations with a verified backup before an upgrade, vector search in SQLite or LanceDB, and embeddings.
+- **Runtime**: Durable jobs, streaming, WebSockets, time and concurrency limits, worker pools, and a node network that calls and replicates between applications.
+- **Plugins**: Authentication, rate limits, caching, idempotency, audit, events, logging, telemetry, push notifications, soft delete, and timestamps.
+- **Composition**: Hybrid stacks, Constellations, Factories, and Orbits. The Git, Commands, Files, and Projects Orbits are ready to use.
+- **Development**: DevTools, a language server with a VS Code extension, an MCP server for coding agents, and agent skills.
+- **A folder watcher can watch the direct files only**: `Folder(recursive=False)` reports each direct file that is added, changed, or deleted, and it never opens a subfolder. Use it for a folder with large subfolders: `max_entries` counts the direct files only. The overlap warnings and the editor follow this option.
+- **A local agent gets its own credential from the application**: With the Auth plugin, `stackemic mcp setup` creates a credential for one active user. It is valid for 365 days. A password change or a deactivated account revokes it.
+- **A server can issue its own credential with `credential=`**: `api.fastmcp.server(credential=...)` takes a function that receives the account and returns the credential headers. Use it when the application does not use the Auth plugin, or has tenants.
+- **An application can read a private environment file at each start**: `stackemic mcp setup --environment-file PATH` stores the path, and the runtime reads the file each time an agent starts it. The login service keeps its own file.
+- **Reserve graphics memory on one card with capacity.try_reserve**: `self.network.capacity.try_reserve(gpu_memory_bytes=...)` reserves room on one graphics card, or gives the reason of a refusal and the largest free amount. The memory counts as used from the reservation until a reading after `loaded()`, so two models that load at the same time cannot take the same memory. It also works on a node without a queue and on a node that has not joined a network.
+- **Route a job by the graphics memory of one card**: A job with `requirements={"gpu_memory_bytes": ...}` goes only to a node with one card that has this memory free. `self.job.card_id` names the card, and `self.job.loaded()` tells that the memory is in use. `NodeView.resources.cards` shows the NVIDIA and Apple silicon cards of each node.
+- **Setup, update, and uninstall include the MCP servers of your installed apps**: `stackemic setup` asks which apps your agents get, with `--apps` and `--no-apps` for scripts. Update writes the local entries again and leaves the entries of `--url` as they are, and uninstall removes them. An installed app needs `stackemic tool upgrade APP` once.
+- **The editor shows the id type and advises a default for a text id**: The hover of a model shows the type of an id that it inherits. A model that declares `id: str` without a default gets the information `STACKEMIC_ID_DEFAULT_RECOMMENDED`, because each new row must then set its id.
+- **`stackemic mcp setup` registers the servers of an app in your coding agents**: One command creates the credential, shows the plan, and writes the entries. `stackemic mcp remove` takes them out again, and `stackemic mcp config` prints them. `--url` writes HTTP entries of a deployed app. With `--json`, each removal is reported, also the note that a copy of the token stays valid.
+- **A full member logs when the requests of a peer wait for a free slot**: One connection runs 32 requests at once. The full member logs one warning with the node ID when a request has waited 5 seconds for a slot. Before, the peer saw a time-out and the full member logged nothing.
+- **Clients show why an application is disabled**: MCP, CLI, and ASGI clients of a disabled application return `application_runtime_disabled` with the date, the reason, and the command that enables it. An open MCP session works again after the enable without a reconnect, and `runtime status` has a `disabled` object.
+- **Keep an installed application stopped until you enable it**: `stackemic runtime disable <app> --reason TEXT` stops the runtime and refuses every later start, across client calls, logins, reboots, and reinstalls. It also ends a runtime that does not answer. `stackemic runtime enable <app>` lets the next client call start it again.
+
+## Changed
+- **withFullMember runs again on a member whose session was lost**: When the open session with a full member ends while the action runs, withFullMember runs the action once more on a new session with that member. A network with one full member thus recovers inside the same call.
+
+## Fixed
+- **A browser light member no longer waits forever for a relay that does not answer**: The browser endpoint waits 5 seconds at most for its relay, as the Node.js endpoint does. When no relay answers, the next connection to a member fails with `PeerUnavailableError`. This needs a new build of the WebAssembly module.
+- **A link or an edit outside the code of an editable app no longer affects its runtime**: The runtime identity of an editable app covers its import roots, `alembic.ini`, and its migration folders. A symbolic link or a changed file elsewhere in the project, such as another worktree or test data, has no effect on the runtimes that install the app. A link inside the code still stops the runtime, and the error now gives its path.
+- **A loose file beside `app.py` no longer restarts the application**: In a project with its code at the root, a root file counts as a source change only when it is code or a settings file, such as `.py`, `.toml`, `.yaml`, `.json`, or `.env`. A file in a folder still counts, except log files.
+- **Responses can contain UUID values**: An endpoint can return a `uuid.UUID`, also as a field of a model. The client receives it as JSON text.
+- **Stackemic records and removes agent entries that already existed**: An entry that already had the wanted content now belongs to the command that registered it, so a later removal deletes it. An HTTP header is written as a variable reference, never as the token. An agent that cannot express a reference is left out.
+- **The MCP address without a final slash answers directly**: A mounted server such as `/mcp/support` now answers at that exact path. A client no longer receives a redirect, which some coding agents do not follow.
+- **The VS Code extension build uses the Python that `PYTHON` names, or stops**: When that interpreter had no pip, the build used another Python version without a message, and the extension did not fit the selected version.
+- **The files of the generation commands no longer affect a running application**: `ENDPOINTS.md`, `openapi.json`, `router.cache.json`, and `stackemic.freeze.json` in the project folder no longer count as a source change. Before, an agent that connected while one of these files was written could lose its MCP connection.
+- **The first start of a login service always reports `supervisor_autostart`**: When the application started slowly, `stackemic runtime service install` could report this start as `supervisor_request` to the start hooks.
+- **`--module` finds a module of the current folder**: `stackemic endpoints`, `freeze`, `openapi emit`, and `router build` stopped with `ModuleNotFoundError` for a module such as `app.py` in the current folder.
+- **`npm pack` includes the WebAssembly module of the TypeScript client**: After `npm run build:wasm`, `npm pack` puts the `wasm` folder in the `@stackemic/typescript` package. Before, a file that `wasm-pack` wrote made npm leave the folder out without a warning.
+- **`stackemic uninstall` removes everything that setup installed**: Before, it deleted the program that it ran from and stopped with an error, so the coding agents kept an MCP server that no longer existed. If this happened to you, run `uvx stackemic setup`, then `stackemic uninstall`.
+- **A light member leaves a full member connection that stopped answering**: When a call or a stream open times out, the TypeScript light member checks whether the full member still answers. Without an answer it closes the session, ends the calls and streams on it, and dials a new session for the next call. A slow route on a session that answers fails alone.
+- **Autogenerate proposes no SQL table for a generated vector class**: The rows of a vector class that a Factory generates, or of a named stack over a vector model, live in the vector backend. Alembic autogenerate and the startup comparison with the revisions no longer report these classes as missing SQL tables.
+
+## Security
+- **A token signs in only the user whose key it names**: The type of the primary key of your user model decides how the token subject is read. With text keys, "007" and "7" are two different users, and the token of one never signs in the other. A subject that does not fit the key, such as "007" for an integer key, signs in no user.
+
+## For developers
+### Added
+- **Adapters can issue agent credentials**: `AdapterRuntimeMount.credential` carries the issuer of a server, and an auth runtime can offer `issue_headers(account)`.
+- **One persistent marker refuses every start of a disabled application**: Clients check the marker on each startup poll and the service checks it under the maintenance lease, so a disable that succeeds leaves no runtime and no start in progress. The marker is in the state directory of the account, one per application and profile.

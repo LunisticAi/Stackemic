@@ -1,0 +1,36 @@
+---
+title: "A network runtime always stops on Python 3.11"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "d6bba75e"
+group: "g2"
+templates: []
+sources:
+  - "packages/adapters/iroh/src/transport.py"
+  - "packages/plugins/telemetry/src/plugin.py"
+  - "packages/stackemic/src/stackemic/embeddings/runtime.py"
+  - "packages/stackemic/src/stackemic/mesh/channel.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/asgi.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/listeners.py"
+  - "packages/stackemic/src/stackemic/runtime/jobs/retention.py"
+  - "packages/stackemic/src/stackemic/runtime/jobs/runtime.py"
+  - "packages/stackemic/src/stackemic/runtime/jobs/scheduling.py"
+  - "packages/stackemic/src/stackemic/runtime/leases/client.py"
+  - "packages/stackemic/src/stackemic/runtime/network/files_sync.py"
+  - "packages/stackemic/src/stackemic/runtime/network/forwarding.py"
+  - "packages/stackemic/src/stackemic/runtime/network/membership.py"
+  - "packages/stackemic/src/stackemic/runtime/network/peers.py"
+  - "packages/stackemic/src/stackemic/runtime/network/rpc.py"
+  - "packages/stackemic/src/stackemic/runtime/network/streams.py"
+  - "packages/stackemic/src/stackemic/runtime/network/vectors.py"
+  - "packages/stackemic/src/stackemic/runtime/network_tasks.py"
+  - "packages/stackemic/src/stackemic/websocket/manager.py"
+  - "packages/stackemic/tests/unit/test_lease_holder_deadline.py"
+  - "packages/stackemic/tests/unit/test_network_rpc_cancellation.py"
+commits:
+  - "bcd29b37"
+---
+On Python 3.11, a stop request that arrived together with an answer from another node could get lost, and the runtime then waited forever while it stopped. Network calls, jobs, leases, WebSockets, and event streams now always keep the stop request.

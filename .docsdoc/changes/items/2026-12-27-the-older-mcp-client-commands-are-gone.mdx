@@ -1,0 +1,17 @@
+---
+title: "The older MCP client commands are gone"
+category: removed
+audience: user
+breaking: true
+breaking_reason: "The older MCP client commands are gone."
+migration: "Before the upgrade, run the old `tool mcp disconnect` for each server, then run `stackemic mcp setup`."
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+`stackemic tool mcp config`, `connect`, `disconnect`, and `entry`, the option `--context-file`, and the options `--transport` and `--base-url` of `stackemic mcp config` no longer exist.

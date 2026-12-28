@@ -1,0 +1,24 @@
+{
+  "name": "stackemic-minimal-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.18 <25",
+    "npm": ">=11.5.1 <12"
+  },
+  "scripts": {
+    "sync": "stackemic-client sync --project minimal-app --out src/stackemic",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@stackemic/typescript": "file:../../../packages/clients/typescript"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  }
+}

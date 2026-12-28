@@ -1,0 +1,337 @@
+{
+  "schema_version": 2,
+  "mode": "separated",
+  "outputs": {
+    "codebase": [
+      "AGENTS.md"
+    ],
+    "docs": [
+      {
+        "path": "docs",
+        "format": "md",
+        "mdx_components": false,
+        "lanes": [
+          "user_facing",
+          "developer_facing",
+          "changelog"
+        ],
+        "route": {
+          "base_prefix": null,
+          "directory": "{lane.dir}/{template_lane_parent}",
+          "filename": "{template_name}.{ext}"
+        },
+        "frontmatter": {
+          "enabled": false,
+          "fields": {}
+        }
+      },
+      {
+        "path": "../Website/sites/stackemic/content/pages/en/docs/v{docs_version}",
+        "format": "mdx",
+        "mdx_components": true,
+        "publication": {
+          "enabled": true,
+          "id": "stackemic-docs-v{docs_version}-en",
+          "locale": "en",
+          "route_path": "/docs/v{docs_version}/{output.slug_path}/",
+          "delivery": {
+            "branch": "main",
+            "remote": "origin",
+            "source_branch": "main"
+          }
+        },
+        "lanes": [
+          "user_facing",
+          "developer_facing"
+        ],
+        "route": {
+          "base_prefix": null,
+          "directory": "{lane.website_prefix}{template_lane_parent}",
+          "filename": "{template_name}.{ext}"
+        },
+        "frontmatter": {
+          "enabled": true,
+          "fields": {
+            "type": "docs",
+            "docsVersion": "v{docs_version}",
+            "section": "{lane.section}",
+            "title": "{lane.title}",
+            "sidebarTitle": "{lane.title}",
+            "translationId": "{lane.translation_id}-v{docs_version}",
+            "status": "published"
+          }
+        }
+      },
+      {
+        "path": "../Website/sites/stackemic/content/pages/en/changelog",
+        "format": "mdx",
+        "mdx_components": true,
+        "publication": {
+          "enabled": true,
+          "id": "stackemic-changelog-en",
+          "locale": "en",
+          "route_path": "/changelog/{output.path_stem}/",
+          "delivery": {
+            "branch": "main",
+            "remote": "origin",
+            "source_branch": "main"
+          }
+        },
+        "lanes": [
+          "changelog"
+        ],
+        "route": {
+          "base_prefix": null,
+          "directory": ".",
+          "filename": "{template_name}.{ext}"
+        },
+        "frontmatter": {
+          "enabled": true,
+          "fields": {
+            "type": "changelog",
+            "title": "{lane.title}",
+            "version": "{template.name}",
+            "translationId": "stackemic-changelog-{template.name}",
+            "status": "published"
+          }
+        }
+      }
+    ],
+    "skills": [
+      "codex"
+    ]
+  },
+  "hooks": {
+    "dispatch": true
+  },
+  "workspace": {
+    "autodiscover": false
+  },
+  "templates": {
+    "directory": "templates",
+    "active": "user/00-overview/01-index"
+  },
+  "blueprints": {
+    "extension-package": {
+      "source": "blueprints/extension-package.mdx",
+      "modules": {
+        "directory_regex": "packages/(?:plugins|adapters)/[^/]+"
+      }
+    }
+  },
+  "security": {
+    "hooks": {
+      "enabled": true,
+      "timeout": 30,
+      "max_output_size": 4194304
+    }
+  },
+  "workflow": {
+    "configured": true,
+    "version_tracker": {
+      "enabled": true,
+      "source": "version.txt",
+      "pattern": "^([^\\n]+)$",
+      "files": [
+        {
+          "source": "packages/stackemic/src/stackemic/version.py",
+          "pattern": "^__version__\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/cli/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/fastapi/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/fastmcp/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/iroh/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/lancedb/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/sqlite_vectors/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/starlette/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/swagger/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/webmcp/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/distributions/stackemic/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/orbits/commands/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/orbits/files/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/orbits/git/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/orbits/projects/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/audit/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/auth/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/caching/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/events/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/idempotency/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/logging/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/middleware/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/push/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/ratelimit/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/soft_delete/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/telemetry/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/plugins/timestamps/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/push-relay/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/stackemic/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/tooling/language-server/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/tooling/mcp-server/pyproject.toml",
+          "pattern": "^version\\s*=\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/adapters/webmcp/client/typescript/package.json",
+          "pattern": "^\\s*\"version\":\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/apps/devtools/package.json",
+          "pattern": "^\\s*\"version\":\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/apps/vscode/package.json",
+          "pattern": "^\\s*\"version\":\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/clients/plugins/tanstack/package.json",
+          "pattern": "^\\s*\"version\":\\s*\"([^\"]+)\""
+        },
+        {
+          "source": "packages/clients/typescript/package.json",
+          "pattern": "^\\s*\"version\":\\s*\"([^\"]+)\""
+        }
+      ]
+    },
+    "docs_version": {
+      "source": "version.txt",
+      "pattern": "^(?P<version>0\\.\\d+|[1-9]\\d*)"
+    },
+    "lanes": {
+      "user_facing": {
+        "enabled": true,
+        "output_dir": "docs/user",
+        "template_dir": "user",
+        "parsing": {
+          "code_blocks": true,
+          "shell_commands": false
+        },
+        "mdx": {
+          "enabled": true
+        }
+      },
+      "developer_facing": {
+        "enabled": true,
+        "output_dir": "docs/developer",
+        "template_dir": "developer",
+        "parsing": {
+          "code_blocks": true,
+          "shell_commands": false
+        },
+        "mdx": {
+          "enabled": true
+        }
+      },
+      "internal": {
+        "enabled": false,
+        "output_dir": "docs/internal",
+        "template_dir": "internal",
+        "parsing": {
+          "code_blocks": true,
+          "shell_commands": false
+        },
+        "mdx": {
+          "enabled": false
+        }
+      },
+      "changelog": {
+        "enabled": true,
+        "output_dir": "docs/changelog",
+        "template_dir": "changelog",
+        "parsing": {
+          "code_blocks": true,
+          "shell_commands": false
+        },
+        "mdx": {
+          "enabled": true
+        }
+      }
+    }
+  }
+}

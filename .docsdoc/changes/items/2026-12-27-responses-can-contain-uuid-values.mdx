@@ -1,0 +1,15 @@
+---
+title: "Responses can contain UUID values"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+An endpoint can return a `uuid.UUID`, also as a field of a model. The client receives it as JSON text.

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stackemic Minimal Frontend</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 640px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      form {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      input {
+        padding: 0.4rem 0.6rem;
+        font-size: 1rem;
+        flex: 1;
+      }
+      button {
+        padding: 0.4rem 0.75rem;
+        font-size: 1rem;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        padding: 0.4rem 0;
+        border-bottom: 1px solid #ddd;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Stackemic Minimal Frontend</h1>
+    <p>This page calls the generated Stackemic client to create and list items.</p>
+
+    <form id="create-form">
+      <input id="name-input" aria-label="Item name" placeholder="Item name" maxlength="120" required />
+      <button type="submit">Add item</button>
+    </form>
+
+    <h2>Items</h2>
+    <p id="status" role="status" aria-live="polite"></p>
+    <ul id="items"></ul>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

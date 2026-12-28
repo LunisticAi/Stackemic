@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(apply_patch|Write|Edit|MultiEdit|Patch|write|edit|multi_edit|multiedit|patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-sync python -I -m stackemic.tooling.agent_hook codex-post-tool-use",
+            "timeout": 60,
+            "statusMessage": "checking Stackemic diagnostics"
+          }
+        ]
+      }
+    ]
+  }
+}

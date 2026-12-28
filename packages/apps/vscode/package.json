@@ -1,0 +1,398 @@
+{
+  "name": "stackemic",
+  "displayName": "Stackemic",
+  "version": "0.3.0",
+  "private": false,
+  "publisher": "stackemic",
+  "description": "Stackemic language-aware VS Code extension",
+  "author": "Stackemic Team",
+  "license": "MPL-2.0",
+  "icon": "media/icon.png",
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "stackemic",
+    "python",
+    "mcp",
+    "sqlalchemy",
+    "lsp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LunisticAi/Stackemic.git",
+    "directory": "packages/apps/vscode"
+  },
+  "homepage": "https://github.com/LunisticAi/Stackemic#readme",
+  "bugs": {
+    "url": "https://github.com/LunisticAi/Stackemic/issues"
+  },
+  "engines": {
+    "vscode": ">=1.116.0",
+    "node": ">=24.18 <25",
+    "npm": ">=11.5.1 <12"
+  },
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Stackemic starts its language servers only after Workspace Trust is granted.",
+      "restrictedConfigurations": [
+        "stackemic.server.bootstrapPython",
+        "stackemic.lsp.args",
+        "stackemic.metadata.module",
+        "stackemic.metadata.importPaths",
+        "stackemic.metadata.symbol",
+        "stackemic.metadata.timeoutMs",
+        "stackemic.metadata.artifactsPath",
+        "stackemic.metadata.python"
+      ]
+    }
+  },
+  "activationEvents": [
+    "onLanguage:python",
+    "onCommand:stackemic.showOutput",
+    "onView:stackemic.workspaceStatus",
+    "onView:stackemic.routes"
+  ],
+  "contributes": {
+    "configuration": [
+      {
+        "title": "Stackemic",
+        "order": 10,
+        "properties": {
+          "stackemic.enabled": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "on",
+              "off"
+            ],
+            "enumDescriptions": [
+              "Start only when a pyproject.toml in this folder, or up to two folder levels below it, declares Stackemic, or when metadata settings are configured.",
+              "Always start Stackemic in this folder.",
+              "Never start Stackemic in this folder."
+            ],
+            "scope": "resource",
+            "order": 5,
+            "markdownDescription": "Controls Stackemic for this workspace folder. `auto` avoids starting or installing the language server in unrelated Python projects.",
+            "default": "auto"
+          },
+          "stackemic.metadata.module": {
+            "type": "string",
+            "scope": "resource",
+            "order": 10,
+            "markdownDescription": "Python module that exports your Stackemic application, for example `shop.app`. Leave empty to use source-only analysis.",
+            "default": ""
+          },
+          "stackemic.metadata.importPaths": {
+            "type": "array",
+            "scope": "resource",
+            "order": 20,
+            "items": {
+              "type": "string"
+            },
+            "markdownDescription": "Import roots for the application module, for example `src`. Relative paths resolve from this workspace folder.",
+            "default": []
+          },
+          "stackemic.metadata.artifactsPath": {
+            "type": "string",
+            "scope": "resource",
+            "order": 30,
+            "markdownDescription": "Exact Stackemic metadata artifact file or application artifact directory. Leave empty when live metadata is available.",
+            "default": ""
+          },
+          "stackemic.metadata.python": {
+            "type": "string",
+            "scope": "resource",
+            "order": 35,
+            "markdownDescription": "Python interpreter that imports the application to load its graph. Leave empty to use the project's `.venv`, found from the project root up to the repository root.",
+            "default": ""
+          }
+        }
+      },
+      {
+        "title": "Stackemic: Advanced",
+        "order": 20,
+        "properties": {
+          "stackemic.server.bootstrapPython": {
+            "type": "string",
+            "scope": "resource",
+            "order": 100,
+            "markdownDescription": "Python executable used only to create the extension-managed language server environment. Leave empty to use automatic discovery.",
+            "default": ""
+          },
+          "stackemic.metadata.symbol": {
+            "type": "string",
+            "scope": "resource",
+            "order": 110,
+            "markdownDescription": "Export name of the Stackemic application inside the configured module.",
+            "default": "app"
+          },
+          "stackemic.metadata.timeoutMs": {
+            "type": "number",
+            "scope": "resource",
+            "order": 120,
+            "default": 10000,
+            "minimum": 1,
+            "markdownDescription": "Maximum live-metadata load time in milliseconds. A timeout reports temporary unavailability; it does not mark the application import as invalid."
+          },
+          "stackemic.lsp.args": {
+            "type": "array",
+            "scope": "resource",
+            "order": 130,
+            "items": {
+              "type": "string"
+            },
+            "markdownDescription": "Extra command-line arguments passed to `stackemic-lsp`. Use only for language-server troubleshooting.",
+            "default": []
+          }
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "stackemic.showStatus",
+        "title": "Stackemic: Show Workspace Status",
+        "category": "Stackemic"
+      },
+      {
+        "command": "stackemic.restartLanguageServer",
+        "title": "Stackemic: Restart Language Server",
+        "category": "Stackemic",
+        "enablement": "workspaceTrusted && stackemic.hasWorkspace"
+      },
+      {
+        "command": "stackemic.showOutput",
+        "title": "Stackemic: Show Output",
+        "category": "Stackemic"
+      },
+      {
+        "command": "stackemic.showRoutes",
+        "title": "Stackemic: Open Routes Explorer",
+        "category": "Stackemic",
+        "enablement": "workspaceTrusted && stackemic.ready"
+      },
+      {
+        "command": "stackemic.showStackemicConfig",
+        "title": "Stackemic: Open Application Configuration",
+        "category": "Stackemic",
+        "enablement": "workspaceTrusted && stackemic.hasWorkspace"
+      },
+      {
+        "command": "stackemic.explainEndpoint",
+        "title": "Stackemic: Explain Endpoint",
+        "category": "Stackemic",
+        "enablement": "workspaceTrusted && stackemic.ready"
+      },
+      {
+        "command": "stackemic.showMetadataSnapshot",
+        "title": "Stackemic: Show Metadata Snapshot",
+        "category": "Stackemic",
+        "enablement": "workspaceTrusted && stackemic.ready"
+      },
+      {
+        "command": "stackemic.refreshMetadata",
+        "title": "Stackemic: Refresh Metadata",
+        "category": "Stackemic",
+        "enablement": "workspaceTrusted && stackemic.ready"
+      },
+      {
+        "command": "stackemic.openSource",
+        "title": "Stackemic: Open Route Source",
+        "category": "Stackemic",
+        "enablement": "workspaceTrusted && stackemic.ready"
+      },
+      {
+        "command": "stackemic.openSettings",
+        "title": "Stackemic: Open Workspace Settings",
+        "category": "Stackemic",
+        "enablement": "stackemic.hasWorkspace"
+      },
+      {
+        "command": "stackemic.enableWorkspace",
+        "title": "Stackemic: Enable for This Workspace",
+        "category": "Stackemic",
+        "enablement": "workspaceTrusted && stackemic.hasWorkspace && !stackemic.enabled"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "stackemic",
+          "title": "Stackemic",
+          "icon": "media/stackemic.svg"
+        }
+      ]
+    },
+    "views": {
+      "stackemic": [
+        {
+          "id": "stackemic.workspaceStatus",
+          "name": "Workspace",
+          "contextualTitle": "Stackemic Workspace"
+        },
+        {
+          "id": "stackemic.routes",
+          "name": "Routes",
+          "contextualTitle": "Stackemic Routes"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "stackemic.workspaceStatus",
+        "contents": "Stackemic needs Workspace Trust before it can run.\n[Manage Workspace Trust](command:workbench.trust.manage)",
+        "when": "!workspaceTrusted"
+      },
+      {
+        "view": "stackemic.routes",
+        "contents": "Open a Python file in a Stackemic workspace to inspect routes.",
+        "when": "workspaceTrusted && !stackemic.hasWorkspace"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "stackemic.refreshMetadata",
+          "when": "view == stackemic.routes && stackemic.ready",
+          "group": "navigation@1"
+        },
+        {
+          "command": "stackemic.restartLanguageServer",
+          "when": "view == stackemic.workspaceStatus && workspaceTrusted && stackemic.hasWorkspace",
+          "group": "navigation@1"
+        },
+        {
+          "command": "stackemic.showOutput",
+          "when": "view == stackemic.workspaceStatus || view == stackemic.routes",
+          "group": "navigation@9"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "stackemic.openSource",
+          "when": "view == stackemic.routes && viewItem == stackemic.route",
+          "group": "inline@1"
+        },
+        {
+          "command": "stackemic.explainEndpoint",
+          "when": "view == stackemic.routes && viewItem == stackemic.route",
+          "group": "navigation@2"
+        },
+        {
+          "command": "stackemic.restartLanguageServer",
+          "when": "view == stackemic.workspaceStatus && viewItem == stackemic.error",
+          "group": "inline@1"
+        },
+        {
+          "command": "stackemic.showOutput",
+          "when": "viewItem == stackemic.error",
+          "group": "navigation@2"
+        },
+        {
+          "command": "stackemic.openSettings",
+          "when": "view == stackemic.workspaceStatus && viewItem =~ /^stackemic\\.workspace\\./",
+          "group": "navigation@3"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "stackemic.explainEndpoint",
+          "when": "editorLangId == python && workspaceTrusted && stackemic.ready",
+          "group": "navigation@50"
+        }
+      ]
+    },
+    "semanticTokenModifiers": [
+      {
+        "id": "stackemic",
+        "description": "Stackemic framework symbols"
+      },
+      {
+        "id": "metadata",
+        "description": "Symbol matched to generated metadata"
+      },
+      {
+        "id": "missingMetadata",
+        "description": "Symbol without metadata match"
+      },
+      {
+        "id": "inactiveRoute",
+        "description": "Inactive generated route metadata"
+      },
+      {
+        "id": "plugin",
+        "description": "Plugin or stack binding"
+      },
+      {
+        "id": "policy",
+        "description": "Policy metadata marker"
+      },
+      {
+        "id": "fieldParam",
+        "description": "Field-backed endpoint parameter"
+      },
+      {
+        "id": "externalParam",
+        "description": "External endpoint parameter"
+      },
+      {
+        "id": "unsupportedOperation",
+        "description": "Unsupported session or body operation"
+      },
+      {
+        "id": "blockedMode",
+        "description": "Blocked generated method mode"
+      },
+      {
+        "id": "explicitOverride",
+        "description": "Explicit variant override"
+      },
+      {
+        "id": "methodState",
+        "description": "Method-state metadata present"
+      }
+    ],
+    "configurationDefaults": {
+      "editor.semanticHighlighting.enabled": true
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit --project tsconfig.json && tsc --noEmit --project tsconfig.test.json",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "node e2e/run.mjs",
+    "clean:dist": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean:dist && npm run typecheck && esbuild src/extension.ts src/serverLauncher.ts --bundle --platform=node --format=cjs --target=node24 --external:vscode --minify --outdir=dist",
+    "bundle:server": "node scripts/bundle-server.mjs",
+    "package:vsix": "vsce package --out dist/stackemic-vscode.vsix",
+    "vscode:prepublish": "npm run build && npm run bundle:server"
+  },
+  "files": [
+    "dist/*.js",
+    "server/wheelhouse",
+    "media/icon.png",
+    "media/stackemic.svg",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "package.json"
+  ],
+  "dependencies": {
+    "vscode-languageclient": "11.0.0"
+  },
+  "overrides": {
+    "minimatch": "11.0.22"
+  },
+  "devDependencies": {
+    "@types/node": "25.9.9",
+    "@types/vscode": "1.116.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

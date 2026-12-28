@@ -1,0 +1,108 @@
+{
+  "base": "792ac11ec656f0c9dd986db50c2f0535e873bf3b",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "aa3f4a86cd75849e62bb10f6d1c9efb5487a428c",
+    "afb57a1fec381b8a0ee146f939c480887101ceb2"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    ".github/dependabot.yml": "sha256:439a9504170b65be4e64446c1c8d2b938fa6338e9ddc6750f4874fca3d95af4f",
+    ".github/workflows/benchmarks.yml": "sha256:7cc5ca4b4bcc6a4ec0b484eb43519d0e9759e69b705e5d109b0fd0d29d70bd34",
+    ".github/workflows/ci.yml": "sha256:289b1c98d93f8cc101b3fc31d5d7655ea30e1b5518a3252173e4c2a1a88fa8ac",
+    ".github/workflows/codeql.yml": "sha256:da3645b24541c6d211909d96565a38bfb88fce4b092567a870d561f0e64b5fcf",
+    ".github/workflows/dependency-governance.yml": "sha256:0ef800426be659f7ea98817257b8841d568e29565d332560e8be2ff7339be24d",
+    ".github/workflows/router-openapi.yml": "sha256:a6e5e7d5c912859ffd39b312acf309cf7187076ffdae8a359d8977d5710e59fd",
+    ".github/workflows/warnings.yml": "sha256:f9bd7798d030bbb67a7d7c5d0fec0c5eddf8da67abb640eeb3bb77ff431a2fee",
+    "packages/stackemic/tests/unit/test_ci_auth_contract.py": "sha256:53d4d065726082a82c5be7cd7a4402b2314388b4a8e9915c04b8cd07b2a917e8",
+    "packages/stackemic/tests/unit/test_ci_load_contract.py": "sha256:f31dde915f1cf06478416391f6cf6194eb031742d0246b0b089f16fee7d0d2f7",
+    "packages/stackemic/tests/unit/test_dependency_manifest_contract.py": "sha256:2c7032592703545b554ccae674d9233d2e6f7df6c04927a22de2d2ff819f7fe9",
+    "packages/stackemic/tests/unit/test_docs_workflow_contract.py": "sha256:d4ea55684f51c2f119a8707d2a60453128fb4765aed4b0b53b0741ec43090eba",
+    "packages/stackemic/tests/unit/test_python_test_tree_contract.py": "sha256:ede7d10dc0d60f7350d85922126fa497e1f1d16994c28bb3548ee0c576e1bcee",
+    "packages/stackemic/tests/unit/test_release_workflow_contract.py": "sha256:b83971992fef8c1f9ee9f3df9d0666b9f4ac34843b601ade74a131c00b8ff64b",
+    "packages/stackemic/tests/unit/test_repository_contracts.py": "sha256:a9051b214744ff0e3ab7fb4fd60bea1865735a4031a0646b784bdfdccaa49af0",
+    "packages/stackemic/tests/unit/test_workflow_contracts.py": "sha256:51665b20821335f27d61cffe2aac588a209f4bedf6395f0e88082e59a51e3abd",
+    "packages/stackemic/tests/unit/test_workflow_hardening_contract.py": "sha256:7db2c51f877b9db08c288bbfa920e65970f13f987e81e4a566177b1022cb1e73",
+    "packages/stackemic/tests/unit/test_workflow_python_install_contract.py": "sha256:408b5d68d066933b37ab13e15d062a1e9ee3eef9f95ef096127598de65e11842"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "aa3f4a86cd75849e62bb10f6d1c9efb5487a428c",
+        "afb57a1fec381b8a0ee146f939c480887101ceb2"
+      ],
+      "commits": [
+        "aa3f4a86",
+        "afb57a1f"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-pull-requests-run-one-short-ci-job.mdx"
+      ],
+      "sources": [
+        ".github/dependabot.yml",
+        ".github/workflows/benchmarks.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/codeql.yml",
+        ".github/workflows/dependency-governance.yml",
+        ".github/workflows/router-openapi.yml",
+        ".github/workflows/warnings.yml",
+        "packages/stackemic/tests/unit/test_ci_auth_contract.py",
+        "packages/stackemic/tests/unit/test_ci_load_contract.py",
+        "packages/stackemic/tests/unit/test_dependency_manifest_contract.py",
+        "packages/stackemic/tests/unit/test_docs_workflow_contract.py",
+        "packages/stackemic/tests/unit/test_python_test_tree_contract.py",
+        "packages/stackemic/tests/unit/test_release_workflow_contract.py",
+        "packages/stackemic/tests/unit/test_repository_contracts.py",
+        "packages/stackemic/tests/unit/test_workflow_contracts.py",
+        "packages/stackemic/tests/unit/test_workflow_hardening_contract.py",
+        "packages/stackemic/tests/unit/test_workflow_python_install_contract.py"
+      ],
+      "title": "Short automatic CI, full validation on a release tag"
+    }
+  ],
+  "head": "05abe178182d41bb042067b4f91aca556ab24b13",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:1658ccd81e791dcc9ec6f68672c550a30d0e3b0a8358cffdda78d64b654d1f35",
+    "patch:30ea0de5683335f0bddb8b7dcd00b8fd5b5c37d37afca8b43a70f0ae7315ee11",
+    "patch:65857faab48778708d8e1dea9b5ec4320948fe1dffb2aa094ad2989a2f8b6d04"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

@@ -1,0 +1,19 @@
+---
+title: "The editor accepts every documented class-level setting of a model"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-23
+run: "53947109"
+group: "g2"
+templates:
+  - "user/06-capabilities/14-editor-diagnostics"
+sources:
+  - "packages/stackemic/src/stackemic/tooling/analysis/completions.py"
+  - "packages/stackemic/src/stackemic/tooling/analysis/rules_model.py"
+  - "packages/stackemic/tests/unit/test_analysis_model_rules.py"
+commits:
+  - "c0945a69"
+---
+The editor reported settings such as `__auth__`, `__resilience__`, `__network__`, and `__embedded__` as unknown. It now accepts and completes each setting that Stackemic reads from a model.

@@ -1,0 +1,38 @@
+[package]
+name = "stackemic-iroh-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MPL-2.0"
+publish = false
+description = "Iroh in the browser for the Stackemic TypeScript light member"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+iroh = { version = "1.2", default-features = false, features = ["tls-ring"] }
+tokio = { version = "1", default-features = false, features = ["sync"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+getrandom = { version = "0.3", features = ["wasm_js"] }
+
+[package.metadata.wasm-pack.profile.release]
+# Rust enables these WebAssembly features by default; wasm-opt must accept them.
+wasm-opt = [
+    "-Os",
+    "--enable-bulk-memory",
+    "--enable-mutable-globals",
+    "--enable-nontrapping-float-to-int",
+    "--enable-reference-types",
+    "--enable-sign-ext",
+    "--enable-multivalue",
+]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

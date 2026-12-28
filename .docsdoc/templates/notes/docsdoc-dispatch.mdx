@@ -1,0 +1,15 @@
+---
+paths:
+- ./.docsdoc
+- ./tools
+tags:
+- documentation
+- workflow
+date_added: "2026-09-30"
+---
+
+# Dispatch after documentation changes
+
+Dispatch is mandatory after every documentation-template change. Regenerate all configured outputs, including local Markdown, Website MDX, codebase guidance, and skills. A project-only dispatch does not update the configured Website destination.
+
+Report failed example checks separately; do not silently withhold dispatch because an example exposes a runtime defect. Dispatch does not establish that examples pass, that the Website was visually reviewed, or that a deployment occurred. Preserve unmanaged changes and report any dispatch failure.

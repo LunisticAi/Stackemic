@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "designSystemVersion": "1.0.0",
+  "sourceCommit": "7a2567b69da6b9bc3550bdcef4bfc016169d5c34",
+  "targetProfile": "stackemic",
+  "outputProfile": "setup-terminal",
+  "artifacts": [
+    "terminalTheme"
+  ],
+  "brand": "stackemic",
+  "files": {
+    "README.md": "fd4ff02fdea1c18b4fbe2db529ad5ece2d97f81559c100c149aac556f831f94b",
+    "__init__.py": "86d7ac960ae33757f12c784214878c28a0ada01723208052d0447dd10ea2349b"
+  },
+  "requiredPackages": {}
+}

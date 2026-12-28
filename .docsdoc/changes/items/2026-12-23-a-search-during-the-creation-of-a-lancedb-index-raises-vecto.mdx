@@ -1,0 +1,18 @@
+---
+title: "A search during the creation of a LanceDB index raises VectorIndexNotFoundError"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-23
+run: "53947109"
+group: "g1"
+templates:
+  - "user/08-adapters/07-lancedb"
+sources:
+  - "packages/adapters/lancedb/src/backend.py"
+  - "packages/adapters/lancedb/tests/test_lancedb_concurrency.py"
+commits:
+  - "d01aa0ab"
+---
+A search that ran in the few milliseconds while LanceDB created a table failed with a plain ValueError, so the first search after the first write could answer 500. Searches, scans, and index information now raise VectorIndexNotFoundError in that window, as for any missing index. A damaged table keeps its own error.

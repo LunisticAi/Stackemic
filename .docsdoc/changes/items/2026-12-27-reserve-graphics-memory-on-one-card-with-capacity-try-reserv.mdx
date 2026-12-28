@@ -1,0 +1,15 @@
+---
+title: "Reserve graphics memory on one card with capacity.try_reserve"
+category: added
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+`self.network.capacity.try_reserve(gpu_memory_bytes=...)` reserves room on one graphics card, or gives the reason of a refusal and the largest free amount. The memory counts as used from the reservation until a reading after `loaded()`, so two models that load at the same time cannot take the same memory. It also works on a node without a queue and on a node that has not joined a network.

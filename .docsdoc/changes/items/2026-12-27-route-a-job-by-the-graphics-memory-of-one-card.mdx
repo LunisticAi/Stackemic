@@ -1,0 +1,15 @@
+---
+title: "Route a job by the graphics memory of one card"
+category: added
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+A job with `requirements={"gpu_memory_bytes": ...}` goes only to a node with one card that has this memory free. `self.job.card_id` names the card, and `self.job.loaded()` tells that the memory is in use. `NodeView.resources.cards` shows the NVIDIA and Apple silicon cards of each node.

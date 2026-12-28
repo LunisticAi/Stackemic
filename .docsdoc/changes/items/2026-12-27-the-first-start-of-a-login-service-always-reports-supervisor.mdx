@@ -1,0 +1,15 @@
+---
+title: "The first start of a login service always reports `supervisor_autostart`"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+When the application started slowly, `stackemic runtime service install` could report this start as `supervisor_request` to the start hooks.

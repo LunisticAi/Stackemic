@@ -1,0 +1,27 @@
+---
+description: Public guide for one first-party Stackemic extension package.
+sections:
+  - id: purpose
+    title: Purpose and ownership
+  - id: install
+    title: Install
+  - id: configure
+    title: Configure
+  - id: verify
+    title: Verify
+  - id: limits
+    title: Limits and failure behavior
+---
+
+Each package has one owning template whose first `paths` entry is its exact
+`packages/plugins/<name>` or `packages/adapters/<name>` directory. Describe the
+public contract of that package, not an entire SDK or a second runtime.
+
+Keep the five anchored sections in order. Under Configure, give the concrete
+public registration form and explain required inputs; under Verify, show an
+observable result and a check. Describe unavailable dependencies, lifecycle,
+security, and failure behavior where relevant. Link shared rules rather than
+copying them. The installed distribution's profile decides whether the package
+is a transport adapter, vector provider, browser integration, or plugin; do
+not infer this from the folder name. Keep complete, grammatical prose and
+examples. Anchors validate structure and do not appear in published headings.

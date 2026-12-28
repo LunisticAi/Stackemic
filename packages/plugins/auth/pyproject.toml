@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-auth"
+version = "0.3.0"
+description = "Authentication plugin for Stackemic applications"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading :: 1 - Unstable",
+  "Topic :: Security",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+keywords = ["stackemic", "auth", "jwt", "plugin"]
+dependencies = [
+  "stackemic-core>=0.3,<0.4",
+  "PyJWT>=2.15.1,<3",
+  "bcrypt>=5.0.0,<6",
+  "anyio>=4.16.0,<5",
+]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[project.entry-points."stackemic.plugins"]
+auth = "stackemic.plugins.auth:Auth"
+
+[tool.setuptools]
+packages = [
+    "stackemic.plugins.auth",
+    "stackemic.plugins.auth.providers",
+]
+
+[tool.setuptools.package-dir]
+"stackemic.plugins.auth" = "src"
+
+[tool.setuptools.package-data]
+"stackemic.plugins.auth" = ["py.typed"]

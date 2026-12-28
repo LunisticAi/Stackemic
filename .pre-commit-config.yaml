@@ -1,0 +1,31 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.5
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: local
+    hooks:
+      - id: check-mypy-policy
+        name: check mypy policy
+        entry: python tools/check_mypy_policy.py
+        language: python
+        pass_filenames: false
+      - id: check-repository-tree
+        name: check that the commit adds only product files
+        entry: python tools/check_repository_tree.py --staged
+        language: python
+        pass_filenames: false
+        always_run: true
+      - id: check-documentation
+        name: check documentation
+        entry: python tools/check_documentation.py
+        language: python
+        pass_filenames: false

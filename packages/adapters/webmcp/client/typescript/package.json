@@ -1,0 +1,56 @@
+{
+  "name": "@stackemic/webmcp",
+  "version": "0.3.0",
+  "description": "WebMCP client-surface plugin for Stackemic",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "dev": "tsup src/index.ts --format esm --dts --clean --watch",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": ["stackemic", "webmcp", "client", "plugin"],
+  "author": "Stackemic Team",
+  "license": "MPL-2.0",
+  "peerDependencies": {
+    "@stackemic/typescript": "0.3.0"
+  },
+  "devDependencies": {
+    "@stackemic/typescript": "file:../../../../clients/typescript",
+    "@types/node": "25.9.9",
+    "tsup": "9.0.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  },
+  "engines": {
+    "node": ">=24.18 <25",
+    "npm": ">=11.5.1 <12"
+  },
+  "private": false,
+  "stackemic": {
+    "ownerId": "webmcp",
+    "artifactVersion": 3
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LunisticAi/Stackemic.git",
+    "directory": "packages/adapters/webmcp/client/typescript"
+  },
+  "homepage": "https://github.com/LunisticAi/Stackemic",
+  "bugs": {
+    "url": "https://github.com/LunisticAi/Stackemic/issues"
+  }
+}

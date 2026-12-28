@@ -1,0 +1,91 @@
+{
+  "base": "688061bddac193801d4af28cc063be454db965d2",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "8e42ae273c45657451a4feed82614fd9fd273682"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/stackemic/src/stackemic/core/factories/refreshable.py": "sha256:fbbe41ba362999e77fac3081573c62cce2bca647c6cf99c702d427d9d57d8897",
+    "packages/stackemic/src/stackemic/core/schema/model_graph.py": "sha256:32b407f7b66312b64277d1e7f68f4cc7453e0927adbe08cff2643fc6da5f7264",
+    "packages/stackemic/tests/unit/test_factory_refresh_declaration.py": "sha256:afa44183d2dd24614615a7393743b39b2282b3d8fe328a79f266f29a02b99c11",
+    "packages/stackemic/tests/unit/test_schema_bootstrap.py": "sha256:d08fc7237137e01af5efc92b63611c291a0cd43feaa86c94f0e9d3a99f73a68e"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "8e42ae273c45657451a4feed82614fd9fd273682"
+      ],
+      "commits": [
+        "8e42ae27"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-autogenerate-proposes-no-sql-table-for-a-generated-vector-cl.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/core/factories/refreshable.py",
+        "packages/stackemic/src/stackemic/core/schema/model_graph.py",
+        "packages/stackemic/tests/unit/test_factory_refresh_declaration.py",
+        "packages/stackemic/tests/unit/test_schema_bootstrap.py"
+      ],
+      "title": "Generated vector classes are not SQL tables"
+    }
+  ],
+  "head": "8e42ae273c45657451a4feed82614fd9fd273682",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:451a7b84a40ed2f204e6d05b528b7fd106f3011aa5726482841cf6fefa5c45d1"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/04-request-pipeline": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/01-models-and-fields": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/04-request-contracts": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "updated",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/02-model-metadata": "unaffected",
+    "user/10-reference/07-request-coercion": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

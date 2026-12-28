@@ -1,0 +1,15 @@
+---
+title: "The editor shows the id type and advises a default for a text id"
+category: added
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/apps/vscode/package.json"
+commits: []
+---
+The hover of a model shows the type of an id that it inherits. A model that declares `id: str` without a default gets the information `STACKEMIC_ID_DEFAULT_RECOMMENDED`, because each new row must then set its id.

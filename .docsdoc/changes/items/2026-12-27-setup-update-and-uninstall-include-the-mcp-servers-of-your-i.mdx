@@ -1,0 +1,15 @@
+---
+title: "Setup, update, and uninstall include the MCP servers of your installed apps"
+category: added
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+`stackemic setup` asks which apps your agents get, with `--apps` and `--no-apps` for scripts. Update writes the local entries again and leaves the entries of `--url` as they are, and uninstall removes them. An installed app needs `stackemic tool upgrade APP` once.

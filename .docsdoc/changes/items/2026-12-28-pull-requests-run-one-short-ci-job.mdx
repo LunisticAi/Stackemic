@@ -1,0 +1,33 @@
+---
+title: "Pull requests run one short CI job"
+category: changed
+audience: developer
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "2623693e"
+group: "g1"
+templates: []
+sources:
+  - ".github/dependabot.yml"
+  - ".github/workflows/benchmarks.yml"
+  - ".github/workflows/ci.yml"
+  - ".github/workflows/codeql.yml"
+  - ".github/workflows/dependency-governance.yml"
+  - ".github/workflows/router-openapi.yml"
+  - ".github/workflows/warnings.yml"
+  - "packages/stackemic/tests/unit/test_ci_auth_contract.py"
+  - "packages/stackemic/tests/unit/test_ci_load_contract.py"
+  - "packages/stackemic/tests/unit/test_dependency_manifest_contract.py"
+  - "packages/stackemic/tests/unit/test_docs_workflow_contract.py"
+  - "packages/stackemic/tests/unit/test_python_test_tree_contract.py"
+  - "packages/stackemic/tests/unit/test_release_workflow_contract.py"
+  - "packages/stackemic/tests/unit/test_repository_contracts.py"
+  - "packages/stackemic/tests/unit/test_workflow_contracts.py"
+  - "packages/stackemic/tests/unit/test_workflow_hardening_contract.py"
+  - "packages/stackemic/tests/unit/test_workflow_python_install_contract.py"
+commits:
+  - "aa3f4a86"
+  - "afb57a1f"
+---
+A pull request or a push to `main` now runs lint, format, and type checks in one Linux job, plus the secret scan. The full test suite runs on a release tag, so run `make test` before you push. Dependabot opens grouped updates one time each month.

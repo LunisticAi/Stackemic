@@ -1,0 +1,28 @@
+# The local admin node of the distant end-to-end test (see ../test_network_distant_e2e.py).
+#
+# Unlike compose.yml, the network has internet access: the admin reaches the public relay in
+# STACKEMIC_E2E_RELAYS, and the remote node reaches it from another network through that relay
+# (or directly, when hole punching succeeds).
+
+services:
+  admin:
+    image: stackemic-e2e-node:local
+    build:
+      context: ../../../../../..
+      dockerfile: packages/adapters/iroh/tests/e2e/docker/Dockerfile
+    restart: "no"
+    environment:
+      STACKEMIC_E2E_NAME: admin
+      STACKEMIC_E2E_ROLES: admin,client
+      STACKEMIC_E2E_ADMIN: "1"
+      STACKEMIC_E2E_ROUTE: distant
+      STACKEMIC_E2E_RELAYS: ${STACKEMIC_E2E_RELAYS:?set STACKEMIC_E2E_RELAYS to the public relay URL}
+      STACKEMIC_E2E_RETENTION: "60"
+    volumes: [admin_data:/data]
+    networks: [wan]
+
+networks:
+  wan: {}
+
+volumes:
+  admin_data:

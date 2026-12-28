@@ -1,0 +1,27 @@
+---
+title: "A WebSocket handler can refuse a client with a normal error"
+category: changed
+audience: user
+breaking: true
+breaking_reason: "On Starlette and FastAPI, a leave now raises `stackemic.websocket.WebSocketDisconnect`, not the Starlette class."
+migration: "Import `WebSocketDisconnect` from `stackemic.websocket` where you catch it, or put the cleanup in `finally`."
+version: "unreleased"
+date: 2026-12-28
+run: "73cc55ff"
+group: "g3"
+templates: []
+sources:
+  - "packages/adapters/starlette/src/runtime/websocket.py"
+  - "packages/adapters/starlette/tests/unit/test_websocket_bridge_regression.py"
+  - "packages/adapters/starlette/tests/unit/test_websocket_close_outcomes.py"
+  - "packages/clients/typescript/src/websocket.ts"
+  - "packages/clients/typescript/tests/websocket.test.ts"
+  - "packages/stackemic/src/stackemic/runtime/network/peer_websocket.py"
+  - "packages/stackemic/src/stackemic/runtime/serve/execution/websocket.py"
+  - "packages/stackemic/src/stackemic/websocket/connection.py"
+  - "packages/stackemic/tests/unit/test_peer_websocket_transport.py"
+  - "packages/stackemic/tests/unit/test_websocket.py"
+commits:
+  - "6546c46b"
+---
+An error with a status from 400 to 499 closes the socket with `4000 + status` and the error code as reason, for example `4404` and `not_found`; the browser client exposes it as `closeReason`. A client that leaves no longer logs an error. `iter_json` now raises on invalid JSON.

@@ -1,0 +1,171 @@
+{
+  "base": "a5dfe52322c670e71a5e37fd4ad2fea0964a03bf",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "7bc092c227c3e3f911b8fc4ed2044e32b85cbebf",
+    "c0945a695b6a7cf13675a7ecefdfab2b2af6b780",
+    "d01aa0ab22aae790fc41b2baf1dc86098e35a46c"
+  ],
+  "date": "2026-12-23",
+  "described": {
+    "examples/README.md": "sha256:9a4bdce4e143e66a6b6b66371bf01505fff1a4b666c15e0c46b35e6526311d7f",
+    "examples/constellation_direct_access.py": "sha256:d678e22486549293bb76977dae474747d822cff37e77fdd89442d768fe89b758",
+    "examples/constellation_showcase.py": "sha256:747e846cad90dc3f72c6cc6a864496e041652d4caf76783b56839d5b02f0a80d",
+    "examples/embedded_columns_lancedb.py": "sha256:bd47ecf96daaf9f2708777b6d75311313f253c20d9e7f48ea571f45e4b24f5de",
+    "examples/mcp_cli_entrypoints/README.md": "sha256:019dfe66183646629ac8fad433951349f06277861158c552e9b4777a8c6c211e",
+    "examples/project_tracker/README.md": "sha256:8f3801b728ef9bc2bac57e4631645f99461013217ea566f159870dfbda1f8707",
+    "examples/quickstart.py": "sha256:533056ce4b8ecf7ed2a7d8e26a058b1321cc34fec7b4821b6b56d2a2dbc8d842",
+    "examples/session_collections.py": "sha256:d64791375323e8deb8920319a7b3c6419569ecab4e45ab2846046d16d0ada22d",
+    "examples/vector_search_lancedb.py": "sha256:6d7de7637bb5a4fdaa7375d370e662e643853549c061dca2f2a623d76594f9ce",
+    "packages/adapters/lancedb/src/backend.py": "sha256:231ef2b8f5c6b2d50eba1738022e7c8a45187144288569e836cb851cb1496c4f",
+    "packages/adapters/lancedb/tests/test_lancedb_concurrency.py": "sha256:5e3a2a0dd3ea7b6b91806b4350a49eb12ba8ec62f923330bab7aecdba72eaf43",
+    "packages/adapters/starlette/tests/test_vectors_lancedb_routes.py": "sha256:656117f3f2efa433a54f9974f55b023329620d9029833037b9ca580721c240f6",
+    "packages/stackemic/src/stackemic/tooling/analysis/completions.py": "sha256:d87b88c607d46a6ae1430275d55d7bf8bbec8c6203b8193e93c55fa4951047ae",
+    "packages/stackemic/src/stackemic/tooling/analysis/rules_model.py": "sha256:209669225ab697a39c005f798319ecf5f1d18516010241f1da8858a87ac523e7",
+    "packages/stackemic/tests/integration/test_examples_smoke.py": "sha256:1f64f431b70f98ba1fe623df3ab0345ac74a462dc96dbc05f234527b496dcf47",
+    "packages/stackemic/tests/integration/test_vectors_lancedb.py": "sha256:d702424f9824dd7e4e73cd7f33c1667f2f7cbee9ff016df682aa257ea7855044",
+    "packages/stackemic/tests/unit/test_analysis_model_rules.py": "sha256:a7d13c9fd1460a68f53f41ae351c38f47c54b06c673aedae0f35cae1a707bea4",
+    "packages/stackemic/tests/unit/test_docs_contract.py": "sha256:c32770fff1a56d6ab669e635910e3c9fe381c76fed8b0308b9fcf1fa9b89e3ac",
+    "packages/stackemic/tests/unit/test_docs_workflow_contract.py": "sha256:525b963652f70c34b508b4a785bfabd3eddd13511897481f5a7691a56a99eee7",
+    "tools/check_documentation.py": "sha256:5651e07b5325502cdab5cc09d9c560487c990a8c20294bb3d0924654d7033ebf"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "d01aa0ab22aae790fc41b2baf1dc86098e35a46c"
+      ],
+      "commits": [
+        "d01aa0ab"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-23-a-search-during-the-creation-of-a-lancedb-index-raises-vecto.mdx"
+      ],
+      "sources": [
+        "packages/adapters/lancedb/src/backend.py",
+        "packages/adapters/lancedb/tests/test_lancedb_concurrency.py"
+      ],
+      "title": "fix(lancedb): report an index that is still being created as not found"
+    },
+    {
+      "commit_shas": [
+        "c0945a695b6a7cf13675a7ecefdfab2b2af6b780"
+      ],
+      "commits": [
+        "c0945a69"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-23-the-editor-accepts-every-documented-class-level-setting-of-a.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/tooling/analysis/completions.py",
+        "packages/stackemic/src/stackemic/tooling/analysis/rules_model.py",
+        "packages/stackemic/tests/unit/test_analysis_model_rules.py"
+      ],
+      "title": "fix(analysis): recognize every class-level setting of a model"
+    },
+    {
+      "commit_shas": [
+        "7bc092c227c3e3f911b8fc4ed2044e32b85cbebf"
+      ],
+      "commits": [
+        "7bc092c2"
+      ],
+      "id": "g3",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-23-each-single-file-example-uses-its-feature-and-prints-the-res.mdx"
+      ],
+      "sources": [
+        "examples/README.md",
+        "examples/constellation_direct_access.py",
+        "examples/constellation_showcase.py",
+        "examples/embedded_columns_lancedb.py",
+        "examples/mcp_cli_entrypoints/README.md",
+        "examples/project_tracker/README.md",
+        "examples/quickstart.py",
+        "examples/session_collections.py",
+        "examples/vector_search_lancedb.py",
+        "packages/adapters/starlette/tests/test_vectors_lancedb_routes.py",
+        "packages/stackemic/tests/integration/test_examples_smoke.py",
+        "packages/stackemic/tests/integration/test_vectors_lancedb.py",
+        "packages/stackemic/tests/unit/test_docs_contract.py",
+        "packages/stackemic/tests/unit/test_docs_workflow_contract.py",
+        "tools/check_documentation.py"
+      ],
+      "title": "docs(examples): show each feature in use and check the printed result"
+    }
+  ],
+  "head": "7bc092c227c3e3f911b8fc4ed2044e32b85cbebf",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:2c98c5dc67d200ac64e423e47fa0f1504611eef2722857fdc4ec038407955cad",
+    "patch:6203f77388209c29a98896efca02ec75a45f419bb5fb491f74e8efd4d23c8a12",
+    "patch:6630e04edcd6db05493d34e31e52da7158192586ce0c3818cc7fbe0f9be34e12"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/docsdoc-dispatch": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/01-first-app": "unaffected",
+    "user/02-tutorial/03-cli": "unaffected",
+    "user/02-tutorial/04-mcp": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/06-task-comments": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/02-tutorial/08-reporting-orbit": "unaffected",
+    "user/02-tutorial/09-plugins": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/04-vectors": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-editor-diagnostics": "updated",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/01-starlette": "unaffected",
+    "user/08-adapters/03-fastmcp": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/07-lancedb": "updated",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

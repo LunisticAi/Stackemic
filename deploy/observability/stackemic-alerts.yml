@@ -1,0 +1,52 @@
+groups:
+  - name: stackemic-slos
+    rules:
+      - alert: StackemicAvailabilityBurn
+        expr: 1 - ((sum(rate(stackemic_stackemic_server_errors_total[5m])) or vector(0)) / clamp_min(sum(rate(stackemic_stackemic_requests_total[5m])), 0.000000001)) < 0.999
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: Stackemic availability is below 99.9%
+      - alert: StackemicErrorBudgetBurn
+        expr: (sum(rate(stackemic_stackemic_server_errors_total[5m])) or vector(0)) / clamp_min(sum(rate(stackemic_stackemic_requests_total[5m])), 0.000000001) > 0.01
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: Stackemic error budget is burning rapidly
+      - alert: StackemicLatencySLO
+        expr: histogram_quantile(0.95, sum by (le) (rate(stackemic_stackemic_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Stackemic p95 request latency exceeds 500 ms
+      - alert: StackemicReadinessFailure
+        expr: ((sum(rate(stackemic_stackemic_readiness_successes_total[5m])) or vector(0)) / clamp_min(sum(rate(stackemic_stackemic_readiness_checks_total[5m])), 0.000000001) < 0.9999) and ((sum(rate(stackemic_stackemic_readiness_checks_total[5m])) or vector(0)) > 0)
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: Stackemic readiness checks are failing
+      - alert: StackemicTelemetryCollectorDown
+        expr: up{job="stackemic"} == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: Stackemic telemetry collector is unavailable
+      - alert: StackemicLocalBackupTooOld
+        expr: stackemic_backup_age_seconds{location="local"} > 780 or absent(stackemic_backup_age_seconds{location="local"})
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: Latest verified local backup is older than 13 minutes
+      - alert: StackemicOffhostBackupTooOld
+        expr: stackemic_backup_age_seconds{location="offhost"} > 780 or absent(stackemic_backup_age_seconds{location="offhost"})
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: Latest verified off-host backup is older than 13 minutes

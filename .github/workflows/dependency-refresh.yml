@@ -1,0 +1,167 @@
+name: Dependency Refresh
+
+on:
+  schedule:
+    - cron: "0 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-lockfiles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - name: Setup Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+
+      - name: Install supported npm
+        run: npm install --global --ignore-scripts npm@11.5.1
+
+      - name: Install pinned uv
+        run: python -m pip install "uv==0.8.13"
+
+      - name: Assert Git credentials are absent
+        run: |
+          set -euo pipefail
+          test -z "$(git config --local --get-all http.https://github.com/.extraheader || true)"
+          test -z "$(git config --global --get-all http.https://github.com/.extraheader || true)"
+
+      - name: Refresh Python lockfile
+        run: uv lock --upgrade
+
+      - name: Refresh TS client lockfile
+        run: npm install --package-lock-only --ignore-scripts --prefix packages/clients/typescript
+
+      - name: Refresh WebMCP client lockfile
+        run: npm install --package-lock-only --ignore-scripts --prefix packages/adapters/webmcp/client/typescript
+
+      - name: Refresh TanStack client lockfile
+        run: npm install --package-lock-only --ignore-scripts --prefix packages/clients/plugins/tanstack
+
+      - name: Refresh DevTools lockfile
+        run: npm install --package-lock-only --ignore-scripts --prefix packages/apps/devtools
+
+      - name: Refresh VS Code extension lockfile
+        run: npm install --package-lock-only --ignore-scripts --prefix packages/apps/vscode
+
+      - name: Refresh minimal frontend lockfile
+        run: npm install --package-lock-only --ignore-scripts --prefix examples/minimal_app/frontend
+
+      - name: Upload only refreshed lockfiles
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: refreshed-lockfiles
+          path: |
+            uv.lock
+            packages/clients/typescript/package-lock.json
+            packages/adapters/webmcp/client/typescript/package-lock.json
+            packages/clients/plugins/tanstack/package-lock.json
+            packages/apps/devtools/package-lock.json
+            packages/apps/vscode/package-lock.json
+            examples/minimal_app/frontend/package-lock.json
+          if-no-files-found: error
+          retention-days: 1
+
+  open-refresh-pr:
+    needs: refresh-lockfiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Download refreshed lockfiles
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: refreshed-lockfiles
+          path: refreshed-lockfiles
+
+      - name: Reject unexpected changed paths
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          expected = {
+              "uv.lock",
+              "packages/clients/typescript/package-lock.json",
+              "packages/adapters/webmcp/client/typescript/package-lock.json",
+              "packages/clients/plugins/tanstack/package-lock.json",
+              "packages/apps/devtools/package-lock.json",
+              "packages/apps/vscode/package-lock.json",
+              "examples/minimal_app/frontend/package-lock.json",
+          }
+          artifact_root = Path("refreshed-lockfiles")
+          actual = {
+              path.relative_to(artifact_root).as_posix()
+              for path in artifact_root.rglob("*")
+              if path.is_file()
+          }
+          if actual != expected:
+              raise SystemExit(
+                  f"refreshed lockfile artifact paths differ: expected={sorted(expected)!r} "
+                  f"actual={sorted(actual)!r}"
+              )
+          for relative in sorted(expected):
+              source = artifact_root / relative
+              if source.is_symlink():
+                  raise SystemExit(f"refusing symlinked lockfile artifact: {relative}")
+              destination = Path(relative)
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(source, destination)
+          changed = {
+              line
+              for line in subprocess.check_output(
+                  ["git", "diff", "--name-only"], text=True
+              ).splitlines()
+              if line
+          }
+          if not changed <= expected:
+              raise SystemExit(f"unexpected changed paths: {sorted(changed - expected)!r}")
+          PY
+
+      - name: Open refresh PR
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          token: ${{ secrets.DEPENDENCY_REFRESH_TOKEN }}
+          branch: chore/dependency-refresh
+          title: "chore(deps): refresh lockfiles"
+          commit-message: "chore(deps): refresh lockfiles"
+          body: |
+            Automated lockfile refresh.
+
+            This PR must pass dependency-governance workflow before merge.
+          delete-branch: true
+          add-paths: |
+            uv.lock
+            packages/clients/typescript/package-lock.json
+            packages/adapters/webmcp/client/typescript/package-lock.json
+            packages/clients/plugins/tanstack/package-lock.json
+            packages/apps/devtools/package-lock.json
+            packages/apps/vscode/package-lock.json
+            examples/minimal_app/frontend/package-lock.json

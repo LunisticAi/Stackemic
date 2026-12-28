@@ -1,0 +1,64 @@
+{
+  "base": "688061bddac193801d4af28cc063be454db965d2",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "150a88682c2191897d1e7b37b953bbcf95a57ed2"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/stackemic/tests/unit/test_docs_topology.py": "sha256:347c9fb03906aa9cc61cf6ce5dc3aeee65ddda465398320d843be0e482dcaeae"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "150a88682c2191897d1e7b37b953bbcf95a57ed2"
+      ],
+      "commits": [
+        "150a8868"
+      ],
+      "id": "g1",
+      "internal_reason": "A docs test refuses template components that the Website does not render; the two callouts that broke the Website build are written as notes, with the same text.",
+      "items": [],
+      "sources": [
+        "packages/stackemic/tests/unit/test_docs_topology.py"
+      ],
+      "title": "fix(docs): write the two callouts as notes, because the Website has no Callout component"
+    }
+  ],
+  "head": "150a88682c2191897d1e7b37b953bbcf95a57ed2",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:b3d3688d2d417a5398a65fa71f1b5cb49d9c77031326366b0a70df19aece665f",
+    "patch:de597b21c91ef6d1281fe61e7f530ac47bbb3b43d42c498e52d65c62e80c7f1d",
+    "patch:e13e3189ff63c0fe671e376612d93ca758a69c5be73fb97b0c3cc32d276f525c"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

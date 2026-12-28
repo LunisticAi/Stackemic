@@ -1,0 +1,94 @@
+{
+  "base": "c7a45b1aef8eccb296a7bf0ce737e0de8ef703d1",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "c20e0da5ca7c651760b1d9545e702d0b2dcbbe37",
+    "f97938480e848025a1283b9807e847badc5d2525"
+  ],
+  "date": "2026-12-27",
+  "described": {
+    ".github/workflows/dependency-refresh.yml": "sha256:c081f571066db40805f464ad8bfaadf913228ab18f96ab27b0493ea2d929f43b",
+    ".github/workflows/release-please.yml": "deleted",
+    ".github/workflows/release.yml": "sha256:448ee894a7e53f0c9dffd62393b16528e394356c327e3ed75e122b722d8e62d4",
+    "packages/stackemic/tests/unit/test_dependency_refresh_workflow_contract.py": "sha256:dea3befac990ad9cb3c42456cac1548f8d713bfe013ba21f161f0e3eb02581c9",
+    "packages/stackemic/tests/unit/test_docs_topology.py": "sha256:58f4de2a9429cbdc51074115336e86edc47a9d5e046c9627fd4af5c3fe41f96e",
+    "packages/stackemic/tests/unit/test_relay_release.py": "sha256:914155472c0992873279106b9c29270dc5bbbe8bfea5fdd8373e9cb77d84991e",
+    "packages/stackemic/tests/unit/test_release_versions_contract.py": "sha256:8970ccb615c230c845705de317dfe8ddedc75317c6379fbf330be907e33b4fa7",
+    "packages/stackemic/tests/unit/test_release_workflow_contract.py": "sha256:82694c5901d055dcfd41d83af5fc13a9f0780d171fcfb4d37c167d66d9f69214",
+    "tools/check_release_versions.py": "sha256:5d12284f5a18986c58b45d472925ea62c1ad29c6fe6289c7cb3930f397d28859",
+    "tools/check_repository_tree.py": "sha256:ce3ece2058f0479eeffe2ecb83fdad09d3a4dfa8a13d517bf5d654ea271031b6",
+    "tools/sync_release_versions.py": "sha256:fcdbbb2d66eeb342e374ae0edc41ac09ee8b1065803049032b270e79c6d47585"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "c20e0da5ca7c651760b1d9545e702d0b2dcbbe37",
+        "f97938480e848025a1283b9807e847badc5d2525"
+      ],
+      "commits": [
+        "c20e0da5",
+        "f9793848"
+      ],
+      "id": "g1",
+      "internal_reason": "Release tooling of the repository: DocsDoc sets the version and the changelog, and release-please is removed. The releasing page is updated in the same commits.",
+      "items": [],
+      "sources": [
+        ".github/workflows/dependency-refresh.yml",
+        ".github/workflows/release-please.yml",
+        ".github/workflows/release.yml",
+        "packages/stackemic/tests/unit/test_dependency_refresh_workflow_contract.py",
+        "packages/stackemic/tests/unit/test_docs_topology.py",
+        "packages/stackemic/tests/unit/test_relay_release.py",
+        "packages/stackemic/tests/unit/test_release_versions_contract.py",
+        "packages/stackemic/tests/unit/test_release_workflow_contract.py",
+        "tools/check_release_versions.py",
+        "tools/check_repository_tree.py",
+        "tools/sync_release_versions.py"
+      ],
+      "title": "Set the version of a release with docsdoc bump"
+    }
+  ],
+  "head": "f97938480e848025a1283b9807e847badc5d2525",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:32f6c035516c09b9fb7138f4638702686b346e6ea6116338e9c19ff6aeed8685",
+    "patch:3d470534695023c70b0dca39c67aea7d476a4fc7b176743f5c29b3ce47e27677"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/docsdoc-dispatch": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

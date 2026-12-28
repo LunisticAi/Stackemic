@@ -1,0 +1,56 @@
+# Deterministic JWT fixtures and the fixed container smoke-test bearer token.
+# Keep these entries fingerprint-specific: new findings in the same files must fail.
+8a6130d2a3889e2251199e8033854d63ac6eb6ae:.github/workflows/container-baseline.yml:curl-auth-header:36
+8a6130d2a3889e2251199e8033854d63ac6eb6ae:.github/workflows/container-baseline.yml:curl-auth-header:38
+8a6130d2a3889e2251199e8033854d63ac6eb6ae:.github/workflows/container-baseline.yml:curl-auth-header:52
+8a6130d2a3889e2251199e8033854d63ac6eb6ae:.github/workflows/container-baseline.yml:curl-auth-header:59
+8a6130d2a3889e2251199e8033854d63ac6eb6ae:.github/workflows/container-baseline.yml:curl-auth-header:66
+5e82a5d87469b3bf2a55430bc52b8dd87f9dc161:packages/stackemic/tests/unit/test_auth_jwt.py:generic-api-key:17
+5e82a5d87469b3bf2a55430bc52b8dd87f9dc161:packages/stackemic/tests/unit/test_auth_jwt.py:generic-api-key:175
+104f632accbae07bf1ce553459373912822c1de9:packages/stackemic/tests/unit/test_auth_jwt.py:generic-api-key:176
+eb8161a6ccc65abc59581bb604cac3dd2fc9e431:packages/stackemic/tests/unit/test_auth_jwt.py:generic-api-key:176
+5e82a5d87469b3bf2a55430bc52b8dd87f9dc161:packages/stackemic/tests/unit/test_auth_jwt.py:generic-api-key:207
+5e82a5d87469b3bf2a55430bc52b8dd87f9dc161:packages/stackemic/tests/unit/test_auth_jwt.py:generic-api-key:25
+5e82a5d87469b3bf2a55430bc52b8dd87f9dc161:packages/stackemic/tests/unit/test_auth_jwt.py:generic-api-key:55
+104f632accbae07bf1ce553459373912822c1de9:packages/stackemic/tests/unit/test_auth_jwt.py:generic-api-key:56
+eb8161a6ccc65abc59581bb604cac3dd2fc9e431:packages/stackemic/tests/unit/test_auth_jwt.py:generic-api-key:56
+c67837c9e7d831493624fa3d2e9b1a76db8d7c45:stackemic/tests/unit/test_auth_jwt.py:generic-api-key:18
+86e0e3dc5c94deebc1be8cdeccdad0b9f9e0216d:stackemic/tests/unit/test_auth_jwt.py:generic-api-key:207
+c67837c9e7d831493624fa3d2e9b1a76db8d7c45:stackemic/tests/unit/test_auth_jwt.py:generic-api-key:26
+4dd6c996257ba3235678dfb270588eb40695b919:tests/test_cache_update_bug.py:generic-api-key:207
+
+# SHA-256 values in the reviewed Python format baseline are not credentials.
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:2
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:32
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:35
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:96
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:105
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:107
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:111
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:113
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:254
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:255
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:329
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:340
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:388
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:403
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:404
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:468
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:469
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:511
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:523
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:524
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:525
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:526
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:553
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:583
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:639
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:656
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:689
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:718
+fbc4ce2809adce9fdcde8d50140bebe43462e6f0:tools/python-format-baseline.json:generic-api-key:750
+
+# Fixed container smoke-test bearer token after workflow line movement.
+75fa61410811dae35de8ef59e9d7d5ca3a25b70d:.github/workflows/container-baseline.yml:curl-auth-header:70
+75fa61410811dae35de8ef59e9d7d5ca3a25b70d:.github/workflows/container-baseline.yml:curl-auth-header:72
+75fa61410811dae35de8ef59e9d7d5ca3a25b70d:.github/workflows/container-baseline.yml:curl-auth-header:82

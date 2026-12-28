@@ -1,0 +1,133 @@
+{
+  "base": "a5dfe52322c670e71a5e37fd4ad2fea0964a03bf",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "06e9db8ac5020dfd14eb131595df52671d3c8d06",
+    "7240d09c0fa566de39159ce26a9b1f6491183eb9",
+    "9cca130507f7d368f1ac7ebe08dca19c6859d632",
+    "d34b13e664e102d7cb2e0de8ed8f6d4ad84182a1"
+  ],
+  "date": "2026-12-23",
+  "described": {
+    "examples/README.md": "sha256:77274a8350d6d8a7817c4cc7772d8401295e61157dcc49c61e9b6371e2a178c9",
+    "examples/constellation_direct_access.py": "sha256:c5a5b31fef5677cbf3a0211635bb696a0672e3b6a60c5e11d020944ff3a53f4e",
+    "examples/constellation_showcase.py": "sha256:2849bc93756d16d41e9a78ff388f9ce883829a3defd871a95a0ee0d9150d2a1c",
+    "packages/plugins/README.md": "sha256:a6556c6ba99e030c437f22b4541f512f5852b233ace7cb812d6f05773175754f",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-app-architecture/SKILL.md": "sha256:4bb3185a96b63acbbe2f6ba8b8d4e7d4b3079c87664b2db46ffbb3d195c9600c",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-cli/SKILL.md": "sha256:decb95da554fd16acf25558a2dc817552eb1f863ded279e9d5678d22d66784f8",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-composition/SKILL.md": "sha256:e3aca5b7c0817ebb4b6c4b93868d67cf337109545779dec9163bff9397c0b2fb",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-dynamic-stacks/SKILL.md": "sha256:c380119ac3bc54ecff8f579721ee2a15681e5c6954a1040a20f791b150790fee",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-embeddings/SKILL.md": "sha256:9931ea7223d6165346978c9007b8e113eeb83665577721e9b103a176710122c6",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-extension-authoring/SKILL.md": "sha256:aaa46ba5503927becb8fbc3d4976d4c0ca3bbc253784ce1eab76e21ddd43d5be",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-integrations/SKILL.md": "sha256:0b9dea3dd17ec4327011cbb7179fb18f045bc767c236177c7a710783120f9dac",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-mcp/SKILL.md": "sha256:f0a5e04ec5cbb3102209f3ad59b11bf95dbe9563a52e71262799adf7f44a4fd1",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-production/SKILL.md": "sha256:a1b19017b9296d00cb926f5083eb89d2c0e98702bfee5002b631cc5e8be8cc79",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-schema-lifecycle/SKILL.md": "sha256:aa19bb59dd6fa8c0c7df7837a1901a8abfdbd51323b13f82d586b24b7b8f2a35",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic-vectors/SKILL.md": "sha256:a8bc1e95990734b67c03f9c6f4df756d5cd2ffaaf5b836df95e7ee7ae6b49fde",
+    "packages/stackemic/src/stackemic/tooling/skills/stackemic/SKILL.md": "sha256:cd52aacecdead247ee357f13c2885568363259110033edfc8850e78516f528f4",
+    "packages/stackemic/tests/integration/test_docs_learning_path.py": "sha256:c1a246fc024b3ab319bdce286f4f84b798836615998de4889af5bcf66b7ee1d4",
+    "packages/stackemic/tests/integration/test_examples_smoke.py": "sha256:de1681b03b8d3c1d7a1c512cb4c65d7726225fc996571a879b456b1f7bf937e1",
+    "packages/stackemic/tests/unit/test_docs_contract.py": "sha256:0e4a2e2357bf423eefe02fde70e413426fbe4d1abf05982323bd790c3d330292",
+    "packages/stackemic/tests/unit/test_docs_contracts.py": "sha256:57909806cc3a8572eadce644d73e709905e48e742dfc26496e04369487e6bd18",
+    "packages/stackemic/tests/unit/test_docs_topology.py": "sha256:75b391067768f51f1d5f6d26467bdd7034424eae618b43a976dcf4df3b52765c",
+    "packages/stackemic/tests/unit/test_graph_interface_documentation.py": "sha256:34a00cc4993e07f9df9528f688fe1d5932ac35cde1faedb183c811d1b33e6a95"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "06e9db8ac5020dfd14eb131595df52671d3c8d06",
+        "7240d09c0fa566de39159ce26a9b1f6491183eb9",
+        "d34b13e664e102d7cb2e0de8ed8f6d4ad84182a1"
+      ],
+      "commits": [
+        "06e9db8a",
+        "7240d09c",
+        "d34b13e6"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-23-the-documentation-shows-each-feature-in-a-short-program-that.mdx"
+      ],
+      "sources": [
+        "examples/README.md",
+        "examples/constellation_direct_access.py",
+        "examples/constellation_showcase.py",
+        "packages/plugins/README.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-app-architecture/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-cli/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-composition/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-dynamic-stacks/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-embeddings/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-extension-authoring/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-integrations/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-mcp/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-production/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-schema-lifecycle/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic-vectors/SKILL.md",
+        "packages/stackemic/src/stackemic/tooling/skills/stackemic/SKILL.md",
+        "packages/stackemic/tests/integration/test_examples_smoke.py"
+      ],
+      "title": "The documentation shows each feature in a short program that runs"
+    }
+  ],
+  "head": "06e9db8ac5020dfd14eb131595df52671d3c8d06",
+  "internal_commits": [
+    {
+      "commit": "9cca1305",
+      "commit_sha": "9cca130507f7d368f1ac7ebe08dca19c6859d632",
+      "reason": "The tests follow the rewritten pages."
+    }
+  ],
+  "patch_ids": [
+    "patch:74ba3ed3b052c6de1f27851d091eba2deae439e0b6f58febbdb3a4742a7367bb",
+    "patch:78b523dd241de9f4347f0d38ed49e968c452356630abc0cd9ea279bdc92dbf2b",
+    "patch:8d4cdac602a918e83060c71371896dd77d73685135dc7e9535665589cb162852",
+    "patch:95237ff116827e936b4868c6955e47d0b61fc207cadaf2cfbc0f3f375ac0aef7",
+    "patch:e762fb0e7ea63bfe597bdbff9ab8cd5d3a2437c405fe8fe84be381a1ff40476e",
+    "patch:fb68feb676b93851822ad336eb4da98f3a04ee2d5b21198ac4a8a69c91cf929a"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/01-first-app": "unaffected",
+    "user/02-tutorial/03-cli": "unaffected",
+    "user/02-tutorial/04-mcp": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/06-task-comments": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/02-tutorial/08-reporting-orbit": "unaffected",
+    "user/02-tutorial/09-plugins": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/08-adapters/03-fastmcp": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/07-lancedb": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

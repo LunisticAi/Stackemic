@@ -1,0 +1,15 @@
+---
+title: "A browser light member no longer waits forever for a relay that does not answer"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/clients/typescript/package.json"
+commits: []
+---
+The browser endpoint waits 5 seconds at most for its relay, as the Node.js endpoint does. When no relay answers, the next connection to a member fails with `PeerUnavailableError`. This needs a new build of the WebAssembly module.

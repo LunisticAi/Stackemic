@@ -1,0 +1,56 @@
+name: Container Baseline
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  container-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Generate the smoke token
+        run: |
+          token="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          echo "::add-mask::$token"
+          echo "STACKEMIC_CONTAINER_SMOKE_TOKEN=$token" >> "$GITHUB_ENV"
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+      - name: Resolve reproducible container identity
+        run: |
+          {
+            echo "STACKEMIC_RELEASE_VERSION=$(cat version.txt)"
+            echo "STACKEMIC_RELEASE_REVISION=$GITHUB_SHA"
+            echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)"
+          } >> "$GITHUB_ENV"
+      - name: Verify clean-cache OCI reproducibility
+        run: |
+          mkdir -p build/container-baseline
+          python tools/verify_container_reproducibility.py \
+            --version "$STACKEMIC_RELEASE_VERSION" \
+            --revision "$STACKEMIC_RELEASE_REVISION" \
+            --source-date-epoch "$SOURCE_DATE_EPOCH" \
+            --report build/container-baseline/reproducibility.json
+      - name: Build canonical image
+        run: |
+          docker compose -f deploy/docker-compose.yml build
+      - name: Exercise persistence and recovery
+        run: |
+          if deploy/wait_ready.sh http://127.0.0.1:1 2 0; then
+            echo "expected unreachable readiness probe to fail"
+            exit 1
+          fi
+          deploy/exercise_container_baseline.sh
+      - name: Clean up container baseline
+        if: always()
+        run: |
+          docker compose -f deploy/docker-compose.yml logs || true
+          docker compose -f deploy/docker-compose.yml down -v --remove-orphans || true
+      - name: Upload reproducibility evidence
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: container-reproducibility
+          path: build/container-baseline/reproducibility.json
+          if-no-files-found: error

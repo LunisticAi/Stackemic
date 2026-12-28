@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-fastmcp"
+version = "0.3.0"
+description = "FastMCP adapter for Stackemic applications"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading :: 1 - Unstable",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+keywords = ["stackemic", "fastmcp", "mcp", "adapter"]
+dependencies = [
+    "stackemic-core>=0.3,<0.4",
+    "fastmcp>=4.1.8,<5",
+    # MCP streamable HTTP responses go through sse-starlette. Before 3.5.0 a
+    # stopped uvicorn server cancels every later SSE stream in the process
+    # (sysid/sse-starlette#211).
+    "sse-starlette>=3.7.0,<4",
+    "httpx2>=2.16.0,<3",
+    "toon-format>=1.2.0,<2",
+    # Only the platforms that have a prebuilt relay wheel. Elsewhere the adapter installs
+    # without Rust, and the installed MCP launcher reports that the relay is missing.
+    "stackemic-fastmcp-relay>=2,<3; sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64') or sys_platform == 'darwin' and (platform_machine == 'arm64' or platform_machine == 'x86_64') or sys_platform == 'win32' and (platform_machine == 'AMD64' or platform_machine == 'ARM64')",
+]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[project.entry-points."stackemic.adapters"]
+fastmcp = "stackemic.adapters.fastmcp.adapter:FastMCPAdapter"
+
+[project.entry-points."stackemic.adapter_commands"]
+mcp = "stackemic.adapters.fastmcp.toolbox:COMMANDS"
+
+[tool.stackemic.extension]
+id = "fastmcp"
+profile = "transport"
+python-plugins = ["stackemic.adapters.fastmcp.plugins.ingest:MCPIngestPlugin"]
+client-packages = []
+
+[tool.setuptools]
+packages = [
+    "stackemic.adapters.fastmcp",
+    "stackemic.adapters.fastmcp.internal",
+    "stackemic.adapters.fastmcp.plugins",
+    "stackemic.adapters.fastmcp.projection",
+    "stackemic.adapters.fastmcp.request",
+    "stackemic.adapters.fastmcp.runtime",
+]
+
+[tool.setuptools.package-dir]
+"stackemic.adapters.fastmcp" = "src"
+
+[tool.setuptools.package-data]
+"stackemic.adapters.fastmcp" = ["py.typed"]

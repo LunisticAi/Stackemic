@@ -1,0 +1,28 @@
+{
+  "database_base64": "runtime_mapping_basic.db.gz.b64",
+  "database_sha256": "3c54e47ff0c3a5920629abd5bd63ab80a117d9b932f09cd18f5d71c2dbe1993b",
+  "expected_rows": {
+    "foos_test": [
+      {
+        "cfg": null,
+        "count": 3,
+        "id": "d425708e-12fc-4f23-9aab-2f8277d88cf1",
+        "name": "alpha"
+      }
+    ]
+  },
+  "fixture_format": 1,
+  "fixture_id": "runtime-mapping-2025-12",
+  "head_revision": "rm_0004",
+  "project_path": "../../runtime_mapping_current",
+  "provenance": {
+    "captured_at": "2025-12-11T15:46:14+01:00",
+    "origin": "historical_git_blob",
+    "source_blob_oid": "fad0a4d0e09cac8ef51a20bf3aa727010acb08ff",
+    "source_git_commit": "1292999cd4eac0b10819e5965409d78322bff02b",
+    "source_path": "runtime_mapping_basic.db"
+  },
+  "source_release": "Stackemic repository checkpoint 2025-12-11",
+  "source_revision": "rm_0001",
+  "source_stackemic_version": "pre-monorepo checkpoint"
+}

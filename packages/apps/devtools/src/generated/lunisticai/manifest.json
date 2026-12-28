@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "designSystemVersion": "1.0.0",
+  "sourceCommit": "c03000f6f1c7ca61340557f75b577799d133780a",
+  "targetProfile": "stackemic",
+  "outputProfile": "devtools",
+  "artifacts": [
+    "websiteThemes"
+  ],
+  "brand": null,
+  "files": {
+    "index.css": "68767f694cb9263acf1b9b9f52648a4d483b1858da5a13b81055d3db0dd663f2",
+    "website/stackemic/theme.css": "a76685da9c8b156824ddf97d4596691b1fd6ad6c1153929432fec380f3f86534"
+  },
+  "requiredPackages": {}
+}

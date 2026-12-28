@@ -1,0 +1,8 @@
+{
+  "clients": {
+    "browser": "clients/browser.artifacts.json",
+    "named-clients-fixture": "stackemic.artifacts.json"
+  },
+  "default": "named-clients-fixture",
+  "version": 1
+}

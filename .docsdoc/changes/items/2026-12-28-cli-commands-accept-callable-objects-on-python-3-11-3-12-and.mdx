@@ -1,0 +1,17 @@
+---
+title: "CLI commands accept callable objects on Python 3.11, 3.12, and 3.13"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "d6bba75e"
+group: "g1"
+templates: []
+sources:
+  - "packages/adapters/cli/src/command.py"
+  - "packages/adapters/cli/tests/test_cli_native_commands.py"
+commits:
+  - "2e929c65"
+---
+An object with a `__call__` method now works as a local CLI command on every supported Python version. The type annotations of such objects and of `functools.partial` handlers are also checked on Python 3.14, where an unknown type name passed without an error.

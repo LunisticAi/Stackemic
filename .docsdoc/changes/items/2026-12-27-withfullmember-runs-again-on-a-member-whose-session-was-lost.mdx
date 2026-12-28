@@ -1,0 +1,23 @@
+---
+title: "withFullMember runs again on a member whose session was lost"
+category: changed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "cc6c4e0c"
+group: "g1"
+templates:
+  - "user/06-capabilities/10-generated-clients"
+sources:
+  - "packages/clients/typescript/src/peer/channel.ts"
+  - "packages/clients/typescript/src/peer/member.ts"
+  - "packages/clients/typescript/src/peer/recovery.ts"
+  - "packages/clients/typescript/src/peer/session.ts"
+  - "packages/clients/typescript/tests/peer/memory-transport.ts"
+  - "packages/clients/typescript/tests/peer/scripted.ts"
+  - "packages/clients/typescript/tests/peer/silent-session.test.ts"
+commits:
+  - "e63c8136"
+---
+When the open session with a full member ends while the action runs, withFullMember runs the action once more on a new session with that member. A network with one full member thus recovers inside the same call.

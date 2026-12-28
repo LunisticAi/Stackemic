@@ -1,0 +1,18 @@
+---
+title: "Alembic and your scripts work next to a project mcp.py"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "73cc55ff"
+group: "g1"
+templates: []
+sources:
+  - "packages/adapters/fastmcp/src/__init__.py"
+  - "packages/adapters/fastmcp/src/internal/mcp_sdk.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_local_module_names.py"
+commits:
+  - "bd758383"
+---
+A project file named `mcp.py` no longer hides the installed `mcp` package. `alembic`, `python -c`, and scripts in the project folder import your application directly, so you do not have to move the file aside.

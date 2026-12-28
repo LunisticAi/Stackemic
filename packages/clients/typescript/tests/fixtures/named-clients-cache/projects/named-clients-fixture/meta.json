@@ -1,0 +1,11 @@
+{
+  "project_key": "named-clients-fixture",
+  "updated_at": "2026-12-21T10:00:00Z",
+  "artifacts": {
+    "clients": {
+      "path": "clients.json",
+      "type": "json",
+      "written_at": "2026-12-21T10:00:00Z"
+    }
+  }
+}

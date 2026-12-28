@@ -1,0 +1,9 @@
+{
+  "appId": "dev.stackemic.webviewproof",
+  "appName": "Stackemic WebView proof",
+  "webDir": "www",
+  "loggingBehavior": "debug",
+  "server": {
+    "cleartext": true
+  }
+}

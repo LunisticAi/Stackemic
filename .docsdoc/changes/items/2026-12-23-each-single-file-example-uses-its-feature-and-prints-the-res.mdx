@@ -1,0 +1,30 @@
+---
+title: "Each single-file example uses its feature and prints the result"
+category: changed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-23
+run: "53947109"
+group: "g3"
+templates: []
+sources:
+  - "examples/README.md"
+  - "examples/constellation_direct_access.py"
+  - "examples/constellation_showcase.py"
+  - "examples/embedded_columns_lancedb.py"
+  - "examples/mcp_cli_entrypoints/README.md"
+  - "examples/project_tracker/README.md"
+  - "examples/quickstart.py"
+  - "examples/session_collections.py"
+  - "examples/vector_search_lancedb.py"
+  - "packages/adapters/starlette/tests/test_vectors_lancedb_routes.py"
+  - "packages/stackemic/tests/integration/test_examples_smoke.py"
+  - "packages/stackemic/tests/integration/test_vectors_lancedb.py"
+  - "packages/stackemic/tests/unit/test_docs_contract.py"
+  - "packages/stackemic/tests/unit/test_docs_workflow_contract.py"
+  - "tools/check_documentation.py"
+commits:
+  - "7bc092c2"
+---
+The examples now show a restore through a Constellation, the rollback of two Constellations and of a collection, isolated workspaces in vector search, and a vector index that follows updates and deletes. The project READMEs also call an MCP tool and an HTTP route.

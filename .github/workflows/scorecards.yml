@@ -1,0 +1,46 @@
+name: Scorecards supply-chain security
+
+on:
+  workflow_call:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scorecards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+
+      - name: Run checksum-pinned Scorecards image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          docker run --rm \
+            -e INPUT_REPO_TOKEN="$GH_TOKEN" \
+            -e INPUT_INTERNAL_DEFAULT_TOKEN="$GH_TOKEN" \
+            -e INPUT_RESULTS_FORMAT=sarif \
+            -e INPUT_RESULTS_FILE=results.sarif \
+            -e INPUT_PUBLISH_RESULTS=false \
+            -e GITHUB_EVENT_NAME \
+            -e GITHUB_REF=refs/heads/main \
+            -e GITHUB_REPOSITORY \
+            -e GITHUB_SHA \
+            -e GITHUB_WORKSPACE=/github/workspace \
+            -e GITHUB_EVENT_PATH=/github/event.json \
+            --mount type=bind,source="$GITHUB_WORKSPACE",destination=/github/workspace \
+            --mount type=bind,source="$GITHUB_EVENT_PATH",destination=/github/event.json,readonly \
+            ghcr.io/ossf/scorecard-action@sha256:2dd6a6d60100f78ef24e14a47941d0087a524b4d3642041558239b1c6097c941
+
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@5595ccaf912efad79be6eef63a5619ff05969be3 # v4.37.6
+        with:
+          sarif_file: results.sarif

@@ -1,0 +1,14 @@
+{
+  "packages/stackemic/src/stackemic/runtime/application_service/asgi.py::ApplicationRuntimeASGI.__call__": {
+    "max_complexity": 10,
+    "max_lines": 45
+  },
+  "packages/stackemic/src/stackemic/runtime/codegen/artifacts/client_generation/export/openapi_build.py::build_openapi": {
+    "max_complexity": 5,
+    "max_lines": 40
+  },
+  "packages/stackemic/src/stackemic/tooling/analysis/source_index.py::_Extractor.visit_ClassDef": {
+    "max_complexity": 6,
+    "max_lines": 45
+  }
+}

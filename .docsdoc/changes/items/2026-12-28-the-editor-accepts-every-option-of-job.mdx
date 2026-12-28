@@ -1,0 +1,17 @@
+---
+title: "The editor accepts every option of @job"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "73cc55ff"
+group: "g2"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/tooling/analysis/rules_method_kind.py"
+  - "packages/stackemic/tests/unit/test_analysis_method_kind_rules.py"
+commits:
+  - "a8588aa7"
+---
+`max_running`, `requirements`, and `routing` on `@job` no longer show the warning `STACKEMIC_DECORATOR_OPTION_UNKNOWN`.

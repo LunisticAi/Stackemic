@@ -1,0 +1,1806 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stackemic-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    uses: ./.github/workflows/reusable-validate.yml
+
+  container-baseline:
+    uses: ./.github/workflows/container-baseline.yml
+
+  codeql:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/codeql.yml
+
+  secret-scanning:
+    uses: ./.github/workflows/secret-scanning.yml
+
+  dependency-governance:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/dependency-governance.yml
+
+  warnings:
+    uses: ./.github/workflows/warnings.yml
+
+  scorecards:
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/scorecards.yml
+
+  # A draft release is visible only with write access. This job has it and runs no project code.
+  reservation:
+    needs: [validate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.ref_name }}
+    outputs:
+      archive-count: ${{ steps.assets.outputs.archive-count }}
+      digest-count: ${{ steps.assets.outputs.digest-count }}
+    steps:
+      - name: Create the draft release of the tag
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --json isDraft > /dev/null; then
+            exit 0
+          fi
+          gh api --header "Accept: application/vnd.github.raw+json" \
+            "repos/$GH_REPO/contents/docs/changelog/releases/${RELEASE_TAG#v}.md?ref=$RELEASE_TAG" \
+            > "$RUNNER_TEMP/notes.md"
+          gh release create "$RELEASE_TAG" --draft --verify-tag \
+            --title "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Count and download the reserved bundle files
+        id: assets
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ARCHIVE_NAME="stackemic-release-$RELEASE_TAG.tar.gz"
+          ASSETS="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+          for entry in "archive=$ARCHIVE_NAME" "digest=$ARCHIVE_NAME.sha256"; do
+            name="${entry#*=}"
+            count="$(grep -cxF -- "$name" <<< "$ASSETS" || true)"
+            if [ "$count" -gt 0 ]; then
+              gh release download "$RELEASE_TAG" --pattern "$name" --dir dist
+            fi
+            echo "${entry%%=*}-count=$count" >> "$GITHUB_OUTPUT"
+          done
+      - name: Hand over the reserved bundle files
+        if: steps.assets.outputs.archive-count != '0' || steps.assets.outputs.digest-count != '0'
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: release-reservation
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+
+  materialize:
+    needs:
+      - reservation
+      - validate
+      - container-baseline
+      - codeql
+      - secret-scanning
+      - dependency-governance
+      - warnings
+      - scorecards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: read
+    outputs:
+      tag: ${{ steps.identity.outputs.tag }}
+      version: ${{ steps.identity.outputs.version }}
+      commit: ${{ steps.identity.outputs.commit }}
+      archive: ${{ steps.identity.outputs.archive }}
+      digest: ${{ steps.identity.outputs.digest }}
+      reservation-state: ${{ steps.existing.outputs.state }}
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+          cache: npm
+          cache-dependency-path: |
+            packages/clients/typescript/package-lock.json
+            packages/adapters/webmcp/client/typescript/package-lock.json
+            packages/clients/plugins/tanstack/package-lock.json
+            packages/apps/devtools/package-lock.json
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+      - name: Install locked build tooling
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          uv sync --locked --extra dev --extra all
+      - name: Validate immutable release identity
+        id: identity
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          RELEASE_VERSION="${RELEASE_TAG#v}"
+          RELEASE_COMMIT="$GITHUB_SHA"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          ARCHIVE_NAME="stackemic-release-$RELEASE_TAG.tar.gz"
+          uv run python tools/check_release_tag.py \
+            --tag "$RELEASE_TAG" \
+            --commit "$RELEASE_COMMIT"
+          uv run python tools/check_release_versions.py
+          echo "SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH" >> "$GITHUB_ENV"
+          {
+            echo "tag=$RELEASE_TAG"
+            echo "version=$RELEASE_VERSION"
+            echo "commit=$RELEASE_COMMIT"
+            echo "source_date_epoch=$SOURCE_DATE_EPOCH"
+            echo "archive=$ARCHIVE_NAME"
+            echo "digest=$ARCHIVE_NAME.sha256"
+          } >> "$GITHUB_OUTPUT"
+      - name: Detect immutable GitHub Release reservation
+        id: existing
+        env:
+          ARCHIVE_COUNT: ${{ needs.reservation.outputs.archive-count }}
+          DIGEST_COUNT: ${{ needs.reservation.outputs.digest-count }}
+        run: |
+          set -euo pipefail
+          STATE="$(
+            uv run python -m tools.release_bundle reservation-state \
+              --archive-count "$ARCHIVE_COUNT" \
+              --digest-count "$DIGEST_COUNT"
+          )"
+          echo "state=$STATE" >> "$GITHUB_OUTPUT"
+      - name: Download the reserved immutable bundle
+        if: steps.existing.outputs.state != 'none'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-reservation
+          path: dist
+      - name: Build all Python distributions once
+        if: steps.existing.outputs.state == 'none'
+        run: |
+          uv run python tools/check_release_packages.py \
+            --outdir dist-release/python \
+            --report build/release/dependency-closure.json
+          uv run python -m twine check dist-release/python/*
+      - name: Generate exact resolved Python component SBOM
+        if: steps.existing.outputs.state == 'none'
+        run: |
+          mkdir -p build/release/python build/release/npm
+          UV_PROJECT_ENVIRONMENT=build/release-sbom-venv \
+            uv sync --locked --all-packages --extra all --extra redis --no-dev
+          uv tool run --from cyclonedx-bom==7.1.0 cyclonedx-py environment \
+            build/release-sbom-venv/bin/python \
+            --output-reproducible \
+            --output-file build/release/python/sbom.cdx.json
+      - name: Build TypeScript client package once
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/clients/typescript
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+      # wasm-pack reads rust-toolchain.toml and .cargo/config.toml of the crate. It writes a
+      # .gitignore that hides the module from npm pack.
+      - name: Build the WebAssembly module of the TypeScript client once
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/clients/typescript
+        run: |
+          cargo install --locked wasm-pack@0.15.2
+          npm run build:wasm
+          rm -f wasm/.gitignore
+      - name: Build WebMCP client package once
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/adapters/webmcp/client/typescript
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+      - name: Build TanStack client package once
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/clients/plugins/tanstack
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+      - name: Test and lint TypeScript packages
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/clients/typescript
+        run: |
+          npm test --silent
+          npm run lint
+      - name: Build DevTools release gate
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/apps/devtools
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build --silent
+          npm run lint
+          npm run test:smoke
+      - name: Generate TypeScript npm release SBOM
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/clients/typescript
+        run: |
+          npm sbom --omit=dev --sbom-format=spdx \
+            > "$GITHUB_WORKSPACE/build/release/npm/sbom.spdx.json"
+      - name: Generate DevTools npm release SBOM
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/apps/devtools
+        run: |
+          npm sbom --omit=dev --sbom-format=spdx \
+            > "$GITHUB_WORKSPACE/build/release/npm/sbom-devtools.spdx.json"
+      - name: Generate WebMCP npm release SBOM
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/adapters/webmcp/client/typescript
+        run: |
+          npm sbom --omit=dev --sbom-format=spdx \
+            > "$GITHUB_WORKSPACE/build/release/npm/sbom-webmcp.spdx.json"
+      - name: Generate TanStack npm release SBOM
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/clients/plugins/tanstack
+        run: |
+          npm sbom --omit=dev --sbom-format=spdx \
+            > "$GITHUB_WORKSPACE/build/release/npm/sbom-tanstack.spdx.json"
+      - name: Pack and inspect the exact npm artifacts in order
+        if: steps.existing.outputs.state == 'none'
+        working-directory: packages/clients/typescript
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/dist-release/npm"
+          npm pack --json --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/dist-release/npm" \
+            > "$GITHUB_WORKSPACE/build/release/npm/typescript-pack-manifest.json"
+          uv run python "$GITHUB_WORKSPACE/tools/check_npm_pack_manifest.py" \
+            --manifest "$GITHUB_WORKSPACE/build/release/npm/typescript-pack-manifest.json" \
+            --package-json "$GITHUB_WORKSPACE/packages/clients/typescript/package.json" \
+            --report "$GITHUB_WORKSPACE/build/release/npm/typescript-pack-report.json" \
+            --require-release-contract
+          cd "$GITHUB_WORKSPACE/packages/adapters/webmcp/client/typescript"
+          npm pack --json --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/dist-release/npm" \
+            > "$GITHUB_WORKSPACE/build/release/npm/webmcp-pack-manifest.json"
+          uv run python "$GITHUB_WORKSPACE/tools/check_npm_pack_manifest.py" \
+            --manifest "$GITHUB_WORKSPACE/build/release/npm/webmcp-pack-manifest.json" \
+            --package-json "$GITHUB_WORKSPACE/packages/adapters/webmcp/client/typescript/package.json" \
+            --report "$GITHUB_WORKSPACE/build/release/npm/webmcp-pack-report.json" \
+            --require-release-contract
+          cd "$GITHUB_WORKSPACE/packages/clients/plugins/tanstack"
+          npm pack --json --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/dist-release/npm" \
+            > "$GITHUB_WORKSPACE/build/release/npm/tanstack-pack-manifest.json"
+          uv run python "$GITHUB_WORKSPACE/tools/check_npm_pack_manifest.py" \
+            --manifest "$GITHUB_WORKSPACE/build/release/npm/tanstack-pack-manifest.json" \
+            --package-json "$GITHUB_WORKSPACE/packages/clients/plugins/tanstack/package.json" \
+            --report "$GITHUB_WORKSPACE/build/release/npm/tanstack-pack-report.json" \
+            --require-release-contract
+          cd "$GITHUB_WORKSPACE/packages/apps/devtools"
+          npm pack --json --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/dist-release/npm" \
+            > "$GITHUB_WORKSPACE/build/release/npm/devtools-pack-manifest.json"
+          uv run python "$GITHUB_WORKSPACE/tools/check_npm_pack_manifest.py" \
+            --manifest "$GITHUB_WORKSPACE/build/release/npm/devtools-pack-manifest.json" \
+            --package-json "$GITHUB_WORKSPACE/packages/apps/devtools/package.json" \
+            --report "$GITHUB_WORKSPACE/build/release/npm/devtools-pack-report.json" \
+            --require-release-contract
+      - name: Generate SBOM from exact Python and npm artifacts
+        if: steps.existing.outputs.state == 'none'
+        run: |
+          uv run python tools/generate_artifact_sbom.py \
+            --output build/release/artifact-sboms/python-npm.spdx.json \
+            --component-sbom build/release/python/sbom.cdx.json \
+            --component-sbom build/release/npm/sbom.spdx.json \
+            --component-sbom build/release/npm/sbom-webmcp.spdx.json \
+            --component-sbom build/release/npm/sbom-tanstack.spdx.json \
+            --component-sbom build/release/npm/sbom-devtools.spdx.json \
+            --license-overrides .github/dependency-license-overrides.json \
+            --require-component sqlalchemy \
+            --require-component chokidar \
+            dist-release/python/*.whl \
+            dist-release/python/*.tar.gz \
+            dist-release/npm/*.tgz
+      - name: Create checksummed release manifest and SPDX SBOM
+        if: steps.existing.outputs.state == 'none'
+        env:
+          RELEASE_TAG: ${{ steps.identity.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.identity.outputs.version }}
+          RELEASE_COMMIT: ${{ steps.identity.outputs.commit }}
+        run: |
+          set -euo pipefail
+          uv run python -m tools.release_bundle create \
+            --bundle-root dist-release \
+            --component-sbom build/release/artifact-sboms/python-npm.spdx.json \
+            --version "$RELEASE_VERSION" \
+            --tag "$RELEASE_TAG" \
+            --commit "$RELEASE_COMMIT"
+      - name: Archive the immutable release bundle
+        if: steps.existing.outputs.state == 'none'
+        env:
+          ARCHIVE_NAME: ${{ steps.identity.outputs.archive }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          uv run python -m tools.release_bundle archive \
+            --bundle-root dist-release \
+            --output "dist/$ARCHIVE_NAME"
+      - name: Prepare the immutable bundle digest
+        if: steps.existing.outputs.state != 'complete'
+        env:
+          ARCHIVE_NAME: ${{ steps.identity.outputs.archive }}
+          DIGEST_NAME: ${{ steps.identity.outputs.digest }}
+        run: |
+          set -euo pipefail
+          ARCHIVE_DIGEST="$(sha256sum "dist/$ARCHIVE_NAME" | awk '{print $1}')"
+          printf '%s  *%s\n' "$ARCHIVE_DIGEST" "$ARCHIVE_NAME" > "dist/$DIGEST_NAME"
+      - name: Verify pre-existing reservation provenance
+        if: steps.existing.outputs.state != 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.identity.outputs.tag }}
+          RELEASE_COMMIT: ${{ steps.identity.outputs.commit }}
+          ARCHIVE_NAME: ${{ steps.identity.outputs.archive }}
+          DIGEST_NAME: ${{ steps.identity.outputs.digest }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c "$DIGEST_NAME")
+          gh attestation verify "dist/$ARCHIVE_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-ref "refs/tags/$RELEASE_TAG" \
+            --source-digest "$RELEASE_COMMIT" \
+            --predicate-type "https://slsa.dev/provenance/v1"
+          gh attestation verify "dist/$ARCHIVE_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-ref "refs/tags/$RELEASE_TAG" \
+            --source-digest "$RELEASE_COMMIT" \
+            --predicate-type "https://spdx.dev/Document/v2.3"
+      - name: Verify the original immutable bundle locally
+        env:
+          RELEASE_TAG: ${{ steps.identity.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.identity.outputs.version }}
+          RELEASE_COMMIT: ${{ steps.identity.outputs.commit }}
+          ARCHIVE_NAME: ${{ steps.identity.outputs.archive }}
+          DIGEST_NAME: ${{ steps.identity.outputs.digest }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c "$DIGEST_NAME")
+          uv run python -m tools.release_bundle extract \
+            --archive "dist/$ARCHIVE_NAME" \
+            --outdir verified-release \
+            --expected-version "$RELEASE_VERSION" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$RELEASE_COMMIT"
+      - name: Upload the exact artifacts that the attest job signs
+        if: steps.existing.outputs.state == 'none'
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: release-attestation-subjects
+          path: |
+            dist-release/python/*.whl
+            dist-release/python/*.tar.gz
+            dist-release/npm/*.tgz
+            build/release/artifact-sboms/python-npm.spdx.json
+            verified-release/release.spdx.json
+          if-no-files-found: error
+      - name: Upload the single workflow release bundle
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: release-bundle
+          path: |
+            dist/${{ steps.identity.outputs.archive }}
+            dist/${{ steps.identity.outputs.digest }}
+          if-no-files-found: error
+          compression-level: 0
+      - name: Upload release build evidence
+        if: steps.existing.outputs.state == 'none'
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: release-build-evidence
+          path: build/release/
+          if-no-files-found: error
+
+  attest:
+    needs: [materialize]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download the immutable release bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Download the release attestation subjects
+        if: needs.materialize.outputs.reservation-state == 'none'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-attestation-subjects
+          path: .
+      - name: Attest release bundle provenance
+        if: needs.materialize.outputs.reservation-state == 'none'
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-path: dist/${{ needs.materialize.outputs.archive }}
+      - name: Attest release bundle SBOM
+        if: needs.materialize.outputs.reservation-state == 'none'
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-path: dist/${{ needs.materialize.outputs.archive }}
+          sbom-path: verified-release/release.spdx.json
+      - name: Attest exact Python and npm artifact provenance
+        if: needs.materialize.outputs.reservation-state == 'none'
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-path: |
+            dist-release/python/*.whl
+            dist-release/python/*.tar.gz
+            dist-release/npm/*.tgz
+      - name: Attest exact Python and npm artifact SBOM
+        if: needs.materialize.outputs.reservation-state == 'none'
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-path: |
+            dist-release/python/*.whl
+            dist-release/python/*.tar.gz
+            dist-release/npm/*.tgz
+          sbom-path: build/release/artifact-sboms/python-npm.spdx.json
+      - name: Verify exact Python and npm artifact attestations
+        if: needs.materialize.outputs.reservation-state == 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.materialize.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.materialize.outputs.commit }}
+        run: |
+          set -euo pipefail
+          for artifact in dist-release/python/*.whl dist-release/python/*.tar.gz dist-release/npm/*.tgz; do
+            gh attestation verify "$artifact" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "refs/tags/$RELEASE_TAG" \
+              --source-digest "$RELEASE_COMMIT" \
+              --predicate-type "https://slsa.dev/provenance/v1"
+            gh attestation verify "$artifact" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "refs/tags/$RELEASE_TAG" \
+              --source-digest "$RELEASE_COMMIT" \
+              --predicate-type "https://spdx.dev/Document/v2.3"
+          done
+      - name: Attach the original immutable bundle
+        if: needs.materialize.outputs.reservation-state == 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.materialize.outputs.tag }}
+          ARCHIVE_NAME: ${{ needs.materialize.outputs.archive }}
+        run: gh release upload "$RELEASE_TAG" "dist/$ARCHIVE_NAME"
+      - name: Attach the immutable bundle digest
+        if: needs.materialize.outputs.reservation-state != 'complete'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.materialize.outputs.tag }}
+          DIGEST_NAME: ${{ needs.materialize.outputs.digest }}
+        run: gh release upload "$RELEASE_TAG" "dist/$DIGEST_NAME"
+      - name: Download and byte-compare the uploaded immutable bundle
+        if: needs.materialize.outputs.reservation-state != 'complete'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.materialize.outputs.tag }}
+          ARCHIVE_NAME: ${{ needs.materialize.outputs.archive }}
+          DIGEST_NAME: ${{ needs.materialize.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p remote-dist
+          gh release download "$RELEASE_TAG" \
+            --pattern "$ARCHIVE_NAME" \
+            --dir remote-dist
+          gh release download "$RELEASE_TAG" \
+            --pattern "$DIGEST_NAME" \
+            --dir remote-dist
+          cmp --silent "dist/$ARCHIVE_NAME" "remote-dist/$ARCHIVE_NAME"
+          cmp --silent "dist/$DIGEST_NAME" "remote-dist/$DIGEST_NAME"
+          (cd remote-dist && sha256sum -c "$DIGEST_NAME")
+      - name: Verify GitHub provenance and exact bundle identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.materialize.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.materialize.outputs.version }}
+          RELEASE_COMMIT: ${{ needs.materialize.outputs.commit }}
+          ARCHIVE_NAME: ${{ needs.materialize.outputs.archive }}
+          DIGEST_NAME: ${{ needs.materialize.outputs.digest }}
+        run: |
+          set -euo pipefail
+          test -f "dist/$ARCHIVE_NAME"
+          (cd dist && sha256sum -c "$DIGEST_NAME")
+          gh attestation verify "dist/$ARCHIVE_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-ref "refs/tags/$RELEASE_TAG" \
+            --source-digest "$RELEASE_COMMIT" \
+            --predicate-type "https://slsa.dev/provenance/v1"
+          gh attestation verify "dist/$ARCHIVE_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-ref "refs/tags/$RELEASE_TAG" \
+            --source-digest "$RELEASE_COMMIT" \
+            --predicate-type "https://spdx.dev/Document/v2.3"
+
+
+  vscode-artifacts:
+    needs: [materialize, attest]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15-intel, macos-15]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Resolve release version
+        id: vscode-version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: >-
+          python -c "import os;
+          open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8').write(
+          'version=' + os.environ['RELEASE_TAG'].removeprefix('v') + '\n')"
+      - name: Extract exact release candidate distributions
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: >-
+          python -m tools.release_bundle extract
+          --archive dist/stackemic-release-${{ github.ref_name }}.tar.gz
+          --outdir release-bundle
+          --expected-version ${{ steps.vscode-version.outputs.version }}
+          --expected-tag ${{ github.ref_name }}
+          --expected-commit ${{ github.sha }}
+      - name: Install VS Code extension dependencies
+        working-directory: packages/apps/vscode
+        run: npm ci
+      - name: Package VSIX from exact release wheels
+        working-directory: packages/apps/vscode
+        env:
+          PYTHON: python
+          STACKEMIC_VSCODE_WHEEL_DIR: ${{ github.workspace }}/release-bundle/python
+        run: npm run package:vsix
+      - name: Clean-install VSIX and start bundled LSP
+        run: >-
+          python tools/verify_vscode_vsix.py
+          --vsix packages/apps/vscode/dist/stackemic-vscode.vsix
+          --output-dir packages/apps/vscode/dist
+      - name: Generate exact VSIX SBOM
+        run: |
+          npm sbom --prefix packages/apps/vscode --omit=dev --sbom-format=spdx \
+            > packages/apps/vscode/dist/vscode-components.spdx.json
+          python tools/generate_artifact_sbom.py \
+            --output packages/apps/vscode/dist/vscode.spdx.json \
+            --component-sbom packages/apps/vscode/dist/vscode-components.spdx.json \
+            --license-overrides .github/dependency-license-overrides.json \
+            --require-component vscode-languageclient \
+            --require-component stackemic-lsp \
+            packages/apps/vscode/dist/*.vsix
+      - name: Upload tested release VSIX
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: release-vsix-${{ runner.os }}-${{ runner.arch }}-py${{ matrix.python-version }}
+          path: |
+            packages/apps/vscode/dist/stackemic-vscode-*-py*.vsix
+            packages/apps/vscode/dist/stackemic-vscode-*-py*.vsix.sha256
+            packages/apps/vscode/dist/stackemic-vscode-*-py*.vsix.json
+            packages/apps/vscode/dist/vscode.spdx.json
+            packages/apps/vscode/dist/vscode-components.spdx.json
+          if-no-files-found: error
+
+  attest-vscode:
+    needs: [vscode-artifacts]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15-intel, macos-15]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download the tested VSIX of this matrix entry
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-vsix-${{ runner.os }}-${{ runner.arch }}-py${{ matrix.python-version }}
+          path: packages/apps/vscode/dist
+      - name: Attest tested VSIX provenance
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-path: packages/apps/vscode/dist/*.vsix
+      - name: Attest tested VSIX SBOM
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-path: packages/apps/vscode/dist/*.vsix
+          sbom-path: packages/apps/vscode/dist/vscode.spdx.json
+      - name: Verify tested VSIX attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for artifact in packages/apps/vscode/dist/*.vsix; do
+            gh attestation verify "$artifact" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "refs/tags/$RELEASE_TAG" \
+              --source-digest "$RELEASE_COMMIT" \
+              --predicate-type "https://slsa.dev/provenance/v1"
+            gh attestation verify "$artifact" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "refs/tags/$RELEASE_TAG" \
+              --source-digest "$RELEASE_COMMIT" \
+              --predicate-type "https://spdx.dev/Document/v2.3"
+          done
+
+  smoke-python:
+    needs: [materialize, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Extract and checksum the exact bundle
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+      - name: Resolve the complete candidate dependency wheelhouse
+        run: |
+          set -euo pipefail
+          mkdir -p wheelhouse
+          FOUNDATION_WHEELS=(release-bundle/python/stackemic_core-*.whl)
+          test "${#FOUNDATION_WHEELS[@]}" -eq 1
+          python -m pip download \
+            --disable-pip-version-check \
+            --dest wheelhouse \
+            --only-binary=:all: \
+            release-bundle/python/*.whl \
+            "${FOUNDATION_WHEELS[0]}"
+          for candidate in release-bundle/python/*.whl; do
+            downloaded="wheelhouse/$(basename "$candidate")"
+            test -f "$downloaded"
+            cmp --silent "$candidate" "$downloaded"
+          done
+      - name: Smoke-install every exact wheel offline
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python -m venv .release-venv
+          . .release-venv/bin/activate
+          python -m pip install --disable-pip-version-check \
+            --no-index \
+            --find-links wheelhouse \
+            "stackemic-core==${RELEASE_TAG#v}" \
+            "stackemic-audit==${RELEASE_TAG#v}" \
+            "stackemic-events==${RELEASE_TAG#v}" \
+            "stackemic-logging==${RELEASE_TAG#v}" \
+            "stackemic-middleware==${RELEASE_TAG#v}" \
+            "stackemic-ratelimit==${RELEASE_TAG#v}" \
+            "stackemic-soft-delete==${RELEASE_TAG#v}" \
+            "stackemic-timestamps==${RELEASE_TAG#v}" \
+            "stackemic-commands==${RELEASE_TAG#v}" \
+            "stackemic-files==${RELEASE_TAG#v}" \
+            "stackemic-git==${RELEASE_TAG#v}" \
+            "stackemic-projects==${RELEASE_TAG#v}" \
+            "stackemic==${RELEASE_TAG#v}" \
+            "stackemic-auth==${RELEASE_TAG#v}" \
+            "stackemic-caching==${RELEASE_TAG#v}" \
+            "stackemic-idempotency==${RELEASE_TAG#v}" \
+            "stackemic-push==${RELEASE_TAG#v}" \
+            "stackemic-telemetry==${RELEASE_TAG#v}" \
+            "stackemic-cli==${RELEASE_TAG#v}" \
+            "stackemic-fastapi==${RELEASE_TAG#v}" \
+            "stackemic-fastmcp==${RELEASE_TAG#v}" \
+            "stackemic-lancedb==${RELEASE_TAG#v}" \
+            "stackemic-sqlite-vectors==${RELEASE_TAG#v}" \
+            "stackemic-iroh==${RELEASE_TAG#v}" \
+            "stackemic-webmcp==${RELEASE_TAG#v}" \
+            "stackemic-push-relay==${RELEASE_TAG#v}" \
+            "stackemic-starlette==${RELEASE_TAG#v}" \
+            "stackemic-swagger==${RELEASE_TAG#v}" \
+            "stackemic-lsp==${RELEASE_TAG#v}" \
+            "stackemic-mcp==${RELEASE_TAG#v}"
+          python -m pip check
+          python packages/stackemic/tests/e2e/python_wheel_consumer_smoke.py
+
+  smoke-sdist:
+    needs: [materialize, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Extract and checksum the exact bundle
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+      - name: Smoke-build and install every exact sdist
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m venv .release-venv
+          . .release-venv/bin/activate
+          python -m pip install --disable-pip-version-check --no-deps release-bundle/python/*.tar.gz
+          python -m pip install --disable-pip-version-check \
+            --find-links release-bundle/python \
+            "stackemic-core==${RELEASE_TAG#v}" \
+            "stackemic-audit==${RELEASE_TAG#v}" \
+            "stackemic-events==${RELEASE_TAG#v}" \
+            "stackemic-logging==${RELEASE_TAG#v}" \
+            "stackemic-middleware==${RELEASE_TAG#v}" \
+            "stackemic-ratelimit==${RELEASE_TAG#v}" \
+            "stackemic-soft-delete==${RELEASE_TAG#v}" \
+            "stackemic-timestamps==${RELEASE_TAG#v}" \
+            "stackemic-commands==${RELEASE_TAG#v}" \
+            "stackemic-files==${RELEASE_TAG#v}" \
+            "stackemic-git==${RELEASE_TAG#v}" \
+            "stackemic-projects==${RELEASE_TAG#v}" \
+            "stackemic==${RELEASE_TAG#v}" \
+            "stackemic-auth==${RELEASE_TAG#v}" \
+            "stackemic-caching==${RELEASE_TAG#v}" \
+            "stackemic-idempotency==${RELEASE_TAG#v}" \
+            "stackemic-push==${RELEASE_TAG#v}" \
+            "stackemic-telemetry==${RELEASE_TAG#v}" \
+            "stackemic-cli==${RELEASE_TAG#v}" \
+            "stackemic-fastapi==${RELEASE_TAG#v}" \
+            "stackemic-fastmcp==${RELEASE_TAG#v}" \
+            "stackemic-lancedb==${RELEASE_TAG#v}" \
+            "stackemic-sqlite-vectors==${RELEASE_TAG#v}" \
+            "stackemic-iroh==${RELEASE_TAG#v}" \
+            "stackemic-webmcp==${RELEASE_TAG#v}" \
+            "stackemic-push-relay==${RELEASE_TAG#v}" \
+            "stackemic-starlette==${RELEASE_TAG#v}" \
+            "stackemic-swagger==${RELEASE_TAG#v}" \
+            "stackemic-lsp==${RELEASE_TAG#v}" \
+            "stackemic-mcp==${RELEASE_TAG#v}"
+          python -c "import stackemic; print(stackemic.__version__)"
+
+  smoke-npm:
+    needs: [materialize, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Extract and checksum the exact bundle
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+      - name: Smoke-install both exact npm tarballs
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/*.tgz)
+          TYPESCRIPT_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/stackemic-typescript-*.tgz)
+          WEBMCP_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/stackemic-webmcp-*.tgz)
+          TANSTACK_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/stackemic-tanstack-*.tgz)
+          DEVTOOLS_TARBALLS=("$GITHUB_WORKSPACE"/release-bundle/npm/stackemic-devtools-*.tgz)
+          test "${#TARBALLS[@]}" -eq 4
+          test "${#TYPESCRIPT_TARBALLS[@]}" -eq 1
+          test "${#WEBMCP_TARBALLS[@]}" -eq 1
+          test "${#TANSTACK_TARBALLS[@]}" -eq 1
+          test "${#DEVTOOLS_TARBALLS[@]}" -eq 1
+          TMP_DIR="$(mktemp -d)"
+          cd "$TMP_DIR"
+          npm init -y >/dev/null
+          npm install --save-exact \
+            react@19.2.5 \
+            @tanstack/react-query@5.99.0 \
+            "${TYPESCRIPT_TARBALLS[0]}" \
+            "${WEBMCP_TARBALLS[0]}" \
+            "${TANSTACK_TARBALLS[0]}" \
+            "${DEVTOOLS_TARBALLS[0]}"
+          node -e "Promise.all([import('@stackemic/typescript/browser'), import('@stackemic/typescript/node'), import('@stackemic/typescript/vite'), import('@stackemic/webmcp'), import('@stackemic/tanstack')]).catch((error) => { console.error(error); process.exit(1); })"
+          ./node_modules/.bin/stackemic-client --help
+          ./node_modules/.bin/stackemic-devtools --help
+
+  release-gate:
+    needs:
+      - smoke-python
+      - smoke-sdist
+      - smoke-npm
+      - vscode-artifacts
+      - attest
+      - attest-vscode
+      - container-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm exact signed artifact train
+        run: echo "All exact release artifacts passed tests, scans, signatures, SBOMs, and attestations."
+
+  publish-foundation:
+    needs: [release-gate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Extract exact bundle
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+      - name: Plan resumable foundation publication
+        id: plan
+        run: |
+          python -m tools.release_registry --bundle-root release-bundle \
+            plan-python --stage foundation --outdir publish \
+            --github-output "$GITHUB_OUTPUT"
+      - name: Revalidate the live tag before foundation publication
+        if: steps.plan.outputs.has_files == 'true'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          python tools/check_release_tag.py \
+            --tag "$RELEASE_TAG" \
+            --commit "$RELEASE_COMMIT"
+      - name: Publish only missing exact foundation artifacts
+        if: steps.plan.outputs.has_files == 'true'
+        uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+        with:
+          packages-dir: publish
+
+  verify-foundation:
+    needs: [publish-foundation]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Verify exact foundation bytes on PyPI
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+          python -m tools.release_registry --bundle-root release-bundle \
+            verify-python --stage foundation
+          python -m venv clean-core
+          . clean-core/bin/activate
+          python -m pip install --disable-pip-version-check --no-cache-dir \
+            --index-url https://pypi.org/simple \
+            "stackemic-core==${RELEASE_TAG#v}"
+          python -c "import stackemic; print(stackemic.__version__)"
+
+  publish-core:
+    needs: [verify-foundation]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Extract exact bundle
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+      - name: Plan resumable core publication
+        id: plan
+        run: |
+          python -m tools.release_registry --bundle-root release-bundle \
+            plan-python --stage core --outdir publish \
+            --github-output "$GITHUB_OUTPUT"
+      - name: Revalidate the live tag before core publication
+        if: steps.plan.outputs.has_files == 'true'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          python tools/check_release_tag.py \
+            --tag "$RELEASE_TAG" \
+            --commit "$RELEASE_COMMIT"
+      - name: Publish only the missing exact core artifacts
+        if: steps.plan.outputs.has_files == 'true'
+        uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+        with:
+          packages-dir: publish
+
+  verify-core:
+    needs: [publish-core]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Verify exact plugin bytes and clean public installation
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          PIP_CONFIG_FILE: /dev/null
+          PIP_INDEX_URL: https://pypi.org/simple
+          PIP_EXTRA_INDEX_URL: ""
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+          python -m tools.release_registry --bundle-root release-bundle \
+            verify-python --stage core
+          python -m venv clean-plugins
+          . clean-plugins/bin/activate
+          python -m pip install --disable-pip-version-check --no-cache-dir \
+            --index-url https://pypi.org/simple \
+            "stackemic-audit==${RELEASE_TAG#v}" \
+            "stackemic-events==${RELEASE_TAG#v}" \
+            "stackemic-logging==${RELEASE_TAG#v}" \
+            "stackemic-middleware==${RELEASE_TAG#v}" \
+            "stackemic-ratelimit==${RELEASE_TAG#v}" \
+            "stackemic-soft-delete==${RELEASE_TAG#v}" \
+            "stackemic-timestamps==${RELEASE_TAG#v}" \
+            "stackemic-commands==${RELEASE_TAG#v}" \
+            "stackemic-files==${RELEASE_TAG#v}" \
+            "stackemic-git==${RELEASE_TAG#v}" \
+            "stackemic-projects==${RELEASE_TAG#v}" \
+            "stackemic-auth==${RELEASE_TAG#v}" \
+            "stackemic-caching==${RELEASE_TAG#v}" \
+            "stackemic-idempotency==${RELEASE_TAG#v}" \
+            "stackemic-push==${RELEASE_TAG#v}" \
+            "stackemic-telemetry==${RELEASE_TAG#v}"
+          python -c "import stackemic; print(stackemic.__version__)"
+
+  publish-optional:
+    needs: [verify-core]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Extract exact bundle
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+      - name: Plan resumable optional publication
+        id: plan
+        run: |
+          python -m tools.release_registry --bundle-root release-bundle \
+            plan-python --stage optional --outdir publish \
+            --github-output "$GITHUB_OUTPUT"
+      - name: Revalidate the live tag before optional publication
+        if: steps.plan.outputs.has_files == 'true'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          python tools/check_release_tag.py \
+            --tag "$RELEASE_TAG" \
+            --commit "$RELEASE_COMMIT"
+      - name: Publish only missing exact optional artifacts
+        if: steps.plan.outputs.has_files == 'true'
+        uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+        with:
+          packages-dir: publish
+
+  verify-python:
+    needs: [publish-optional]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Verify all exact PyPI bytes
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+          python -m tools.release_registry --bundle-root release-bundle \
+            verify-python
+      - name: Verify every PyPI Trusted Publisher attestation
+        run: |
+          python -m pip install --disable-pip-version-check \
+            "pypi-attestations==0.0.30"
+          python -m tools.verify_pypi_provenance \
+            --bundle-root release-bundle \
+            --repository "$GITHUB_REPOSITORY" \
+            --workflow release.yml \
+            --environment pypi
+
+  publish-npm:
+    needs: [verify-python]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+          registry-url: https://registry.npmjs.org
+      - name: Install the exact trusted-publishing npm version
+        run: npm install --global npm@11.5.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Extract exact bundle
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+      - name: Plan resumable npm publication
+        id: plan
+        run: |
+          python -m tools.release_registry --bundle-root release-bundle \
+            plan-npm --outdir publish-npm \
+            --github-output "$GITHUB_OUTPUT"
+      - name: Revalidate the live tag before npm publication
+        if: steps.plan.outputs.has_files == 'true'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          python tools/check_release_tag.py \
+            --tag "$RELEASE_TAG" \
+            --commit "$RELEASE_COMMIT"
+      - name: Publish only missing exact npm tarballs in order
+        if: steps.plan.outputs.has_files == 'true'
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          MISSING_PROJECTS=",${{ steps.plan.outputs.missing_projects }},"
+          for project in @stackemic/typescript @stackemic/webmcp @stackemic/tanstack @stackemic/devtools; do
+            if [[ "$MISSING_PROJECTS" != *",$project,"* ]]; then
+              continue
+            fi
+            case "$project" in
+              @stackemic/typescript) stem=stackemic-typescript ;;
+              @stackemic/webmcp) stem=stackemic-webmcp ;;
+              @stackemic/tanstack) stem=stackemic-tanstack ;;
+              @stackemic/devtools) stem=stackemic-devtools ;;
+              *) echo "unexpected npm project: $project" >&2; exit 1 ;;
+            esac
+            TARBALLS=("$GITHUB_WORKSPACE"/publish-npm/"$stem"-*.tgz)
+            test "${#TARBALLS[@]}" -eq 1
+            npm publish "${TARBALLS[0]}" --provenance --access public
+          done
+
+  verify-npm:
+    needs: [publish-npm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle
+          path: dist
+      - name: Verify exact npm bytes and provenance
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m tools.release_bundle extract \
+            --archive "dist/stackemic-release-$RELEASE_TAG.tar.gz" \
+            --outdir release-bundle \
+            --expected-version "${RELEASE_TAG#v}" \
+            --expected-tag "$RELEASE_TAG" \
+            --expected-commit "$(git rev-parse HEAD)"
+          python -m tools.release_registry --bundle-root release-bundle \
+            verify-npm --urls-output npm-urls.txt
+
+  verify-downstream-python:
+    needs: [verify-python]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PIP_CONFIG_FILE: /dev/null
+      PIP_INDEX_URL: https://pypi.org/simple
+      PIP_EXTRA_INDEX_URL: ""
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install only stackemic from public PyPI
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m venv root-only
+          . root-only/bin/activate
+          python -m pip install --disable-pip-version-check --no-cache-dir \
+            --index-url https://pypi.org/simple \
+            "stackemic==${RELEASE_TAG#v}"
+          python -c "import stackemic; print(stackemic.__version__)"
+          deactivate
+      - name: Install the complete train from public PyPI only
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m venv downstream
+          . downstream/bin/activate
+          python -m pip install --disable-pip-version-check --no-cache-dir \
+            --index-url https://pypi.org/simple \
+            "stackemic-core==${RELEASE_TAG#v}" \
+            "stackemic-audit==${RELEASE_TAG#v}" \
+            "stackemic-events==${RELEASE_TAG#v}" \
+            "stackemic-logging==${RELEASE_TAG#v}" \
+            "stackemic-middleware==${RELEASE_TAG#v}" \
+            "stackemic-ratelimit==${RELEASE_TAG#v}" \
+            "stackemic-soft-delete==${RELEASE_TAG#v}" \
+            "stackemic-timestamps==${RELEASE_TAG#v}" \
+            "stackemic-commands==${RELEASE_TAG#v}" \
+            "stackemic-files==${RELEASE_TAG#v}" \
+            "stackemic-git==${RELEASE_TAG#v}" \
+            "stackemic-projects==${RELEASE_TAG#v}" \
+            "stackemic==${RELEASE_TAG#v}" \
+            "stackemic-auth==${RELEASE_TAG#v}" \
+            "stackemic-caching==${RELEASE_TAG#v}" \
+            "stackemic-idempotency==${RELEASE_TAG#v}" \
+            "stackemic-push==${RELEASE_TAG#v}" \
+            "stackemic-telemetry==${RELEASE_TAG#v}" \
+            "stackemic-cli==${RELEASE_TAG#v}" \
+            "stackemic-fastapi==${RELEASE_TAG#v}" \
+            "stackemic-fastmcp==${RELEASE_TAG#v}" \
+            "stackemic-lancedb==${RELEASE_TAG#v}" \
+            "stackemic-sqlite-vectors==${RELEASE_TAG#v}" \
+            "stackemic-iroh==${RELEASE_TAG#v}" \
+            "stackemic-webmcp==${RELEASE_TAG#v}" \
+            "stackemic-push-relay==${RELEASE_TAG#v}" \
+            "stackemic-starlette==${RELEASE_TAG#v}" \
+            "stackemic-swagger==${RELEASE_TAG#v}" \
+            "stackemic-lsp==${RELEASE_TAG#v}" \
+            "stackemic-mcp==${RELEASE_TAG#v}"
+          python -c "import stackemic; print(stackemic.__version__)"
+          deactivate
+      - name: Install every public extra in isolation
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for extra in async fastapi http mcp production starlette; do
+            python -m venv "extra-$extra"
+            # shellcheck source=/dev/null
+            . "extra-$extra/bin/activate"
+            python -m pip install --disable-pip-version-check --no-cache-dir \
+              --index-url https://pypi.org/simple \
+              "stackemic[$extra]==${RELEASE_TAG#v}"
+            python -c "import stackemic; print(stackemic.__version__)"
+            deactivate
+          done
+
+  verify-public-lock:
+    needs: [verify-python]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PIP_CONFIG_FILE: /dev/null
+      PIP_INDEX_URL: https://pypi.org/simple
+      PIP_EXTRA_INDEX_URL: ""
+      UV_DEFAULT_INDEX: https://pypi.org/simple
+      UV_NO_CONFIG: "1"
+    steps:
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Resolve a downstream lock without workspace sources
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -m pip install --disable-pip-version-check "uv==0.8.13"
+          mkdir downstream-lock
+          cd downstream-lock
+          uv init --bare
+          uv add --no-cache --no-sources \
+            --default-index https://pypi.org/simple \
+            "stackemic-core==${RELEASE_TAG#v}" \
+            "stackemic-audit==${RELEASE_TAG#v}" \
+            "stackemic-events==${RELEASE_TAG#v}" \
+            "stackemic-logging==${RELEASE_TAG#v}" \
+            "stackemic-middleware==${RELEASE_TAG#v}" \
+            "stackemic-ratelimit==${RELEASE_TAG#v}" \
+            "stackemic-soft-delete==${RELEASE_TAG#v}" \
+            "stackemic-timestamps==${RELEASE_TAG#v}" \
+            "stackemic-commands==${RELEASE_TAG#v}" \
+            "stackemic-files==${RELEASE_TAG#v}" \
+            "stackemic-git==${RELEASE_TAG#v}" \
+            "stackemic-projects==${RELEASE_TAG#v}" \
+            "stackemic==${RELEASE_TAG#v}" \
+            "stackemic-auth==${RELEASE_TAG#v}" \
+            "stackemic-caching==${RELEASE_TAG#v}" \
+            "stackemic-idempotency==${RELEASE_TAG#v}" \
+            "stackemic-push==${RELEASE_TAG#v}" \
+            "stackemic-telemetry==${RELEASE_TAG#v}" \
+            "stackemic-cli==${RELEASE_TAG#v}" \
+            "stackemic-fastapi==${RELEASE_TAG#v}" \
+            "stackemic-fastmcp==${RELEASE_TAG#v}" \
+            "stackemic-lancedb==${RELEASE_TAG#v}" \
+            "stackemic-sqlite-vectors==${RELEASE_TAG#v}" \
+            "stackemic-iroh==${RELEASE_TAG#v}" \
+            "stackemic-webmcp==${RELEASE_TAG#v}" \
+            "stackemic-push-relay==${RELEASE_TAG#v}" \
+            "stackemic-starlette==${RELEASE_TAG#v}" \
+            "stackemic-swagger==${RELEASE_TAG#v}" \
+            "stackemic-lsp==${RELEASE_TAG#v}" \
+            "stackemic-mcp==${RELEASE_TAG#v}"
+          uv lock --no-sources --no-cache
+          python - <<'PY'
+          import tomllib
+          import os
+          from pathlib import Path
+
+          lock = tomllib.loads(Path("uv.lock").read_text(encoding="utf-8"))
+          version = os.environ["RELEASE_TAG"].removeprefix("v")
+          roots = [
+              package
+              for package in lock["package"]
+              if package["source"] == {"virtual": "."}
+          ]
+          assert len(roots) == 1, roots
+          for package in lock["package"]:
+              if package["source"] == {"virtual": "."}:
+                  continue
+              assert set(package["source"]) == {"registry"}, package
+              assert package["source"]["registry"] == "https://pypi.org/simple", package
+          # The relay has its own version line; every other package belongs to this release.
+          requested = {dependency["name"] for dependency in roots[0]["dependencies"]}
+          stackemic = {
+              package["name"]: package["version"]
+              for package in lock["package"]
+              if package["name"].startswith("stackemic")
+          }
+          assert set(stackemic) - requested == {"stackemic-fastmcp-relay"}, stackemic
+          assert {stackemic[name] for name in requested} == {version}, stackemic
+          PY
+
+  verify-downstream-node:
+    needs: [verify-npm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "24.18"
+          registry-url: https://registry.npmjs.org
+      - name: Install supported npm
+        run: npm install --global npm@11.5.1
+      - name: Install and verify the public npm package
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir downstream-node
+          cd downstream-node
+          npm init -y >/dev/null
+          npm install --save-exact \
+            react@19.2.5 \
+            @tanstack/react-query@5.99.0 \
+            "@stackemic/typescript@${RELEASE_TAG#v}" \
+            "@stackemic/webmcp@${RELEASE_TAG#v}" \
+            "@stackemic/tanstack@${RELEASE_TAG#v}" \
+            "@stackemic/devtools@${RELEASE_TAG#v}"
+          node -e "Promise.all([import('@stackemic/typescript/browser'), import('@stackemic/typescript/node'), import('@stackemic/typescript/vite'), import('@stackemic/webmcp'), import('@stackemic/tanstack')]).catch((error) => { console.error(error); process.exit(1); })"
+          test -f node_modules/@stackemic/devtools/package.json
+          ./node_modules/.bin/stackemic-client --help
+          ./node_modules/.bin/stackemic-devtools --help
+          npm audit signatures
+
+  container-build:
+    needs: [materialize]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Generate the smoke token
+        run: |
+          token="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          echo "::add-mask::$token"
+          echo "STACKEMIC_CONTAINER_SMOKE_TOKEN=$token" >> "$GITHUB_ENV"
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Resolve immutable container identity
+        id: image
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "name=$IMAGE_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=$IMAGE_NAME:candidate-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Build exact release container
+        env:
+          IMAGE: ${{ steps.image.outputs.tag }}
+        run: |
+          mkdir -p build/release/container
+          docker buildx build \
+            --build-arg STACKEMIC_RELEASE_VERSION="${GITHUB_REF_NAME#v}" \
+            --build-arg STACKEMIC_RELEASE_REVISION="$GITHUB_SHA" \
+            --build-arg SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" \
+            --file deploy/Dockerfile \
+            --tag "$IMAGE" \
+            --output type=docker,dest=build/release/container/image.tar,rewrite-timestamp=true \
+            .
+          docker load --input build/release/container/image.tar
+      - name: Install checksum-pinned Trivy
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            https://github.com/aquasecurity/trivy/releases/download/v0.73.0/trivy_0.73.0_Linux-64bit.tar.gz \
+            --output "$RUNNER_TEMP/trivy.tar.gz"
+          echo "2edd39da482bb4e9831962487b68f68e3928ec3137794757f54d00383d79547b  $RUNNER_TEMP/trivy.tar.gz" | sha256sum --check
+          tar --extract --gzip --file "$RUNNER_TEMP/trivy.tar.gz" --directory "$RUNNER_TEMP" trivy
+          install "$RUNNER_TEMP/trivy" /usr/local/bin/trivy
+      - name: Scan exact container and generate image SBOM
+        env:
+          IMAGE: ${{ steps.image.outputs.tag }}
+        run: |
+          mkdir -p build/release/container
+          trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed "$IMAGE"
+          trivy image --format spdx-json \
+            --output build/release/container/image.raw.spdx.json "$IMAGE"
+          python3 tools/generate_artifact_sbom.py \
+            --output build/release/container/image.spdx.json \
+            --components-only \
+            --component-sbom build/release/container/image.raw.spdx.json \
+            --license-overrides .github/dependency-license-overrides.json \
+            --require-component stackemic
+          python3 tools/generate_artifact_sbom.py \
+            --validate-only build/release/container/image.spdx.json \
+            --require-component stackemic
+      - name: Exercise exact release container persistence and recovery
+        env:
+          STACKEMIC_IMAGE: ${{ steps.image.outputs.tag }}
+        run: |
+          export STACKEMIC_RELEASE_VERSION="${GITHUB_REF_NAME#v}"
+          export STACKEMIC_RELEASE_REVISION="$GITHUB_SHA"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH
+          deploy/exercise_container_baseline.sh
+      - name: Save exact scanned container for signing and publication
+        env:
+          IMAGE: ${{ steps.image.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/release/handoff
+          docker save --output build/release/handoff/image.tar "$IMAGE"
+          cp build/release/container/image.spdx.json build/release/handoff/image.spdx.json
+      - name: Upload exact scanned container handoff
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: release-container-handoff
+          path: build/release/handoff/
+          if-no-files-found: error
+      - name: Upload container scan and SBOM evidence
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: release-container-evidence
+          path: build/release/container/
+          if-no-files-found: error
+      - name: Clean up exact release container
+        if: always()
+        env:
+          STACKEMIC_IMAGE: ${{ steps.image.outputs.tag }}
+        run: |
+          export STACKEMIC_RELEASE_VERSION="${GITHUB_REF_NAME#v}"
+          export STACKEMIC_RELEASE_REVISION="$GITHUB_SHA"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH
+          docker compose -f deploy/docker-compose.yml down -v --remove-orphans || true
+
+  container-publish:
+    needs: [container-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    outputs:
+      image-name: ${{ steps.image.outputs.name }}
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - name: Resolve immutable container identity
+        id: image
+        run: |
+          set -euo pipefail
+          IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "name=$IMAGE_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=$IMAGE_NAME:candidate-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Download exact scanned container handoff
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-container-handoff
+          path: build/release/handoff
+      - name: Load exact scanned container
+        run: docker load --input build/release/handoff/image.tar
+      - name: Install checksum-pinned Cosign
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            https://github.com/sigstore/cosign/releases/download/v3.1.3/cosign-linux-amd64 \
+            --output "$RUNNER_TEMP/cosign"
+          echo "4629c757b7618056f8ddd7e2625ae9fdd94c0372a65049520bc7d9df9efc7f71  $RUNNER_TEMP/cosign" | sha256sum --check
+          install "$RUNNER_TEMP/cosign" /usr/local/bin/cosign
+      - name: Push exact scanned container
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.image.outputs.tag }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          REPO_DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")"
+          DIGEST="${REPO_DIGEST#*@}"
+          test "${DIGEST#sha256:}" != "$DIGEST"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+      - name: Sign exact container digest
+        env:
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: cosign sign --yes "$IMAGE_NAME@$DIGEST"
+      - name: Attest container provenance
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-name: ${{ steps.image.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+      - name: Attest container SBOM
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        with:
+          subject-name: ${{ steps.image.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: build/release/handoff/image.spdx.json
+          push-to-registry: true
+      - name: Verify container signature and attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          cosign verify "$IMAGE_NAME@$DIGEST" \
+            --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@refs/tags/$GITHUB_REF_NAME" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+          gh attestation verify "oci://$IMAGE_NAME@$DIGEST" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --predicate-type "https://slsa.dev/provenance/v1"
+          gh attestation verify "oci://$IMAGE_NAME@$DIGEST" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --predicate-type "https://spdx.dev/Document/v2.3"
+
+  complete:
+    needs:
+      - attest
+      - attest-vscode
+      - verify-downstream-python
+      - verify-public-lock
+      - verify-downstream-node
+      - vscode-artifacts
+      - container-publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: stackemic-release-promotion
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Download every tested platform-qualified VSIX
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: release-vsix-*
+          path: vscode-dist
+          merge-multiple: true
+      - name: Verify and attach tested VSIX files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "$(find vscode-dist -name '*.vsix' -type f | wc -l)" -eq 16
+          for digest in vscode-dist/*.sha256; do
+            (cd vscode-dist && sha256sum -c "$(basename "$digest")")
+          done
+          python3 tools/generate_artifact_sbom.py \
+            --output vscode-dist/vscode.spdx.json \
+            --component-sbom vscode-dist/vscode-components.spdx.json \
+            --license-overrides .github/dependency-license-overrides.json \
+            --require-component vscode-languageclient \
+            --require-component stackemic-lsp \
+            vscode-dist/*.vsix
+          mkdir -p remote-vscode
+          for artifact in vscode-dist/*.vsix vscode-dist/*.sha256; do
+            name="$(basename "$artifact")"
+            count="$(gh release view "$RELEASE_TAG" --json assets --jq \
+              "[.assets[] | select(.name == \"$name\")] | length")"
+            if [ "$count" = 0 ]; then
+              gh release upload "$RELEASE_TAG" "$artifact"
+            elif [ "$count" = 1 ]; then
+              gh release download "$RELEASE_TAG" --pattern "$name" --dir remote-vscode
+              cmp --silent "$artifact" "remote-vscode/$name"
+            else
+              echo "release contains duplicate VSIX asset: $name"
+              exit 1
+            fi
+          done
+      - name: Reject stale mutable promotion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 tools/check_release_promotion.py \
+            --candidate-tag "$RELEASE_TAG" \
+            --repository "$GITHUB_REPOSITORY"
+      - name: Publish the fully verified coordinated GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 tools/check_release_tag.py \
+            --tag "$RELEASE_TAG" \
+            --commit "$RELEASE_COMMIT"
+          gh release edit "$RELEASE_TAG" --draft=false --latest
+      - name: Promote verified container digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_NAME: ${{ needs.container-publish.outputs.image-name }}
+          DIGEST: ${{ needs.container-publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker pull "$IMAGE_NAME@$DIGEST"
+          VERSION_REF="$IMAGE_NAME:$GITHUB_REF_NAME"
+          if REMOTE_OUTPUT="$(docker buildx imagetools inspect "$VERSION_REF" \
+              --format '{{json .Manifest.Digest}}' 2>&1)"; then
+            REMOTE_DIGEST="$(printf '%s' "$REMOTE_OUTPUT" | tr -d '"')"
+            test "$REMOTE_DIGEST" = "$DIGEST"
+          else
+            case "$REMOTE_OUTPUT" in
+              *"not found"*|*"manifest unknown"*)
+                docker tag "$IMAGE_NAME@$DIGEST" "$VERSION_REF"
+                docker push "$VERSION_REF"
+                ;;
+              *)
+                printf '%s\n' "$REMOTE_OUTPUT" >&2
+                exit 1
+                ;;
+            esac
+          fi
+          docker tag "$IMAGE_NAME@$DIGEST" "$IMAGE_NAME:latest"
+          docker push "$IMAGE_NAME:latest"

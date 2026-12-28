@@ -1,0 +1,10 @@
+{
+  "project_name": "Stackemic",
+  "app_dir": ".",
+  "trees_dir": "trees",
+  "task_backend": "local",
+  "setup": {
+    "links": [],
+    "required_paths": []
+  }
+}

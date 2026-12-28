@@ -1,0 +1,173 @@
+{
+  "base": "f3eeaec0172ae80472d346931c7dcb70f003c763",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "2e929c65f481529cba9787f191457f63582516b9",
+    "bcd29b377b82c79d228a5f75a6cd0ea0835cfdab"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/adapters/cli/src/command.py": "sha256:704192444b4e37faafe3647904a9e2df7d848216ddac896ca97a04b23aa35be9",
+    "packages/adapters/cli/tests/test_cli_native_commands.py": "sha256:4a05cba3d02c9961fb3c3def6ca82b4511d056b11a012ec2a6e9b44b4987764f",
+    "packages/adapters/iroh/src/transport.py": "sha256:32f266ec48b9c30ae321ff0be0d4ba142ea6c5914c35f1341011edc4f7c51e68",
+    "packages/plugins/telemetry/src/plugin.py": "sha256:251f7ec9f8282d1717899b2190d570776ab7c51c243a1d2db05167d7435be115",
+    "packages/stackemic/src/stackemic/embeddings/runtime.py": "sha256:1da2b96063495f8db921e132a9be13dd03a493012b98b1fdc2673b2c13cd3729",
+    "packages/stackemic/src/stackemic/mesh/channel.py": "sha256:a9d2dc0ee5f7afc76afde35a620aa62918a5f6a523bef534640338b6adfb1401",
+    "packages/stackemic/src/stackemic/runtime/application_service/asgi.py": "sha256:6f195916bd40dcfb8774ec14516c7f618079040f9c0c914339fcac1d04eedd88",
+    "packages/stackemic/src/stackemic/runtime/application_service/listeners.py": "sha256:e7625ad7a899de45a72592b77730fda963bff8c7a68535b64f00b6b8fb754eea",
+    "packages/stackemic/src/stackemic/runtime/jobs/retention.py": "sha256:ccfa1ef83aedb8e669f2ed1f1b48668ca3cbe5bc6a29e27259056d22ad8527f2",
+    "packages/stackemic/src/stackemic/runtime/jobs/runtime.py": "sha256:52d5c0c77e511cfd884570ea5e8b364273ce0e74b490cce7447c8f4c8218dd20",
+    "packages/stackemic/src/stackemic/runtime/jobs/scheduling.py": "sha256:a4860bc30049ba80fd3a7208fdf4602b1b260cf446ed730800d3382ec24a63d4",
+    "packages/stackemic/src/stackemic/runtime/leases/client.py": "sha256:44a97be21d3a17e2d6fcf4d54c54e6105a6c1a29f2bc8e5ef89d2305b74409a5",
+    "packages/stackemic/src/stackemic/runtime/network/files_sync.py": "sha256:184757b1d88888cf47db37dbda8aa9844255bc914369691475727612a052a9f0",
+    "packages/stackemic/src/stackemic/runtime/network/forwarding.py": "sha256:7d6b9380d5c0aec3513157b3021f9d4f5558179a058879e8765b44f9de59f604",
+    "packages/stackemic/src/stackemic/runtime/network/membership.py": "sha256:3e23539bbd5a94130aea1b8a0f8473dc3662cf8dd99a0efbd5361e5b56e689cf",
+    "packages/stackemic/src/stackemic/runtime/network/peers.py": "sha256:f38ae91066f7d29561c50ca5290793cdf63d8a775340eb28488a07d8a8c4bdac",
+    "packages/stackemic/src/stackemic/runtime/network/rpc.py": "sha256:4aa3294bfeb44277c8bf627e79979101ef2f455d362d4d888708b0a68978c7f1",
+    "packages/stackemic/src/stackemic/runtime/network/streams.py": "sha256:246c55ceac39560af1147b7c3c7d20a24cf433df31911a42319008538d3c6932",
+    "packages/stackemic/src/stackemic/runtime/network/vectors.py": "sha256:5f3ec70638611f3ad7fee2098c228301651e8bfe694bc1eaef5bb4f3fa90aef4",
+    "packages/stackemic/src/stackemic/runtime/network_tasks.py": "sha256:cd0d5ac92834d7668067b822dba84b5c16d5d7833780107e871232869bc32ea5",
+    "packages/stackemic/src/stackemic/websocket/manager.py": "sha256:552886f1b91d99563cb070f23d70de6677894cd39798b514a34c29b80a83f7a2",
+    "packages/stackemic/tests/unit/test_lease_holder_deadline.py": "sha256:34f72002c9404e9f14136e1077dcb95991509e2a1a294461d84f4e09c33d4a79",
+    "packages/stackemic/tests/unit/test_network_rpc_cancellation.py": "sha256:6ca08d06b473c4fdb01954066e9c27ad290b551f2acf4c7492632c02e1b9254c"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "2e929c65f481529cba9787f191457f63582516b9"
+      ],
+      "commits": [
+        "2e929c65"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-cli-commands-accept-callable-objects-on-python-3-11-3-12-and.mdx"
+      ],
+      "sources": [
+        "packages/adapters/cli/src/command.py",
+        "packages/adapters/cli/tests/test_cli_native_commands.py"
+      ],
+      "title": "CLI commands accept callable objects on Python 3.11 to 3.13"
+    },
+    {
+      "commit_shas": [
+        "bcd29b377b82c79d228a5f75a6cd0ea0835cfdab"
+      ],
+      "commits": [
+        "bcd29b37"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-network-runtime-always-stops-on-python-3-11.mdx"
+      ],
+      "sources": [
+        "packages/adapters/iroh/src/transport.py",
+        "packages/plugins/telemetry/src/plugin.py",
+        "packages/stackemic/src/stackemic/embeddings/runtime.py",
+        "packages/stackemic/src/stackemic/mesh/channel.py",
+        "packages/stackemic/src/stackemic/runtime/application_service/asgi.py",
+        "packages/stackemic/src/stackemic/runtime/application_service/listeners.py",
+        "packages/stackemic/src/stackemic/runtime/jobs/retention.py",
+        "packages/stackemic/src/stackemic/runtime/jobs/runtime.py",
+        "packages/stackemic/src/stackemic/runtime/jobs/scheduling.py",
+        "packages/stackemic/src/stackemic/runtime/leases/client.py",
+        "packages/stackemic/src/stackemic/runtime/network/files_sync.py",
+        "packages/stackemic/src/stackemic/runtime/network/forwarding.py",
+        "packages/stackemic/src/stackemic/runtime/network/membership.py",
+        "packages/stackemic/src/stackemic/runtime/network/peers.py",
+        "packages/stackemic/src/stackemic/runtime/network/rpc.py",
+        "packages/stackemic/src/stackemic/runtime/network/streams.py",
+        "packages/stackemic/src/stackemic/runtime/network/vectors.py",
+        "packages/stackemic/src/stackemic/runtime/network_tasks.py",
+        "packages/stackemic/src/stackemic/websocket/manager.py",
+        "packages/stackemic/tests/unit/test_lease_holder_deadline.py",
+        "packages/stackemic/tests/unit/test_network_rpc_cancellation.py"
+      ],
+      "title": "Network runtimes always stop on Python 3.11"
+    }
+  ],
+  "head": "b6c62f31782370730f1f96a7d7be312da9ad917f",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:0f0bf819252ff247acadc0e0f8afa346fc2a3d66a84a9853bf36a09486c81f23",
+    "patch:36e6431fc1ce210cd7874f517a28d1d825b4bc9614183112fc19dbaddeb6c9ff",
+    "patch:7504e00998959aaae86472317fb636b965e34943bb1ea6484064cfca907b510f"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/files-agent-notes": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "notes/node-network-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/03-cli": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/15-node-network": "unaffected",
+    "user/06-capabilities/16-files": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/06-capabilities/18-embeddings": "unaffected",
+    "user/07-plugins/11-telemetry": "unaffected",
+    "user/08-adapters/04-typer": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/08-iroh": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/09-operate/10-node-network": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

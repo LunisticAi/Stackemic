@@ -1,0 +1,56 @@
+name: WebMCP WPT
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  webmcp-wpt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out pinned Web Platform Tests
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+        with:
+          repository: web-platform-tests/wpt
+          ref: 9b76e02313b0078f2808cb3065a84c1b450b4f8f
+          path: wpt
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.14"
+
+      - name: Verify Google Chrome
+        run: |
+          command -v google-chrome
+          google-chrome --version
+
+      - name: Configure WPT hosts
+        working-directory: wpt
+        run: python wpt make-hosts-file | sudo tee -a /etc/hosts
+
+      - name: Run WebMCP WPT
+        working-directory: wpt
+        run: |
+          ./wpt run \
+            --channel stable \
+            --headless \
+            --yes \
+            --binary-arg=--enable-experimental-web-platform-features \
+            --log-wptreport=wptreport.json \
+            chrome \
+            webmcp/
+
+      - name: Upload WPT report
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: webmcp-wpt-report
+          path: wpt/wptreport.json
+          if-no-files-found: ignore

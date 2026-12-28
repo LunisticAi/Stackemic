@@ -1,0 +1,257 @@
+x-stackemic-build: &stackemic-build
+  context: ..
+  dockerfile: deploy/Dockerfile
+  args:
+    STACKEMIC_RELEASE_VERSION: ${STACKEMIC_RELEASE_VERSION:?required}
+    STACKEMIC_RELEASE_REVISION: ${STACKEMIC_RELEASE_REVISION:?required}
+    SOURCE_DATE_EPOCH: ${SOURCE_DATE_EPOCH:?required}
+
+services:
+  stackemic:
+    image: ${STACKEMIC_IMAGE:-stackemic-production-baseline:local}
+    build: *stackemic-build
+    environment:
+      STACKEMIC_CONTAINER_SMOKE_TOKEN: ${STACKEMIC_CONTAINER_SMOKE_TOKEN:?required}
+      STACKEMIC_PRODUCTION_BASELINE_DATABASE: /var/lib/stackemic/production-baseline.sqlite3
+      STACKEMIC_PRODUCTION_BASELINE_BACKUP_DIRECTORY: /var/backups/stackemic
+      STACKEMIC_LOG_LEVEL: ${STACKEMIC_LOG_LEVEL:-INFO}
+      OTEL_SERVICE_NAME: stackemic-production-baseline
+      OTEL_SERVICE_VERSION: ${STACKEMIC_RELEASE_VERSION:?required}
+      OTEL_DEPLOYMENT_ENVIRONMENT: production
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4317}
+      OTEL_EXPORTER_OTLP_INSECURE: ${OTEL_EXPORTER_OTLP_INSECURE:-true}
+    ports:
+      - "127.0.0.1:${STACKEMIC_HOST_PORT:-8000}:8000"
+    volumes:
+      - stackemic-data:/var/lib/stackemic
+      - stackemic-backups:/var/backups/stackemic
+    restart: unless-stopped
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+    init: true
+    cpus: "1.0"
+    mem_limit: "512m"
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD", "python", "/app/deploy/container_healthcheck.py"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.130.1@sha256:9c247564e65ca19f97d891cca19a1a8d291ce631b890885b44e3503c5fdb3895
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./observability/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - "127.0.0.1:${OTEL_HEALTH_HOST_PORT:-13133}:13133"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+    profiles: ["observability"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/stackemic-alerts.yml:/etc/prometheus/stackemic-alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1@sha256:27c475db5fb156cab31d5c18a4251ac7ed567746a2483ff264516437a39b15ba
+    profiles: ["observability"]
+    environment:
+      ALERTMANAGER_WEBHOOK_URL: ${ALERTMANAGER_WEBHOOK_URL:-UNSET}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - >-
+        test "$$ALERTMANAGER_WEBHOOK_URL" != UNSET;
+        escaped_url="$$(printf '%s' "$$ALERTMANAGER_WEBHOOK_URL" | sed 's/[&|\\]/\\&/g')";
+        sed "s|__ALERTMANAGER_WEBHOOK_URL__|$$escaped_url|"
+        /etc/alertmanager/alertmanager.yml
+        > /tmp/alertmanager.yml;
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml
+    volumes:
+      - ./observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "127.0.0.1:9093:9093"
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:2.8.1@sha256:bc9245fe3da4e63dc4c6862d9c2dad9bcd8be13d0ba4f7705fa6acda4c904d0e
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./observability/tempo.yml:/etc/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.0@sha256:6ac590e7cabc2fbe8d7b8fc1ce9c9f0582177b334e0df9c927ebd9670469440f
+    profiles: ["observability"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-UNSET}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["test \"$$GF_SECURITY_ADMIN_PASSWORD\" != UNSET && exec /run.sh"]
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+  backup-scheduler:
+    build: *stackemic-build
+    profiles: ["disaster-recovery"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        while true; do
+          python /app/deploy/backup_sqlite.py \
+            --database /var/lib/stackemic/production-baseline.sqlite3 \
+            --backup-directory /var/backups/stackemic \
+            --success-timestamp /var/lib/stackemic-backup-health/local.timestamp
+          sleep 600
+        done
+    volumes:
+      - stackemic-data:/var/lib/stackemic
+      - stackemic-backups:/var/backups/stackemic
+      - stackemic-backup-health:/var/lib/stackemic-backup-health
+    healthcheck:
+      test: ["CMD", "python", "/app/deploy/backup_metrics.py", "check", "--timestamp", "/var/lib/stackemic-backup-health/local.timestamp", "--max-age-seconds", "780"]
+      interval: 30s
+      timeout: 5s
+      retries: 2
+      start_period: 60s
+    restart: unless-stopped
+
+  backup-uploader:
+    image: amazon/aws-cli:2.27.49@sha256:1b7003e3ecb737b7533d8e16a547b4bc36e912508c3532ae51003aad8d0cd41d
+    profiles: ["disaster-recovery"]
+    entrypoint: ["/bin/sh", "-c"]
+    environment:
+      STACKEMIC_BACKUP_BUCKET: ${STACKEMIC_BACKUP_BUCKET:-UNSET}
+      STACKEMIC_BACKUP_KMS_KEY_ID: ${STACKEMIC_BACKUP_KMS_KEY_ID:-UNSET}
+      STACKEMIC_BACKUP_BUCKET_DEDICATED: ${STACKEMIC_BACKUP_BUCKET_DEDICATED:-false}
+    command:
+      - |
+        set -eu
+        test "$$STACKEMIC_BACKUP_BUCKET" != UNSET
+        test "$$STACKEMIC_BACKUP_KMS_KEY_ID" != UNSET
+        test "$$STACKEMIC_BACKUP_BUCKET_DEDICATED" = true
+        mkdir -p /var/lib/stackemic-upload-state/quarantine
+        test "$$(aws s3api get-bucket-versioning \
+          --bucket "$$STACKEMIC_BACKUP_BUCKET" --query Status --output text)" = Enabled
+        expected_kms_arn="$$(aws kms describe-key --key-id "$$STACKEMIC_BACKUP_KMS_KEY_ID" \
+          --query KeyMetadata.Arn --output text)"
+        test -n "$$expected_kms_arn"
+        aws kms generate-data-key-without-plaintext \
+          --key-id "$$STACKEMIC_BACKUP_KMS_KEY_ID" --key-spec AES_256 >/dev/null
+        aws s3api put-bucket-lifecycle-configuration \
+          --bucket "$$STACKEMIC_BACKUP_BUCKET" \
+          --lifecycle-configuration file:///etc/stackemic/backup-lifecycle.json
+        while true; do
+          for receipt in /var/backups/stackemic/*.receipt.json; do
+            test -f "$$receipt" || continue
+            backup="$${receipt%.receipt.json}"
+            marker="/var/lib/stackemic-upload-state/$$(basename "$$receipt").uploaded"
+            if test -f "$$marker"; then
+              continue
+            fi
+            if ! test -f "$$backup"; then
+              echo "quarantining receipt without backup: $$receipt" >&2
+              mv "$$receipt" /var/lib/stackemic-upload-state/quarantine/
+              continue
+            fi
+            expected_sha="$$(sed -n 's/.*"sha256": "\([0-9a-f]\{64\}\)".*/\1/p' "$$receipt")"
+            actual_sha="$$(sha256sum "$$backup" | cut -d' ' -f1)"
+            if test -z "$$expected_sha" || test "$$actual_sha" != "$$expected_sha"; then
+              echo "quarantining invalid backup pair: $$backup" >&2
+              mv "$$backup" "$$receipt" /var/lib/stackemic-upload-state/quarantine/
+              continue
+            fi
+            aws s3 cp "$$backup" "s3://$$STACKEMIC_BACKUP_BUCKET/stackemic/" \
+              --only-show-errors \
+              --sse aws:kms \
+              --sse-kms-key-id "$$STACKEMIC_BACKUP_KMS_KEY_ID"
+            aws s3 cp "$$receipt" "s3://$$STACKEMIC_BACKUP_BUCKET/stackemic/" \
+              --only-show-errors \
+              --sse aws:kms \
+              --sse-kms-key-id "$$STACKEMIC_BACKUP_KMS_KEY_ID"
+            backup_size="$$(wc -c < "$$backup" | tr -d ' ')"
+            set -- $$(aws s3api head-object --bucket "$$STACKEMIC_BACKUP_BUCKET" \
+              --key "stackemic/$$(basename "$$backup")" \
+              --query '[ServerSideEncryption,SSEKMSKeyId,ContentLength]' --output text)
+            test "$$1" = aws:kms
+            test "$$2" = "$$expected_kms_arn"
+            test "$$3" = "$$backup_size"
+            receipt_size="$$(wc -c < "$$receipt" | tr -d ' ')"
+            set -- $$(aws s3api head-object --bucket "$$STACKEMIC_BACKUP_BUCKET" \
+              --key "stackemic/$$(basename "$$receipt")" \
+              --query '[ServerSideEncryption,SSEKMSKeyId,ContentLength]' --output text)
+            test "$$1" = aws:kms
+            test "$$2" = "$$expected_kms_arn"
+            test "$$3" = "$$receipt_size"
+            date +%s > /var/lib/stackemic-backup-health/.offhost.timestamp.tmp
+            mv /var/lib/stackemic-backup-health/.offhost.timestamp.tmp \
+              /var/lib/stackemic-backup-health/offhost.timestamp
+            touch "$$marker"
+            latest_receipt=/var/lib/stackemic-upload-state/latest-local-receipt
+            if test -f "$$latest_receipt"; then
+              previous_receipt="$$(cat "$$latest_receipt")"
+              case "$$previous_receipt" in
+                /var/backups/stackemic/*.receipt.json) ;;
+                *) echo "refusing invalid local retention pointer" >&2; exit 1 ;;
+              esac
+              if test "$$previous_receipt" != "$$receipt"; then
+                previous_backup="$${previous_receipt%.receipt.json}"
+                previous_marker="/var/lib/stackemic-upload-state/$$(basename "$$previous_receipt").uploaded"
+                rm -f "$$previous_backup" "$$previous_receipt" "$$previous_marker"
+              fi
+            fi
+            printf '%s\n' "$$receipt" > /var/lib/stackemic-upload-state/.latest-local-receipt.tmp
+            mv /var/lib/stackemic-upload-state/.latest-local-receipt.tmp "$$latest_receipt"
+          done
+          sleep 30
+        done
+    volumes:
+      - stackemic-backups:/var/backups/stackemic
+      - stackemic-backup-upload-state:/var/lib/stackemic-upload-state
+      - stackemic-backup-health:/var/lib/stackemic-backup-health
+      - ./backup-lifecycle.json:/etc/stackemic/backup-lifecycle.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/lib/stackemic-backup-health/offhost.timestamp && test $$(( $$(date +%s) - $$(cat /var/lib/stackemic-backup-health/offhost.timestamp) )) -le 780"]
+      interval: 30s
+      timeout: 5s
+      retries: 2
+      start_period: 90s
+    restart: unless-stopped
+
+  backup-metrics:
+    build: *stackemic-build
+    profiles: ["disaster-recovery"]
+    entrypoint: ["python", "/app/deploy/backup_metrics.py"]
+    command: ["serve", "--state-directory", "/var/lib/stackemic-backup-health", "--host", "0.0.0.0", "--port", "9101", "--max-age-seconds", "780"]
+    volumes:
+      - stackemic-backup-health:/var/lib/stackemic-backup-health:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9101/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 2
+      start_period: 90s
+    restart: unless-stopped
+
+volumes:
+  stackemic-data:
+  stackemic-backups:
+  stackemic-backup-upload-state:
+  stackemic-backup-health:
+  prometheus-data:
+  grafana-data:
+  tempo-data:

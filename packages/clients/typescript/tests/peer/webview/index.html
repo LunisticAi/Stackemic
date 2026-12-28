@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:3340 ws://127.0.0.1:3340; object-src 'none'; base-uri 'none'"
+    />
+    <title>Stackemic WebView proof</title>
+    <!-- A classic script, so it listens before any module or injected script runs. -->
+    <script src="./csp.js"></script>
+  </head>
+  <body>
+    <p>Stackemic light member in a WebView.</p>
+    <script type="module" src="./proof.mjs"></script>
+  </body>
+</html>

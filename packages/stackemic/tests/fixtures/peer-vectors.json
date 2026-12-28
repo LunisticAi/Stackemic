@@ -1,0 +1,328 @@
+{
+  "answers": {
+    "errors": [
+      {
+        "code": "peer_revoked",
+        "data": "AgAAAI57ImVycm9yIjp7ImNvZGUiOiJwZWVyX3Jldm9rZWQiLCJtZXNzYWdlIjoiY2VydGlmaWNhdGUgaXMgcmV2b2tlZCIsInN0YXR1cyI6NDAzfSwiaWQiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJvayI6ZmFsc2UsInYiOjJ9",
+        "id": "00000000-0000-0000-0000-000000000001",
+        "message": "certificate is revoked",
+        "status": 403
+      },
+      {
+        "code": "certificate_superseded",
+        "data": "AgAAAJt7ImVycm9yIjp7ImNvZGUiOiJjZXJ0aWZpY2F0ZV9zdXBlcnNlZGVkIiwibWVzc2FnZSI6ImNlcnRpZmljYXRlIGlzIHN1cGVyc2VkZWQiLCJzdGF0dXMiOjQwM30sImlkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwib2siOmZhbHNlLCJ2IjoyfQ==",
+        "id": "00000000-0000-0000-0000-000000000001",
+        "message": "certificate is superseded",
+        "status": 403
+      },
+      {
+        "code": "peer_unauthorized",
+        "data": "AgAAAI57ImVycm9yIjp7ImNvZGUiOiJwZWVyX3VuYXV0aG9yaXplZCIsIm1lc3NhZ2UiOiJoZWxsbyBpcyByZXF1aXJlZCIsInN0YXR1cyI6NDAzfSwiaWQiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJvayI6ZmFsc2UsInYiOjJ9",
+        "id": "00000000-0000-0000-0000-000000000001",
+        "message": "hello is required",
+        "status": 403
+      },
+      {
+        "code": "peer_unavailable",
+        "data": "AgAAAI97ImVycm9yIjp7ImNvZGUiOiJwZWVyX3VuYXZhaWxhYmxlIiwibWVzc2FnZSI6InBlZXIgaXMgdW5hdmFpbGFibGUiLCJzdGF0dXMiOjQwMH0sImlkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwib2siOmZhbHNlLCJ2IjoyfQ==",
+        "id": "00000000-0000-0000-0000-000000000001",
+        "message": "peer is unavailable",
+        "status": 400
+      },
+      {
+        "code": "protocol_invalid",
+        "data": "AgAAAJB7ImVycm9yIjp7ImNvZGUiOiJwcm90b2NvbF9pbnZhbGlkIiwibWVzc2FnZSI6InJlcXVlc3QgaXMgbWFsZm9ybWVkIiwic3RhdHVzIjo0MDB9LCJpZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMSIsIm9rIjpmYWxzZSwidiI6Mn0=",
+        "id": "00000000-0000-0000-0000-000000000001",
+        "message": "request is malformed",
+        "status": 400
+      }
+    ],
+    "ok": {
+      "body": {
+        "data": {
+          "ok": true
+        }
+      },
+      "data": "AgAAAFl7ImJvZHkiOnsiZGF0YSI6eyJvayI6dHJ1ZX19LCJpZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMSIsIm9rIjp0cnVlLCJ2IjoyfQ==",
+      "id": "00000000-0000-0000-0000-000000000001"
+    }
+  },
+  "certificates": {
+    "invalid": [
+      {
+        "json": "{\"body\": {\"v\": 4, \"network\": \"03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8\", \"node\": \"29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7\", \"application\": \"app\", \"permissions\": [\"client\", \"runner\"], \"tenant\": null, \"issued_at_ms\": 1765900000001, \"expires_at_ms\": 1765986400001, \"serial\": \"00000000-0000-0000-0000-000000000001\"}, \"signature\": \"jge21XtmcG3i3Y6BeA4+pFKRRwrBR2JVzWYv5iwUPwsKvuHt2esAtkAQrI8iIrf8ncyA9JL30s76jolLTo9/DA==\"}",
+        "name": "changed signature",
+        "network": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+        "reason": "signature"
+      },
+      {
+        "json": "{\"body\": {\"v\": 3, \"network\": \"03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8\", \"node\": \"29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7\", \"application\": \"app\", \"permissions\": [\"client\", \"runner\"], \"tenant\": null, \"issued_at_ms\": 1765900000001, \"expires_at_ms\": 1765986400001, \"serial\": \"00000000-0000-0000-0000-000000000001\"}, \"signature\": \"AzX11Ij7uORbUKxRzvCTKJ+Lw3GSYXsx5HwhsClZP2r6yYCho7zy73LSvRuPsG3BG9d7DVsrFBKI6ckBbV4oAw==\"}",
+        "name": "version 3",
+        "network": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+        "reason": "parse"
+      },
+      {
+        "json": "{\"body\": {\"v\": 4, \"network\": \"03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8\", \"node\": \"29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7\", \"application\": \"app\", \"permissions\": [\"client\", \"runner\"], \"tenant\": null, \"issued_at_ms\": 1.5, \"expires_at_ms\": 1765986400001, \"serial\": \"00000000-0000-0000-0000-000000000001\"}, \"signature\": \"cYMyAu2H1LJwsKhwPnEc4VwV9H56EMmNpHo0SYOfPa6Vg8IenwpEFc4D2pjhxv1jDcBKWBjv4SJZOkHCxXuCAw==\"}",
+        "name": "float timestamp",
+        "network": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+        "reason": "parse"
+      },
+      {
+        "json": "{\"body\": {\"v\": 4, \"network\": \"03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8\", \"node\": \"29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7\", \"application\": \"caf\\u00e9\", \"permissions\": [\"client\", \"runner\"], \"tenant\": null, \"issued_at_ms\": 1765900000001, \"expires_at_ms\": 1765986400001, \"serial\": \"00000000-0000-0000-0000-000000000001\"}, \"signature\": \"Tc1qJemDhPk+kTdFAobdW2RDdwsVUQsam9jcN0nK1PKL09KDDhgf0tVmMi15vMyLgH1hPnA6SAvDzXos0lsRDg==\"}",
+        "name": "non-ASCII application",
+        "network": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+        "reason": "parse"
+      },
+      {
+        "json": "{\"body\": {\"v\": 4, \"network\": \"03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8\", \"node\": \"29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7\", \"application\": \"app\", \"permissions\": [\"client\", \"runner\"], \"tenant\": null, \"issued_at_ms\": 1765900000001, \"expires_at_ms\": 1765986400001, \"serial\": \"00000000-0000-0000-0000-000000000001\"}, \"signature\": \"jwe21XtmcG3i3Y6BeA4+pFKRRwrBR2JVzWYv5iwUPwsKvuHt2esAtkAQrI8iIrf8ncyA9JL30s76jolLTo9/DA==\"}",
+        "name": "other network",
+        "network": "0bbc346a57667c380120bd9c7fd7e51d2c5fdfea37cd2f5bf405b2c6bf6f2d78",
+        "reason": "network"
+      }
+    ],
+    "network": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+    "node": "29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7",
+    "valid": [
+      {
+        "canonical": "eyJhcHBsaWNhdGlvbiI6ImFwcCIsImV4cGlyZXNfYXRfbXMiOjE3NjU5ODY0MDAwMDEsImlzc3VlZF9hdF9tcyI6MTc2NTkwMDAwMDAwMSwibmV0d29yayI6IjAzYTEwN2JmZjNjZTEwYmUxZDcwZGQxOGU3NGJjMDk5NjdlNGQ2MzA5YmE1MGQ1ZjFkZGM4NjY0MTI1NTMxYjgiLCJub2RlIjoiMjlhY2JhZTE0MWJjY2FmMGIyMmUxYTk0ZDM0ZDBiYzczNjFlNTI2ZDBiZmUxMmM4OTc5NGJjOTMyMjk2NmRkNyIsInBlcm1pc3Npb25zIjpbImNsaWVudCIsInJ1bm5lciJdLCJzZXJpYWwiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJ0ZW5hbnQiOm51bGwsInYiOjR9",
+        "expires_at_ms": 1765986400001,
+        "issued_at_ms": 1765900000001,
+        "json": "{\"body\": {\"v\": 4, \"network\": \"03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8\", \"node\": \"29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7\", \"application\": \"app\", \"permissions\": [\"client\", \"runner\"], \"tenant\": null, \"issued_at_ms\": 1765900000001, \"expires_at_ms\": 1765986400001, \"serial\": \"00000000-0000-0000-0000-000000000001\"}, \"signature\": \"jwe21XtmcG3i3Y6BeA4+pFKRRwrBR2JVzWYv5iwUPwsKvuHt2esAtkAQrI8iIrf8ncyA9JL30s76jolLTo9/DA==\"}",
+        "now_ms": 1765900001001
+      }
+    ]
+  },
+  "close_texts": [
+    {
+      "code": 4001,
+      "parsed": [
+        4001,
+        "revoked"
+      ],
+      "reason": "revoked",
+      "text": "4001 revoked"
+    },
+    {
+      "code": 4002,
+      "parsed": [
+        4002,
+        "superseded"
+      ],
+      "reason": "superseded",
+      "text": "4002 superseded"
+    },
+    {
+      "code": 4003,
+      "parsed": [
+        4003,
+        "expired"
+      ],
+      "reason": "expired",
+      "text": "4003 expired"
+    },
+    {
+      "code": 1000,
+      "parsed": [
+        1000,
+        "left the view"
+      ],
+      "reason": "left the view",
+      "text": "1000 left the view"
+    },
+    {
+      "code": 1000,
+      "parsed": [
+        1000,
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "text": "1000 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "code": 1013,
+      "parsed": [
+        1013,
+        "caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf"
+      ],
+      "reason": "caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9",
+      "text": "1013 caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf\u00e9caf"
+    },
+    {
+      "code": null,
+      "parsed": null,
+      "reason": "no code",
+      "text": "no code"
+    }
+  ],
+  "constants": {
+    "close_codes": {
+      "CLOSE_ABNORMAL": 1006,
+      "CLOSE_EXPIRED": 4003,
+      "CLOSE_GOING_AWAY": 1001,
+      "CLOSE_IDLE": 4000,
+      "CLOSE_INTERNAL": 1011,
+      "CLOSE_NORMAL": 1000,
+      "CLOSE_POLICY": 1008,
+      "CLOSE_PROTOCOL": 1002,
+      "CLOSE_REVOKED": 4001,
+      "CLOSE_SUPERSEDED": 4002,
+      "CLOSE_TOO_BIG": 1009,
+      "CLOSE_TRY_AGAIN": 1013
+    },
+    "envelope_version": 2,
+    "frame_kinds": {
+      "bytes": 2,
+      "close": 3,
+      "head": 0,
+      "text": 1
+    },
+    "hello_timeout_seconds": 5.0,
+    "join_alpn": "stackemic/join/2",
+    "join_timeout_seconds": 15.0,
+    "max_bi_streams": 128,
+    "max_close_bytes": 1024,
+    "max_close_reason_bytes": 123,
+    "max_concurrent_streams": 32,
+    "max_head_bytes": 16384,
+    "max_open_peer_streams": 64,
+    "peer_alpn": "stackemic/peer/2",
+    "peer_protocols": [
+      10
+    ]
+  },
+  "frames": [
+    {
+      "frame": "AAAAAAd7ImEiOjF9",
+      "kind": 0,
+      "name": "head",
+      "payload": "eyJhIjoxfQ=="
+    },
+    {
+      "frame": "AQAAAAtoZWxsbyBjYWbDqQ==",
+      "kind": 1,
+      "name": "text",
+      "payload": "aGVsbG8gY2Fmw6k="
+    },
+    {
+      "frame": "AgAAABAAAQIDBAUGBwgJCgsMDQ4P",
+      "kind": 2,
+      "name": "bytes",
+      "payload": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    {
+      "frame": "AgAAAAA=",
+      "kind": 2,
+      "name": "bytes_empty",
+      "payload": ""
+    },
+    {
+      "frame": "AwAAABx7ImNvZGUiOjEwMDAsInJlYXNvbiI6ImJ5ZSJ9",
+      "kind": 3,
+      "name": "close",
+      "payload": "eyJjb2RlIjoxMDAwLCJyZWFzb24iOiJieWUifQ=="
+    }
+  ],
+  "heads": [
+    {
+      "canonical": "eyJpZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMSIsImtpbmQiOiJyZXF1ZXN0Iiwib3AiOiJuZXR3b3JrLmNhbGwiLCJ2IjoyfQ==",
+      "head": "AAAAAFh7ImlkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwia2luZCI6InJlcXVlc3QiLCJvcCI6Im5ldHdvcmsuY2FsbCIsInYiOjJ9",
+      "value": {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "kind": "request",
+        "op": "network.call",
+        "v": 2
+      }
+    },
+    {
+      "canonical": "eyJjb250cm9sIjoibGluZVxuXHR0YWJcdTAwMDFcdTAwN2YiLCJlbW9qaSI6Ilx1ZDgzZFx1ZGUwMCIsInF1b3RlIjoiYVwiYlxcYyIsInRleHQiOiJjYWZcdTAwZTkifQ==",
+      "head": "AAAAAGF7ImNvbnRyb2wiOiJsaW5lXG5cdHRhYlx1MDAwMVx1MDA3ZiIsImVtb2ppIjoiXHVkODNkXHVkZTAwIiwicXVvdGUiOiJhXCJiXFxjIiwidGV4dCI6ImNhZlx1MDBlOSJ9",
+      "value": {
+        "control": "line\n\ttab\u0001\u007f",
+        "emoji": "\ud83d\ude00",
+        "quote": "a\"b\\c",
+        "text": "caf\u00e9"
+      }
+    },
+    {
+      "canonical": "eyJhIjpbdHJ1ZSxmYWxzZSxudWxsLC03LDBdLCJiIjoxLCJuZXN0ZWQiOnsieSI6e30sInoiOiIifX0=",
+      "head": "AAAAADt7ImEiOlt0cnVlLGZhbHNlLG51bGwsLTcsMF0sImIiOjEsIm5lc3RlZCI6eyJ5Ijp7fSwieiI6IiJ9fQ==",
+      "value": {
+        "a": [
+          true,
+          false,
+          null,
+          -7,
+          0
+        ],
+        "b": 1,
+        "nested": {
+          "y": {},
+          "z": ""
+        }
+      }
+    }
+  ],
+  "requests": [
+    {
+      "body": {
+        "labels": [],
+        "member": "light",
+        "protocols": [
+          10
+        ],
+        "purpose": "call",
+        "stackemic_version": null
+      },
+      "data": "AAAAAFl7ImlkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwia2luZCI6InJlcXVlc3QiLCJvcCI6Im5ldHdvcmsuaGVsbG8iLCJ2IjoyfQIAAABZeyJsYWJlbHMiOltdLCJtZW1iZXIiOiJsaWdodCIsInByb3RvY29scyI6WzEwXSwicHVycG9zZSI6ImNhbGwiLCJzdGFja2VtaWNfdmVyc2lvbiI6bnVsbH0=",
+      "id": "00000000-0000-0000-0000-000000000001",
+      "op": "network.hello"
+    },
+    {
+      "body": {
+        "payload": {
+          "name": "caf\u00e9"
+        },
+        "route": "route-id"
+      },
+      "data": "AAAAAFh7ImlkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwia2luZCI6InJlcXVlc3QiLCJvcCI6Im5ldHdvcmsuY2FsbCIsInYiOjJ9AgAAADN7InBheWxvYWQiOnsibmFtZSI6ImNhZlx1MDBlOSJ9LCJyb3V0ZSI6InJvdXRlLWlkIn0=",
+      "id": "00000000-0000-0000-0000-000000000001",
+      "op": "network.call"
+    }
+  ],
+  "stream_heads": {
+    "accept": {
+      "head": "AAAAAD17ImlkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwib2siOnRydWUsInYiOjJ9",
+      "id": "00000000-0000-0000-0000-000000000001"
+    },
+    "open": {
+      "head": "AAAAAGN7ImlkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwia2luZCI6InN0cmVhbSIsInBheWxvYWQiOnt9LCJyb3V0ZSI6InJvdXRlLWlkIiwidiI6Mn0=",
+      "id": "00000000-0000-0000-0000-000000000001"
+    },
+    "refusal": {
+      "code": "peer_unauthorized",
+      "head": "AAAAAKR7ImVycm9yIjp7ImNvZGUiOiJwZWVyX3VuYXV0aG9yaXplZCIsIm1lc3NhZ2UiOiJhIGxpZ2h0IG1lbWJlciBvcGVucyBvbmx5IHJvdXRlIHN0cmVhbXMiLCJzdGF0dXMiOjQwM30sImlkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwib2siOmZhbHNlLCJ2IjoyfQ==",
+      "id": "00000000-0000-0000-0000-000000000001",
+      "message": "a light member opens only route streams",
+      "status": 403
+    },
+    "service": {
+      "head": "AAAAAFR7ImlkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwia2luZCI6InNlcnZpY2UiLCJzZXJ2aWNlIjoiYW55IiwidiI6Mn0=",
+      "id": "00000000-0000-0000-0000-000000000001"
+    }
+  },
+  "tickets": [
+    {
+      "admin": {
+        "direct_addresses": [
+          "192.0.2.1:4000",
+          "[2001:db8::1]:4001"
+        ],
+        "node_id": "29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7",
+        "relay_url": "https://relay.example.test"
+      },
+      "network": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "secret": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+      "ticket": "stkn1.eyJhZG1pbiI6eyJkaXJlY3RfYWRkcmVzc2VzIjpbIjE5Mi4wLjIuMTo0MDAwIiwiWzIwMDE6ZGI4OjoxXTo0MDAxIl0sIm5vZGVfaWQiOiIyOWFjYmFlMTQxYmNjYWYwYjIyZTFhOTRkMzRkMGJjNzM2MWU1MjZkMGJmZTEyYzg5Nzk0YmM5MzIyOTY2ZGQ3IiwicmVsYXlfdXJsIjoiaHR0cHM6Ly9yZWxheS5leGFtcGxlLnRlc3QifSwibmV0d29yayI6IjAzYTEwN2JmZjNjZTEwYmUxZDcwZGQxOGU3NGJjMDk5NjdlNGQ2MzA5YmE1MGQ1ZjFkZGM4NjY0MTI1NTMxYjgiLCJzZWNyZXQiOiJRRUZDUTBSRlJrZElTVXBMVEUxT1QxQlJVbE5VVlZaWFdGbGFXMXhkWGw4In0"
+    }
+  ]
+}

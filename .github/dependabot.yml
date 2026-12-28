@@ -1,0 +1,62 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: npm
+    directories:
+      - "/packages/clients/typescript"
+      - "/packages/apps/devtools"
+      - "/packages/apps/vscode"
+      - "/examples/minimal_app/frontend"
+      - "/packages/adapters/webmcp/client/typescript"
+      - "/packages/clients/plugins/tanstack"
+    schedule:
+      interval: monthly
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: cargo
+    directories:
+      - "/packages/adapters/fastmcp/relay"
+      - "/packages/clients/typescript/native/iroh-wasm"
+    schedule:
+      interval: monthly
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: docker
+    directories:
+      - "/deploy"
+      - "/packages/adapters/iroh/tests/e2e/docker"
+    schedule:
+      interval: monthly
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope

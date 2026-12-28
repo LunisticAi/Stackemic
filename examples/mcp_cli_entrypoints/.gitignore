@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.db
+.stackemic-cache/
+# The example resolves against this checkout, so its lock file is not shared.
+uv.lock

@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-core"
+version = "0.3.0"
+description = "Production-grade database DSL for Python with framework adapters"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading :: 1 - Unstable",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+keywords = ["database", "orm", "starlette", "sqlalchemy", "rest-api"]
+dependencies = [
+    "sqlalchemy>=2.1.8,<3",
+    "alembic>=1.20.1,<2",
+    "pydantic>=2.14.3,<3",
+    "pydantic-settings>=2.16.2,<3",
+    "packaging>=26.3,<27",
+    "psutil>=7.2.2,<8",
+    "anyio>=4.16.0,<5",
+    "uvicorn>=0.54.0,<1",
+    "platformdirs>=4.14.5,<5",
+    "tzdata>=2026.6,<2027; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+network = ["cryptography>=50.0.2,<51"]
+setup = ["rich>=15.0.0,<16", "questionary>=2.1.1,<3", "setmyvibe>=0.3.2,<0.4"]
+openai = ["openai>=3.49.0,<4"]
+transformers = ["transformers>=5.22.2,<6", "torch>=2.6,<3"]
+sentence-transformers = ["sentence-transformers>=6.3.0,<7", "torch>=2.6,<3"]
+dev = [
+    "pytest>=9.2.0,<10",
+    "pytest-cov>=7.1.0,<8",
+    "pytest-asyncio>=1.4.1.post1,<2",
+    "mypy>=2.4.1,<3",
+    "ruff>=0.17.5,<1",
+    "httpx>=0.28.1,<1",
+    "httpx2>=2.16.0,<3",
+    "build>=1.6.1,<2",
+    "twine>=7.0.0,<8",
+    "circuitbreaker>=2.1.3,<3",
+    "maturin>=1.9,<2",
+    "sniffio>=1.3,<2",
+]
+
+[project.scripts]
+stackemic = "stackemic.tooling.cli:main"
+
+[project.entry-points."stackemic.adapter_commands"]
+http = "stackemic.tooling.toolbox.http:COMMANDS"
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[tool.setuptools]
+py-modules = ["_stackemic_import_finder"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.package-data]
+stackemic = ["py.typed", "databases/migrations/environment/*.mako", "tooling/skills/*/SKILL.md"]

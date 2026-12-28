@@ -1,0 +1,42 @@
+---
+title: "Keep an installed application stopped until you enable it"
+category: added
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "7a2565eb"
+group: "g1"
+templates:
+  - "user/09-operate/09-runtime-tools"
+  - "user/09-operate/03-production"
+  - "user/09-operate/08-troubleshooting"
+sources:
+  - "packages/stackemic/src/stackemic/adapters/asgi/launcher.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/README.md"
+  - "packages/stackemic/src/stackemic/runtime/application_service/__init__.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/client.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/control.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/disabled.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/errors.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/paths.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/service.py"
+  - "packages/stackemic/src/stackemic/runtime/application_service/supervisor_control.py"
+  - "packages/stackemic/src/stackemic/tooling/commands/migrate.py"
+  - "packages/stackemic/src/stackemic/tooling/commands/runtime.py"
+  - "packages/stackemic/src/stackemic/tooling/migrations/upgrade.py"
+  - "packages/stackemic/src/stackemic/tooling/parser.py"
+  - "packages/stackemic/tests/integration/test_application_runtime_singleton.py"
+  - "packages/stackemic/tests/integration/test_installed_mcp_private_bridge.py"
+  - "packages/stackemic/tests/unit/test_application_runtime_disabled.py"
+  - "packages/stackemic/tests/unit/test_application_runtime_supervisor_control.py"
+  - "packages/stackemic/tests/unit/test_asgi_launcher.py"
+  - "packages/stackemic/tests/unit/test_candidate_application_upgrade.py"
+  - "packages/stackemic/tests/unit/test_migrate_cli.py"
+  - "packages/tooling/mcp-server/src/stackemic_mcp/integrations/runtime_control.py"
+  - "packages/tooling/mcp-server/tests/unit/test_runtime_control.py"
+commits:
+  - "01c40e46"
+  - "0a269eef"
+---
+`stackemic runtime disable <app> --reason TEXT` stops the runtime and refuses every later start, across client calls, logins, reboots, and reinstalls. It also ends a runtime that does not answer. `stackemic runtime enable <app>` lets the next client call start it again.

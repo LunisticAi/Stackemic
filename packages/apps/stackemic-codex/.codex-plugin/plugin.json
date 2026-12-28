@@ -1,0 +1,35 @@
+{
+  "name": "stackemic-codex",
+  "version": "0.1.0+codex.20260823140855",
+  "description": "Run Stackemic analyzer diagnostics after Codex edits Python files.",
+  "author": {
+    "name": "Stackemic Team"
+  },
+  "homepage": "https://github.com/LunisticAi/Stackemic",
+  "repository": "https://github.com/LunisticAi/Stackemic",
+  "license": "MPL-2.0",
+  "keywords": [
+    "stackemic",
+    "codex",
+    "hooks",
+    "diagnostics",
+    "code-intelligence"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Stackemic Codex",
+    "shortDescription": "Bubble Stackemic diagnostics after Codex edits",
+    "longDescription": "Stackemic Codex runs the Stackemic analyzer after Python file edits and feeds diagnostics back into the Codex thread.",
+    "developerName": "Stackemic Team",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Hooks",
+      "Code Intelligence"
+    ],
+    "defaultPrompt": [
+      "Fix the Stackemic diagnostics from the latest edit.",
+      "Use Stackemic diagnostics while editing this project."
+    ],
+    "brandColor": "#0F766E"
+  }
+}

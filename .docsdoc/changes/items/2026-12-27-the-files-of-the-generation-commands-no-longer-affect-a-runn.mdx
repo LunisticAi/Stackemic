@@ -1,0 +1,15 @@
+---
+title: "The files of the generation commands no longer affect a running application"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+`ENDPOINTS.md`, `openapi.json`, `router.cache.json`, and `stackemic.freeze.json` in the project folder no longer count as a source change. Before, an agent that connected while one of these files was written could lose its MCP connection.

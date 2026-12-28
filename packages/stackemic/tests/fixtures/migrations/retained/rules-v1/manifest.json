@@ -1,0 +1,31 @@
+{
+  "database_base64": "rules-v1.sqlite3.b64",
+  "database_sha256": "030d39f9d4e2f59a839818599195bb954cee15c963a698569da8d473a891a125",
+  "expected_rows": {
+    "rules": [
+      {
+        "body": "allow(role == admin)",
+        "id": 1,
+        "slug": "Allow Admin",
+        "status": "published"
+      },
+      {
+        "body": "review(document)",
+        "id": 2,
+        "slug": "Review Draft",
+        "status": "draft"
+      }
+    ]
+  },
+  "fixture_format": 1,
+  "fixture_id": "rules-v1",
+  "head_revision": "rg_0005",
+  "project_path": "../../rules_current",
+  "provenance": {
+    "origin": "downstream_regression_reproduction",
+    "source_incident": "Shared database missing newer Stackemic tables and columns"
+  },
+  "source_release": "Rules retained v1 schema fixture",
+  "source_revision": "rg_0001",
+  "source_stackemic_version": "0.2.x"
+}

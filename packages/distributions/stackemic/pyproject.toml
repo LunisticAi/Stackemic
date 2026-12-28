@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic"
+version = "0.3.0"
+description = "Write a data model once. Get an HTTP API, MCP tools for AI agents, and typed clients."
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading :: 1 - Unstable",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "stackemic-core[setup]==0.3.0",
+    "stackemic-audit==0.3.0",
+    "stackemic-events==0.3.0",
+    "stackemic-logging==0.3.0",
+    "stackemic-middleware==0.3.0",
+    "stackemic-ratelimit==0.3.0",
+    "stackemic-soft-delete==0.3.0",
+    "stackemic-timestamps==0.3.0",
+    "stackemic-commands==0.3.0",
+    "stackemic-files==0.3.0",
+    "stackemic-git==0.3.0",
+    "stackemic-projects==0.3.0",
+]
+keywords = ["stackemic", "installation", "distribution"]
+
+[project.optional-dependencies]
+starlette = ["stackemic-starlette>=0.3,<0.4"]
+fastapi = ["stackemic-fastapi>=0.3,<0.4"]
+mcp = ["stackemic-fastmcp>=0.3,<0.4"]
+http = ["httpx>=0.28.1,<1"]
+async = ["aiosqlite>=0.22.1,<1", "greenlet>=3.5.6,<4"]
+production = ["circuitbreaker>=2.1.3,<3"]
+dev = ["stackemic-core[dev]==0.3.0"]
+compression = ["stackemic-middleware[compression]==0.3.0"]
+all = [
+    "stackemic-starlette>=0.3,<0.4",
+    "stackemic-fastapi>=0.3,<0.4",
+    "stackemic-fastmcp>=0.3,<0.4",
+    "uvicorn>=0.54.0,<1",
+    "httpx>=0.28.1,<1",
+    "aiosqlite>=0.22.1,<1",
+    "greenlet>=3.5.6,<4",
+    "circuitbreaker>=2.1.3,<3",
+    "stackemic-middleware[compression]==0.3.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[tool.setuptools]
+packages = []

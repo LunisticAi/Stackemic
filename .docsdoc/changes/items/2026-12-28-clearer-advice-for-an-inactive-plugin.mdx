@@ -1,0 +1,16 @@
+---
+title: "Clearer advice for an inactive plugin"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "73cc55ff"
+group: "g5"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/plugins/diagnostics.py"
+commits:
+  - "cc1a8432"
+---
+The advice for `STACKEMIC_PLUGIN_INACTIVE` now says to add the plugin to `plugins=[...]`. It no longer asks for an initialized object, because a class is accepted too.

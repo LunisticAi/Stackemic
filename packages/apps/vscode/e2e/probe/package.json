@@ -1,0 +1,19 @@
+{
+  "name": "stackemic-e2e-probe",
+  "displayName": "Stackemic E2E Probe",
+  "version": "0.0.0",
+  "private": true,
+  "publisher": "stackemic-e2e",
+  "description": "Reads what the Stackemic extension shows through the VS Code API and writes it to a JSON file.",
+  "license": "MPL-2.0",
+  "engines": {
+    "vscode": ">=1.116.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionDependencies": [
+    "stackemic.stackemic"
+  ]
+}

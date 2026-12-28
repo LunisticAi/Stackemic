@@ -1,0 +1,17 @@
+---
+title: "A user, role, or API key model can choose its id type"
+category: changed
+audience: user
+breaking: true
+breaking_reason: "A user, role, or API key model can choose its id type."
+migration: "To keep text ids, declare the text `id` column with its default in the subclass. Otherwise, create a revision for the new column type."
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+Declare `id` with another type in your subclass of `BaseUser`, `BaseUserRole`, or `BaseAPIKey`, or take it from your app base model. Without a declaration, these models use integer ids.

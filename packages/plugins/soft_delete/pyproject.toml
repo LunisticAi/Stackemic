@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-soft-delete"
+version = "0.3.0"
+description = "Soft delete plugin for Stackemic applications"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = ["Development Status :: 4 - Beta", "Intended Audience :: Developers", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13", "Programming Language :: Python :: 3.14", "Typing :: Typed"]
+keywords = ["stackemic", "soft-delete", "plugin"]
+dependencies = ["stackemic-core==0.3.0"]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[project.entry-points."stackemic.plugins"]
+soft_delete = "stackemic.plugins.soft_delete:SoftDelete"
+
+[tool.setuptools]
+packages = ["stackemic.plugins.soft_delete"]
+
+[tool.setuptools.package-dir]
+"stackemic.plugins.soft_delete" = "src"
+
+[tool.setuptools.package-data]
+"stackemic.plugins.soft_delete" = ["py.typed"]

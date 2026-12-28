@@ -1,0 +1,7 @@
+{
+  "format_version": 1,
+  "maximum_total_seconds": 300,
+  "minimum_executed_tests": 64,
+  "reviewed_at": "2026-08-27",
+  "scope": "packages/stackemic/tests/benchmarks, packages/adapters/fastmcp/tests/benchmarks"
+}

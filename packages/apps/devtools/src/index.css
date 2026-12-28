@@ -1,0 +1,231 @@
+@import "tailwindcss";
+/* Stackemic site tokens from the LunisticAi design system (dispatched, do not edit). */
+@import "./generated/lunisticai/website/stackemic/theme.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tailwind names resolve to the Stackemic design-system tokens, which apply under
+ * html[data-site-key="stackemic"] (index.html) and its .dark mode. Corner radii and
+ * shadows follow the brand: square controls and frames with offset shadows.
+ */
+@theme {
+  --color-canvas: rgb(var(--bg-primary));
+  --color-surface: rgb(var(--surface-primary));
+  --color-surface-muted: rgb(var(--surface-secondary));
+  --color-content: rgb(var(--text-primary));
+  --color-muted: rgb(var(--text-muted));
+  --color-subtle: rgb(var(--text-muted) / 0.72);
+  --color-line: rgb(var(--border-primary));
+  --color-line-strong: rgb(var(--border-strong));
+  --color-primary: rgb(var(--accent-primary));
+  --color-primary-hover: rgb(var(--glow-hover));
+  --color-on-primary: rgb(var(--accent-primary-foreground));
+  --color-secondary: rgb(var(--accent-secondary));
+  --color-tertiary: rgb(var(--accent-tertiary));
+  --color-focus: rgb(var(--accent-primary) / 0.45);
+  --color-popover: rgb(var(--surface-primary));
+  --color-success: rgb(var(--accent-success));
+  --color-success-bg: rgb(var(--accent-success) / 0.12);
+  --color-info: rgb(var(--accent-info));
+  --color-info-bg: rgb(var(--accent-info) / 0.12);
+  --color-warning: rgb(var(--accent-warning));
+  --color-warning-bg: rgb(var(--accent-warning) / 0.12);
+  --color-danger: rgb(var(--state-danger));
+  --color-danger-bg: rgb(var(--state-danger) / 0.14);
+
+  --radius-sm: var(--radius-s);
+  --radius-md: var(--control-radius);
+  --radius-lg: var(--control-radius);
+  --radius-xl: var(--control-radius);
+  --radius-2xl: var(--frame-radius);
+  --radius-3xl: var(--frame-radius);
+  --radius-pill: var(--control-radius);
+
+  --shadow-sm: var(--shadow-control-rest);
+  --shadow-md: var(--shadow-surface);
+  --shadow-lg: var(--shadow-ambient);
+  --shadow-panel: var(--frame-shadow);
+}
+
+/* The Stackemic brand has no danger color; DevTools keeps its own. */
+:root {
+  --state-danger: 255 92 92;
+}
+
+.dark {
+  --state-danger: 255 120 120;
+}
+
+:root,
+.dark {
+  color-scheme: dark;
+}
+
+/* Native scrollbars stay thin and take the brand accent, as in the design-system UI layer. */
+:root {
+  scrollbar-color: rgb(var(--accent-primary) / 0.5) rgb(var(--surface-primary) / 0.6);
+}
+
+*,
+::before,
+::after {
+  scrollbar-width: thin;
+}
+
+@layer base {
+  html {
+    @apply bg-canvas;
+  }
+
+  body {
+    @apply min-h-screen bg-canvas text-content antialiased;
+    font-weight: var(--font-weight-body);
+    background-image:
+      radial-gradient(circle at top left, rgb(var(--atmo-spot-a) / 0.28), transparent 28rem),
+      radial-gradient(circle at top right, rgb(var(--atmo-spot-b) / 0.22), transparent 24rem),
+      linear-gradient(180deg, rgb(var(--gradient-start)), rgb(var(--gradient-mid)) 45%, rgb(var(--gradient-end)));
+  }
+
+  #root {
+    @apply min-h-screen;
+  }
+
+  ::selection {
+    background: rgb(var(--selection-bg) / 0.35);
+  }
+}
+
+@layer components {
+  .app-shell {
+    @apply min-h-screen bg-transparent text-content;
+  }
+
+  .glass-panel {
+    @apply rounded-3xl bg-surface/80 shadow-panel backdrop-blur-xl;
+    border: var(--frame-border);
+  }
+
+  .panel-card {
+    @apply rounded-2xl border border-line bg-surface p-5 shadow-sm dark:bg-surface/75;
+  }
+
+  .panel-card-muted {
+    @apply rounded-2xl border border-line bg-surface-muted p-4 shadow-sm dark:bg-surface-muted/45;
+  }
+
+  .panel-heading {
+    @apply text-[11px] font-semibold uppercase tracking-[0.24em] text-muted;
+  }
+
+  .panel-title {
+    @apply text-xl font-semibold tracking-tight text-content;
+  }
+
+  .panel-subtitle {
+    @apply text-sm leading-6 text-muted;
+  }
+
+  .stat-chip {
+    @apply inline-flex items-center gap-2 rounded-pill border border-line bg-surface px-3 py-1 text-[11px] font-medium text-muted shadow-sm;
+  }
+
+  .soft-pill {
+    @apply inline-flex items-center rounded-pill border border-line bg-surface-muted px-2.5 py-1 text-[11px] font-medium text-muted;
+  }
+
+  .metric-card {
+    @apply rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm dark:bg-surface/70;
+  }
+
+  .section-card {
+    @apply rounded-2xl border border-line bg-surface p-5 shadow-sm space-y-4 dark:bg-surface/75;
+  }
+
+  .table-shell {
+    @apply overflow-hidden rounded-2xl border border-line bg-surface dark:bg-canvas/50;
+  }
+
+  .detail-table {
+    @apply w-full border-separate border-spacing-0 text-sm;
+  }
+
+  .detail-column {
+    @apply border-b border-line bg-surface-muted px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.2em] text-muted dark:bg-surface/70;
+  }
+
+  .detail-cell {
+    @apply border-b border-line px-4 py-3 align-top text-sm text-content;
+  }
+
+  .code-block {
+    @apply overflow-auto px-4 py-3 text-xs leading-6;
+    border-radius: var(--code-frame-radius);
+    border: var(--code-frame-border);
+    box-shadow: var(--code-frame-shadow);
+    background: var(--code-background);
+    color: var(--code-foreground);
+  }
+
+  .code-block .token.comment,
+  .code-block .token.prolog,
+  .code-block .token.doctype,
+  .code-block .token.cdata {
+    color: var(--code-token-comment);
+  }
+
+  .code-block .token.punctuation {
+    color: var(--code-token-punctuation);
+  }
+
+  .code-block .token.property,
+  .code-block .token.tag,
+  .code-block .token.constant,
+  .code-block .token.symbol,
+  .code-block .token.deleted,
+  .code-block .token.namespace,
+  .code-block .token.variable,
+  .code-block .token.attr-name {
+    color: var(--code-token-parameter);
+  }
+
+  .code-block .token.boolean,
+  .code-block .token.number,
+  .code-block .token.regex,
+  .code-block .token.important {
+    color: var(--code-token-number);
+  }
+
+  .code-block .token.selector,
+  .code-block .token.string,
+  .code-block .token.char,
+  .code-block .token.inserted,
+  .code-block .token.attr-value {
+    color: var(--code-token-string);
+  }
+
+  .code-block .token.operator,
+  .code-block .token.entity,
+  .code-block .token.url {
+    color: var(--code-token-operator);
+  }
+
+  .code-block .token.atrule,
+  .code-block .token.keyword {
+    color: var(--code-token-keyword);
+  }
+
+  .code-block .token.function,
+  .code-block .token.class-name,
+  .code-block .token.builtin {
+    color: var(--code-token-function);
+  }
+
+  .surface-input {
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-content shadow-sm outline-none transition focus:border-line-strong focus:ring-4 focus:ring-focus dark:bg-canvas/80;
+  }
+
+  .surface-textarea {
+    @apply min-h-[9rem] w-full rounded-lg border border-line bg-surface px-3 py-3 font-mono text-xs leading-6 text-content shadow-sm outline-none transition focus:border-line-strong focus:ring-4 focus:ring-focus dark:bg-canvas/80;
+  }
+}

@@ -1,0 +1,17 @@
+---
+title: "An environment file that other users can read is refused"
+category: changed
+audience: user
+breaking: true
+breaking_reason: "An environment file that other users can read is refused."
+migration: "Run `chmod 600` on the file."
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+Every environment file must have mode 600, also the file of the login service.

@@ -1,0 +1,262 @@
+---
+paths:
+- ./examples
+- ./packages/stackemic/src/stackemic
+tags:
+- user-facing
+- overview
+- index
+user_facing:
+  website_prefix: ""
+  section: overview
+  section_order: 0
+  order: 1
+  title: Why Stackemic
+  translation_id: stackemic-user-overview-index
+---
+
+# Why Stackemic
+
+Stackemic is a Python framework for applications that keep their data in SQLite and serve it through
+ASGI. You write a data model and its operations once. People, programs, and AI agents then call the same code.
+
+> **Stackemic is experimental.** We do not recommend it for production
+> deployments yet. It is fully usable for local projects and prototypes.
+> SQLite is its only database today. Support for more databases is planned.
+
+## One class, many ways to call it
+
+A **stack** is one class that holds a data model and its operations.
+
+```python title="app.py"
+from __future__ import annotations
+
+from stackemic import BaseModel, GET, POST, Session, Stack, Stackemic
+from stackemic.adapters.cli import TyperAdapter
+from stackemic.adapters.fastmcp import FastMCPAdapter
+from stackemic.adapters.starlette import StarletteAdapter
+from stackemic.databases import SQLite
+from stackemic.schema import Mapped, String, mapped_column
+
+
+class Task(Stack(BaseModel)):
+    __tablename__ = "tasks"
+
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+
+    @POST
+    def add(self, title: str) -> Task:
+        """Add a task."""
+        task = Task(title=title)
+        Session.add(task)
+        Session.flush()
+        return task
+
+    @GET
+    def titles(self) -> list[str]:
+        """List the task titles."""
+        return [task.title for task in Session.query(Task)]
+
+
+api = Stackemic(
+    "tracker",
+    stacks=[Task],
+    database=SQLite("tracker.db"),
+    mode="dev",
+    adapters=[StarletteAdapter(), FastMCPAdapter(), TyperAdapter()],
+    schema_management={"mode": "bootstrap"},
+    policy_defaults={"auth": {"enabled": False, "required": False}},  # public, for a local demo
+)
+app = api.app
+```
+
+```python title="call.py"
+import asyncio
+import json
+
+from app import api, app
+from fastmcp import Client
+from stackemic.tooling.testing.helpers import LifespanTestClient
+from typer.testing import CliRunner
+
+with LifespanTestClient(app) as http:
+    http.post("/tasks/add", json={"title": "Book dentist"})
+    print("HTTP", http.get("/tasks/titles").json())
+
+cli = api.typer.application()  # the terminal command
+result = CliRunner().invoke(cli, ["task", "add", "--title", "Buy milk"])
+print("CLI ", json.loads(result.output)["title"])
+
+
+async def agent():
+    async with Client(api.fastmcp.server()) as mcp:  # the MCP server
+        print("MCP ", [tool.name for tool in await mcp.list_tools()])
+        print("MCP ", (await mcp.call_tool("task_titles")).data["result"])
+
+
+asyncio.run(agent())
+```
+
+`python call.py` prints these lines among the startup logs:
+
+```text
+HTTP ['Book dentist']
+CLI  Buy milk
+MCP  ['task_add', 'task_titles']
+MCP  ['Book dentist', 'Buy milk']
+```
+
+A browser frontend gets the same two methods, typed, from the
+<templates.user.04-basics.02-javascript-client />. This fragment goes into a Vite project with the `stackemic` plugin:
+
+```ts
+import { TaskStack } from "stackemic";
+
+await TaskStack.add({ title: "Book dentist" });
+const titles = await TaskStack.titles();
+```
+
+The class is written once, and every caller goes through one runtime:
+
+```text
+                  ┌───────────────────┐
+HTTP, TypeScript ▶│ Runtime           │
+Terminal ────────▶│ policies, errors, │──▶ Task methods ──▶ SQLite
+MCP agent ───────▶│ transaction       │
+                  └───────────────────┘
+```
+
+Routes refuse anonymous calls by default. Without the `policy_defaults` line,
+`GET /tasks/titles` answers `403` `Authentication required`. See <templates.user.07-plugins.02-auth />.
+
+## The six parts
+
+<Card prose fullWidth padding="sm">
+
+| Concept | What it does for you | More |
+| --- | --- | --- |
+| Stack | One class holds a model and its operations, so they are easy to test. | <templates.user.04-basics.00-stacks /> |
+| Application graph | Collects fields, operations, types, documentation, and policies. Every interface reads it. | <templates.user.10-reference.14-adapter-outputs /> |
+| Adapters | Publish the graph to HTTP, MCP, a CLI, Swagger, browser agents, or generated clients. | <templates.user.06-capabilities.01-adapters /> |
+| Runtime | Opens the `Session`, owns the transaction, applies policies, and maps errors. | <templates.user.05-composition.10-runtime-ownership /> |
+| Plugins | Add timestamps, authentication, logging, caching, rate limits, or audit by configuration. | <templates.user.06-capabilities.00-plugins /> |
+| Composition | Reuses and combines stacks: hybrid stacks, Constellations, Factories, Orbits. | <templates.user.05-composition.06-application-composition /> |
+
+</Card>
+
+## What Stackemic handles for you
+
+<FeatureGrid
+  variant="card"
+  columns={2}
+  items={[
+    { icon: "tabler:file-text", title: "Live API documentation", description: "Swagger serves an OpenAPI document and a dashboard built from your code." },
+    { icon: "devicon:sqlalchemy", title: "SQLAlchemy models", description: "Fields are SQLAlchemy 2.0 declarations. BaseModel adds an id and timestamps." },
+    { icon: "mdi:language-typescript", title: "Types without copies", description: "TypeScript methods and types follow the Python signatures." },
+    { icon: "tabler:hierarchy-2", title: "Documentation written once", description: "Docstrings and field doc text become MCP descriptions, CLI help, and client catalogs." },
+    { icon: "tabler:shield-lock", title: "One error model", description: "Map an exception to a status once, for HTTP and MCP callers." },
+    { icon: "tabler:brain", title: "Ready for agents", description: "A separate MCP tool set for each audience, and local vector search." },
+    { icon: "tabler:database-share", title: "Peer-to-peer nodes", description: "Peers join with invite tickets and talk over end-to-end encrypted connections." },
+    { icon: "tabler:refresh-dot", title: "Safe schema changes", description: "Alembic revisions, verified backups, and one-transaction upgrades." },
+  ]}
+>
+
+- **Live API documentation.** Swagger serves OpenAPI and a dashboard.
+  <templates.user.08-adapters.05-swagger />
+- **SQLAlchemy models.** SQLAlchemy 2.0 fields.
+  <templates.user.04-basics.01-models-and-fields />
+- **Types without copies.** Types follow the Python signatures.
+  <templates.user.06-capabilities.10-generated-clients />
+- **Documentation written once.** Docstrings and field `doc=` text feed MCP,
+  CLI help, and client catalogs.
+- **One error model.** One status map for HTTP and MCP.
+  <templates.user.10-reference.08-error-mapping />
+- **Ready for agents.** One MCP tool set per audience, and local vector search.
+  <templates.user.08-adapters.03-fastmcp /> and <templates.user.06-capabilities.04-vectors />
+- **Peer-to-peer nodes.** Encrypted connections between your applications.
+  <templates.user.06-capabilities.15-node-network />
+- **Safe schema changes.** Alembic revisions with verified backups.
+  <templates.user.09-operate.04-migrations-and-recovery />
+
+</FeatureGrid>
+
+You also get these features:
+
+<Card prose fullWidth padding="sm">
+
+| Feature | Effect | Page |
+| --- | --- | --- |
+| Durable and scheduled jobs | Work resumes from a checkpoint after a crash, or starts on a schedule. | <templates.user.06-capabilities.05-durable-jobs /> |
+| Streaming and WebSockets | Endpoints send events or hold a connection. | <templates.user.06-capabilities.09-streaming-and-websockets /> |
+| File uploads and downloads | Accept files with an upload policy, and return them. | <templates.user.06-capabilities.03-file-uploads /> |
+| Files and file sync | Named locations for reports and exports, shared between nodes. | <templates.user.06-capabilities.16-files /> |
+| Embeddings | Turn text into vectors inside an endpoint. | <templates.user.06-capabilities.18-embeddings /> |
+| Web Push and mobile push | Network members send encrypted notifications to phones and browsers. | <templates.user.07-plugins.13-push /> |
+| Network tasks and leases | Loops that run on one node or on each node. | <templates.user.06-capabilities.17-network-tasks-and-leases /> |
+| Python client | Call a stack in process or over HTTP. | <templates.user.06-capabilities.12-python-client /> |
+| Route watcher | Run code when a file or folder changes. | <templates.user.06-capabilities.14-route-watcher /> |
+| Permissions and roles | Declare them in code, and name them on routes. | <templates.user.07-plugins.02-auth /> |
+
+</Card>
+
+## Tooling for people and agents
+
+<FeatureGrid
+  variant="card"
+  columns={2}
+  items={[
+    { icon: "tabler:terminal-2", title: "Project initializer", description: "stackemic init creates a uv project with the features you select." },
+    { icon: "tabler:device-desktop-analytics", title: "DevTools", description: "Browse running applications and send requests." },
+    { icon: "tabler:brand-vscode", title: "Editor support", description: "A VS Code extension analyzes your stacks as you type." },
+    { icon: "tabler:plug-connected", title: "Developer MCP", description: "Coding agents inspect, validate, and search your project." },
+    { icon: "tabler:code-dots", title: "Typed frontend in one import", description: "The Vite plugin serves the client as the stackemic module." },
+    { icon: "tabler:bolt", title: "Tests at the real boundary", description: "Test helpers run the real application against an isolated database." },
+  ]}
+>
+
+- **Project initializer.** `stackemic init` creates a uv project with the
+  features you select.
+  <templates.user.01-start.01-install />
+- **DevTools.** Browse running applications, their graph and plugins, and send
+  requests. A cached view stays readable when the app is stopped.
+  <templates.user.06-capabilities.13-developer-tools />
+- **Editor support.** A VS Code extension with the `stackemic-lsp` language
+  server. <templates.user.06-capabilities.14-editor-diagnostics />
+- **Developer MCP.** `stackemic-mcp` lets coding agents inspect and validate
+  your project. <templates.user.06-capabilities.13-developer-tools />
+- **Typed frontend in one import.** Import `TaskStack` from `stackemic`.
+  <templates.user.04-basics.02-javascript-client />
+- **Tests at the real boundary.** Tests call the routes that users call.
+  <templates.user.09-operate.01-testing />
+
+</FeatureGrid>
+
+## Start here
+
+<templates.user.01-start.01-install />, then build a task tracker in
+<templates.user.02-tutorial.01-first-app />. <templates.user.02-tutorial.02-frontend /> adds a typed
+browser interface. The finished code is in `examples/project_tracker/`.
+
+## Find your way
+
+| Section | What it covers | Start with |
+| --- | --- | --- |
+| Start | Install the tooling | <templates.user.01-start.01-install /> |
+| Tutorial | One task tracker, chapter by chapter | <templates.user.02-tutorial.01-first-app /> |
+| Guides | One procedure for one task | <templates.user.03-guides.01-plugin-activation /> |
+| Basics | Stacks, records, endpoints, queries, transactions | <templates.user.04-basics.00-stacks /> |
+| Composition | Inheritance, hybrid stacks, Constellations, Factories, Orbits | <templates.user.05-composition.02-stack-inheritance /> |
+| Capabilities | Jobs, files, vectors, embeddings, streaming, clients, node network, developer tools | <templates.user.06-capabilities.00-plugins /> |
+| Plugins | Named plugin packages | <templates.user.07-plugins.01-audit /> |
+| Adapters | HTTP, MCP, CLI, Swagger, and vector packages | <templates.user.08-adapters.01-starlette /> |
+| Operations | Test, secure, deploy, observe, diagnose | <templates.user.09-operate.01-testing /> |
+| Reference | Exact contracts and options | <templates.user.10-reference.01-stackemic-constructor /> |
+
+## Limits
+
+| Limit | Do this |
+| --- | --- |
+| Only the endpoint methods you write become routes. There are no generated CRUD routes. | <templates.user.06-capabilities.02-collection-endpoints /> |
+| SQLite is the only database engine. | <templates.user.04-basics.03-session-and-database /> |
+| Stackemic ships no rate-limit backend: you provide the counter. A `rate_limit` without it enforces nothing. | <templates.user.06-capabilities.07-rate-limiting /> |
+| No guarantee of availability or disaster recovery. | <templates.user.09-operate.03-production /> |

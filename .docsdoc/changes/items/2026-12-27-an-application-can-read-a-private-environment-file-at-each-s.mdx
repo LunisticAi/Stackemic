@@ -1,0 +1,15 @@
+---
+title: "An application can read a private environment file at each start"
+category: added
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+`stackemic mcp setup --environment-file PATH` stores the path, and the runtime reads the file each time an agent starts it. The login service keeps its own file.

@@ -1,0 +1,53 @@
+name: Benchmarks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmarks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: Get the setmyvibe source
+        run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.11'
+      - name: Install Python deps
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install -U pip uv
+          uv sync --locked --extra dev --extra all
+      - name: Run benchmark-marked tests
+        env:
+          STACKEMIC_RUN_BENCHMARKS: '1'
+        run: |
+          . .venv/bin/activate
+          python -m pytest packages/stackemic/tests/benchmarks packages/adapters/fastmcp/tests/benchmarks -q \
+            --junitxml=benchmark-results.xml
+      - name: Enforce reviewed benchmark baseline
+        run: |
+          . .venv/bin/activate
+          python tools/check_benchmark_results.py \
+            --junit benchmark-results.xml \
+            --baseline packages/stackemic/tests/benchmarks/baseline.json \
+            --output benchmark-summary.json
+      - name: Upload benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: benchmark-results
+          path: |
+            benchmark-results.xml
+            benchmark-summary.json
+            build/benchmarks/performance-scaling.json
+            build/benchmarks/vector-upsert-scaling.json
+            packages/stackemic/tests/benchmarks/baseline.json
+          if-no-files-found: error

@@ -1,0 +1,16 @@
+{
+  "application": {
+    "id": "python-root-only",
+    "root": "/private/tmp/stackemic-python-root-only"
+  },
+  "applications": {},
+  "base_url": "/api",
+  "endpoints": {},
+  "etag": "2427835954465c72e42007ea3bfd53ec278031b0f7ad6ea675ea717aa6f30102",
+  "exports": {},
+  "generated_at": "2026-08-24T08:00:00+00:00",
+  "models": {},
+  "schemas": {},
+  "stacks": {},
+  "version": 3
+}

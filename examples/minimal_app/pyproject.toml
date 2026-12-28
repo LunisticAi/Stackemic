@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "minimal-app"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "stackemic>=0.3,<0.4",
+    "stackemic-starlette>=0.3,<0.4",
+    "uvicorn>=0.54,<1",
+]
+
+[project.scripts]
+"minimal-app-serve" = "stackemic.adapters.asgi.launcher:main"
+
+[project.entry-points."stackemic.apps"]
+"minimal-app" = "minimal_app.app:api"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/minimal_app"]
+
+[tool.uv]
+package = true
+
+# Use the packages of this checkout. Remove this table in a project outside the repository.
+[tool.uv.sources]
+stackemic = { path = "../../packages/distributions/stackemic", editable = true }
+stackemic-starlette = { path = "../../packages/adapters/starlette", editable = true }

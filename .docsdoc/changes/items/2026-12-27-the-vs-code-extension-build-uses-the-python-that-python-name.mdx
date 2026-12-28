@@ -1,0 +1,15 @@
+---
+title: "The VS Code extension build uses the Python that `PYTHON` names, or stops"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/apps/vscode/package.json"
+commits: []
+---
+When that interpreter had no pip, the build used another Python version without a message, and the extension did not fit the selected version.

@@ -1,0 +1,79 @@
+{
+  "base": "688061bddac193801d4af28cc063be454db965d2",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "0df06d82fdfae6d8dcd5e73ba83e8f85ceb4d3c4"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "packages/stackemic/tests/unit/docsdoc_target.py": "sha256:f976e540b8a97ae9ab722615e70be5c9b9a45918ea7ae8ff661b72e0503a9be1",
+    "packages/stackemic/tests/unit/test_docs_contracts.py": "sha256:0978cf2558cb1910bb4f1a740f79da8bccce12ba554f5e51d59e0f2a4cc686bf",
+    "packages/stackemic/tests/unit/test_docs_publication_geo_contract.py": "sha256:a3be692f6b57b1ec33e462cf3018dea27b791ed8679a90404c1eb7da9a9aacf7",
+    "packages/stackemic/tests/unit/test_docs_topology.py": "sha256:2384baf52ed7d9da35654096a545c0099cd7a3c278601100e9c31b3094a87d20",
+    "tools/docsdoc_publication.py": "sha256:5ab1ae95c46073c07c2bfda9536f65f6ed4141665f2932b50e6845d67f5c5f46"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "0df06d82fdfae6d8dcd5e73ba83e8f85ceb4d3c4"
+      ],
+      "commits": [
+        "0df06d82"
+      ],
+      "id": "g1",
+      "internal_reason": "The release notes are published as Website changelog pages: a DocsDoc output and the dispatch hook mapper change, with no change to the Stackemic packages.",
+      "items": [],
+      "sources": [
+        "packages/stackemic/tests/unit/docsdoc_target.py",
+        "packages/stackemic/tests/unit/test_docs_contracts.py",
+        "packages/stackemic/tests/unit/test_docs_publication_geo_contract.py",
+        "packages/stackemic/tests/unit/test_docs_topology.py",
+        "tools/docsdoc_publication.py"
+      ],
+      "title": "feat(docs): publish the release notes as Website changelog pages"
+    }
+  ],
+  "head": "d98a8275ed68f90ed38feb39d886dd079d61171c",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:00dc41d80148f092740bd9b0989d28d02c2577e9512e464a4cb03137c71cfe78",
+    "patch:0329e87654b6c1a77ec14c583be0b1f49ffae298b6318dc7084cda8ceabaf7cd"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/docsdoc-dispatch": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

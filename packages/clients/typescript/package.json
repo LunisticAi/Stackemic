@@ -1,0 +1,157 @@
+{
+  "name": "@stackemic/typescript",
+  "version": "0.3.0",
+  "description": "TypeScript client generator for Stackemic projects",
+  "type": "module",
+  "exports": {
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js",
+      "default": "./dist/browser.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js",
+      "default": "./dist/node.js"
+    },
+    "./peer": {
+      "types": "./dist/peer.d.ts",
+      "import": "./dist/peer.js",
+      "default": "./dist/peer.js"
+    },
+    "./peer-browser": {
+      "types": "./dist/peer-browser.d.ts",
+      "import": "./dist/peer-browser.js",
+      "default": "./dist/peer-browser.js"
+    },
+    "./peer-node": {
+      "types": "./dist/peer-node.d.ts",
+      "import": "./dist/peer-node.js",
+      "default": "./dist/peer-node.js"
+    },
+    "./push": {
+      "types": "./dist/push.d.ts",
+      "import": "./dist/push.js",
+      "default": "./dist/push.js"
+    },
+    "./wasm": {
+      "types": "./wasm/iroh_wasm.d.ts",
+      "import": "./wasm/iroh_wasm.js",
+      "default": "./wasm/iroh_wasm.js"
+    },
+    "./wasm/iroh_wasm_bg.wasm": "./wasm/iroh_wasm_bg.wasm",
+    "./sdk": {
+      "types": "./dist/sdk/index.d.ts",
+      "import": "./dist/sdk/index.js",
+      "default": "./dist/sdk/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js",
+      "default": "./dist/vite.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "browser": ["./dist/browser.d.ts"],
+      "node": ["./dist/node.d.ts"],
+      "peer": ["./dist/peer.d.ts"],
+      "peer-browser": ["./dist/peer-browser.d.ts"],
+      "peer-node": ["./dist/peer-node.d.ts"],
+      "push": ["./dist/push.d.ts"],
+      "sdk": ["./dist/sdk/index.d.ts"],
+      "wasm": ["./wasm/iroh_wasm.d.ts"],
+      "vite": ["./dist/vite.d.ts"]
+    }
+  },
+  "bin": {
+    "stackemic-client": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsup src/browser.ts src/node.ts src/peer.ts src/peer-node.ts src/peer-browser.ts src/push.ts src/sdk/index.ts src/vite.ts src/cli.ts --format esm --dts --clean",
+    "dev": "tsup src/browser.ts src/node.ts src/peer.ts src/peer-node.ts src/peer-browser.ts src/push.ts src/sdk/index.ts src/vite.ts src/cli.ts --format esm --dts --clean --watch",
+    "build:wasm": "wasm-pack build native/iroh-wasm --target web --release --out-dir ../../wasm --out-name iroh_wasm --no-pack --no-gitignore",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build:wasm",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run build",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e:peer": "node tests/peer/browser/run.mjs",
+    "test:e2e:webview": "node tests/peer/webview/android.mjs",
+    "measure:peer": "node tests/peer/measure/run.mjs",
+    "test:e2e:webmcp": "node tests/e2e/webmcp/run.mjs",
+    "test:e2e:webmcp:native": "STACKEMIC_WEBMCP_NATIVE=1 node tests/e2e/webmcp/run.mjs --grep native",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "stackemic",
+    "typescript",
+    "client",
+    "sdk"
+  ],
+  "author": "Stackemic Team",
+  "license": "MPL-2.0",
+  "dependencies": {
+    "@cfworker/json-schema": "4.1.6",
+    "@noble/curves": "2.5.0",
+    "chokidar": "6.0.0",
+    "env-paths": "4.0.0",
+    "json-schema-to-ts": "3.1.1"
+  },
+  "peerDependencies": {
+    "@number0/iroh": "1.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@number0/iroh": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@number0/iroh": "1.2.0",
+    "@playwright/test": "1.65.1",
+    "@stackemic/tanstack": "file:../../clients/plugins/tanstack",
+    "@stackemic/webmcp": "file:../../adapters/webmcp/client/typescript",
+    "@types/node": "25.9.9",
+    "@types/react": "19.3.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "10.15.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-import-x": "4.18.1",
+    "fake-indexeddb": "6.2.9",
+    "prettier": "3.10.1",
+    "tsup": "9.0.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "engines": {
+    "node": ">=24.18 <25",
+    "npm": ">=11.5.1 <12"
+  },
+  "overrides": {
+    "esbuild": "0.28.2",
+    "rollup": "4.68.2",
+    "flatted": "3.4.4"
+  },
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "wasm",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LunisticAi/Stackemic.git",
+    "directory": "packages/clients/typescript"
+  },
+  "homepage": "https://github.com/LunisticAi/Stackemic",
+  "bugs": {
+    "url": "https://github.com/LunisticAi/Stackemic/issues"
+  }
+}

@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackemic-swagger"
+version = "0.3.0"
+description = "Swagger UI adapter for Stackemic runtime OpenAPI surfaces"
+readme = "README.md"
+authors = [{ name = "Stackemic Team" }]
+# MPL-2.0 for the adapter, Apache-2.0 for the Swagger UI files in src/assets.
+license = "MPL-2.0 AND Apache-2.0"
+license-files = ["LICENSE", "src/assets/LICENSE", "src/assets/NOTICE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Documentation",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+keywords = ["stackemic", "swagger", "openapi", "adapter"]
+dependencies = ["stackemic-core>=0.3,<0.4", "starlette>=1.10.0,<2"]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/Stackemic"
+Documentation = "https://github.com/LunisticAi/Stackemic/tree/main/docs"
+Repository = "https://github.com/LunisticAi/Stackemic"
+Changelog = "https://github.com/LunisticAi/Stackemic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/LunisticAi/Stackemic/issues"
+
+[project.entry-points."stackemic.adapters"]
+swagger = "stackemic.adapters.swagger.adapter:SwaggerAdapter"
+
+[project.entry-points."stackemic.adapter_commands"]
+swagger = "stackemic.adapters.swagger.toolbox:COMMANDS"
+
+[tool.stackemic.extension]
+id = "swagger"
+profile = "transport"
+python-plugins = []
+client-packages = []
+
+[tool.setuptools]
+packages = ["stackemic.adapters.swagger"]
+
+[tool.setuptools.package-dir]
+"stackemic.adapters.swagger" = "src"
+
+[tool.setuptools.package-data]
+"stackemic.adapters.swagger" = ["py.typed", "assets/*"]

@@ -1,0 +1,34 @@
+---
+title: "The documentation shows each feature in a short program that runs"
+category: changed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-23
+run: "13d6103d"
+group: "g1"
+templates: []
+sources:
+  - "examples/README.md"
+  - "examples/constellation_direct_access.py"
+  - "examples/constellation_showcase.py"
+  - "packages/plugins/README.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-app-architecture/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-cli/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-composition/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-dynamic-stacks/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-embeddings/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-extension-authoring/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-integrations/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-mcp/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-production/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-schema-lifecycle/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic-vectors/SKILL.md"
+  - "packages/stackemic/src/stackemic/tooling/skills/stackemic/SKILL.md"
+  - "packages/stackemic/tests/integration/test_examples_smoke.py"
+commits:
+  - "06e9db8a"
+  - "7240d09c"
+  - "d34b13e6"
+---
+Each page starts with its goal and a complete example, a script that calls it, and the printed result. Options, limits, and errors are in tables. The Constellation page and examples use one class that carries its versions, and show how to call them from an endpoint and from outside.

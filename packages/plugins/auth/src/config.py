@@ -1,0 +1,94 @@
+"""Auth runtime configuration for Stackemic constructor wiring."""
+
+from __future__ import annotations
+
+from typing import Any, Iterable, Mapping, Optional, Type
+
+from stackemic.plugins.sdk import ConfiguredRecord
+
+from .providers.jwt import JWTConfig
+
+
+def _normalized_model_key(value: str) -> str:
+    return value.strip().lower()
+
+
+def _resolve_user_model(value: Any, *, available_models: Iterable[Type[Any]]) -> Type[Any]:
+    models = tuple(model for model in available_models if isinstance(model, type))
+    if isinstance(value, type):
+        return value
+
+    if value is None:
+        if len(models) == 1:
+            return models[0]
+        if len(models) == 0:
+            raise TypeError(
+                "`auth.user_model` is required when no persisted models are registered."
+            )
+        raise TypeError(
+            "`auth.user_model` is required when more than one persisted model is registered."
+        )
+
+    if not isinstance(value, str) or not value.strip():
+        raise TypeError("`auth.user_model` must be a model class or non-empty model name.")
+
+    wanted = _normalized_model_key(value)
+    matches = [
+        model
+        for model in models
+        if wanted
+        in {
+            _normalized_model_key(model.__name__),
+            _normalized_model_key(str(getattr(model, "__tablename__", ""))),
+            _normalized_model_key(str(getattr(model, "__route__", ""))),
+        }
+    ]
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        raise ValueError(f"`auth.user_model`={value!r} matched more than one registered model.")
+    raise ValueError(
+        f"`auth.user_model`={value!r} did not match any registered model name, route, or table."
+    )
+
+
+class AuthConfig(ConfiguredRecord):
+    """Normalized constructor-level auth wiring for `Stackemic(...)`.
+
+    Attributes:
+        jwt: JWT configuration used to verify bearer tokens.
+        user_model: SQLAlchemy/Stackemic user model class.
+        subject_claim: JWT claim used to identify the user id.
+        token_type: Expected token type (`access` by default).
+        active_field: Optional boolean field checked on resolved users.
+        tenant_claim: Optional verified JWT claim used for tenant isolation.
+    """
+
+    jwt: JWTConfig
+    user_model: Type[Any]
+    subject_claim: str = "sub"
+    token_type: str = "access"
+    active_field: Optional[str] = "is_active"
+    tenant_claim: Optional[str] = None
+
+    @classmethod
+    def from_mapping(
+        cls,
+        raw: Mapping[str, Any],
+        *,
+        available_models: Iterable[Type[Any]] = (),
+    ) -> "AuthConfig":
+        if not isinstance(raw, Mapping):
+            raise TypeError("`auth` must be a mapping.")
+
+        data = dict(raw)
+        jwt_raw = data.get("jwt")
+        if not isinstance(jwt_raw, Mapping):
+            raise TypeError("`auth.jwt` must be a mapping.")
+
+        data["jwt"] = JWTConfig.from_mapping(jwt_raw)
+        data["user_model"] = _resolve_user_model(
+            data.get("user_model"),
+            available_models=available_models,
+        )
+        return cls(**data)

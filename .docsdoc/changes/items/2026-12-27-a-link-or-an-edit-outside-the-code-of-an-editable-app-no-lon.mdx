@@ -1,0 +1,15 @@
+---
+title: "A link or an edit outside the code of an editable app no longer affects its runtime"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-27
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+The runtime identity of an editable app covers its import roots, `alembic.ini`, and its migration folders. A symbolic link or a changed file elsewhere in the project, such as another worktree or test data, has no effect on the runtimes that install the app. A link inside the code still stops the runtime, and the error now gives its path.
