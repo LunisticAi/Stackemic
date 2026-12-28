@@ -469,6 +469,22 @@ def test_each_job_has_a_time_limit_and_each_workflow_limits_its_token(path: Path
     ] == []
 
 
+@pytest.mark.parametrize(
+    "path",
+    sorted((Path(__file__).resolve().parents[4] / ".github/workflows").glob("*.yml")),
+    ids=lambda path: path.stem,
+)
+def test_a_bash_script_on_windows_names_its_shell(path: Path) -> None:
+    """The default shell of a Windows runner is PowerShell, which cannot run these scripts."""
+    for name, job in _load_workflow(path)["jobs"].items():
+        if "windows" not in f"{job.get('runs-on')} {job.get('strategy')}":
+            continue
+        for step in job["steps"]:
+            script = step.get("run", "")
+            if "\\\n" in script or "set -e" in script or "; do\n" in script:
+                assert step.get("shell") == "bash", f"{name}: {step.get('name')}"
+
+
 def test_release_guide_lists_every_published_package() -> None:
     root = Path(__file__).resolve().parents[4]
     guide = (root / "docs/developer/03-operations/02-releasing.md").read_text(encoding="utf-8")

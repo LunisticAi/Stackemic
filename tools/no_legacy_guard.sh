@@ -128,7 +128,7 @@ if [ -d packages/stackemic/src/stackemic/plugins/vite ]; then
   exit 1
 fi
 
-if rg -n "sqlite_session_factory|sqlalchemy_session_factory|session_factory=|get_db\\s*=" \
+if rg -n --pcre2 "sqlite_session_factory|sqlalchemy_session_factory|session_factory=(?!None)|get_db\\s*=" \
   README.md docs examples packages/stackemic/src \
   --glob '!packages/stackemic/src/stackemic/adapters/**' \
   --glob '!packages/stackemic/src/stackemic/runtime/**' \

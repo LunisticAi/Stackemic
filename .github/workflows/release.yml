@@ -619,6 +619,7 @@ jobs:
           --vsix packages/apps/vscode/dist/stackemic-vscode.vsix
           --output-dir packages/apps/vscode/dist
       - name: Generate exact VSIX SBOM
+        shell: bash
         run: |
           npm sbom --prefix packages/apps/vscode --omit=dev --sbom-format=spdx \
             > packages/apps/vscode/dist/vscode-components.spdx.json
@@ -673,6 +674,7 @@ jobs:
           subject-path: packages/apps/vscode/dist/*.vsix
           sbom-path: packages/apps/vscode/dist/vscode.spdx.json
       - name: Verify tested VSIX attestations
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}

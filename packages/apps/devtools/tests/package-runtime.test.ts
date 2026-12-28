@@ -27,7 +27,9 @@ describe('published devtools runtime', () => {
     expect(isCliEntrypoint('/tmp/cli.js', '/tmp/cli.js')).toBe(true)
     expect(isCliEntrypoint('C:\\tools\\cli.js', 'C:\\tools\\cli.js')).toBe(true)
     expect(isCliEntrypoint('/tmp/stackemic-devtools', '/tmp/cli.js')).toBe(true)
-    const metadata = JSON.parse(readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'))
+    const metadata = JSON.parse(
+      readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'),
+    ) as { version: string }
     expect(DEVTOOLS_VERSION).toBe(metadata.version)
   })
 

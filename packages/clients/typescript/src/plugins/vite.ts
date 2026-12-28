@@ -365,7 +365,7 @@ export function stackemic(options: StackemicViteOptions): Plugin {
     projectDirectory = loaded.source.projectDirectory
   }
 
-  async function loadArtifacts(): Promise<StackemicClientArtifacts> {
+  async function loadContract(): Promise<StackemicClientArtifacts> {
     const startMs = Date.now()
     let attempt = 0
 
@@ -415,7 +415,7 @@ export function stackemic(options: StackemicViteOptions): Plugin {
       }
       // The launched runtime publishes the artifacts that the next step waits for.
       if (launcher && env.command === 'serve') await launcher.start(config.root ?? process.cwd())
-      const artifacts = await loadArtifacts()
+      const artifacts = await loadContract()
       if (env.command !== 'serve') return undefined
       const prefixes = routePrefixes(artifacts)
       if (!prefixes.length) return undefined
@@ -517,7 +517,7 @@ export function stackemic(options: StackemicViteOptions): Plugin {
       stopWatching = null
     },
     async buildStart() {
-      if (!code) await loadArtifacts()
+      if (!code) await loadContract()
     },
     resolveId(id: string) {
       if (id === 'virtual:stackemic' || id === 'stackemic') return '/@id/virtual:stackemic'
@@ -525,7 +525,7 @@ export function stackemic(options: StackemicViteOptions): Plugin {
     },
     async load(id: string) {
       if (id !== '/@id/virtual:stackemic') return null
-      if (!code) await loadArtifacts()
+      if (!code) await loadContract()
       return code
     },
   }

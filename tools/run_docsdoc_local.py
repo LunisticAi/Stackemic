@@ -128,7 +128,7 @@ def _docs_version(config: Mapping[str, Any]) -> str:
     match = re.search(declared["pattern"], text)
     if match is None:
         raise RuntimeError(f"No docs version matches {declared['pattern']!r}.")
-    return match.group("version")
+    return str(match.group("version"))
 
 
 def _main_checkout() -> Path:
