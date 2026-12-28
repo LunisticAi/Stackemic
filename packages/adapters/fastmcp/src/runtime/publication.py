@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Callable, Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
 from ..request.transport import build_mcp_transport_request
 from .body_limit import MiddlewareSpec
+
+WELL_KNOWN_KINDS = (
+    "oauth-protected-resource",
+    "oauth-authorization-server",
+    "openid-configuration",
+)
 
 
 class ServerPublication:
@@ -24,19 +32,78 @@ class ServerPublication:
         name: str,
         access: str,
         auth: Any,
+        mount_paths: tuple[str, ...],
         mappings: Callable[[], tuple[Any, ...]],
     ) -> None:
         self.owner = owner
         self.name = name
         self.access = access
         self.auth = auth
+        self.mount_paths = mount_paths
         self.mappings = mappings
+        self._providers: dict[str, tuple[Any, tuple[Any, ...]]] = {}
+
+    def validate(self, server_path: str, target: Any) -> None:
+        """Refuse an auth provider whose metadata this application cannot publish."""
+
+        base_url = getattr(self.auth, "base_url", None)
+        if base_url is None:
+            return
+        parts = urlsplit(str(base_url))
+        origin = getattr(self.owner, "public_origin", None)
+        if not parts.path.rstrip("/").endswith(server_path) or (
+            origin is not None and _origin_of(str(base_url)) != origin
+        ):
+            raise ValueError(
+                f"MCP server '{self.name}' auth base_url '{base_url}' is not the address of the "
+                f"server. Use {origin or '<public origin>'}{server_path}."
+            )
+        taken = {str(getattr(route, "path", "")) for route in getattr(target, "routes", ())}
+        for path in self.mount_paths:
+            for kind in WELL_KNOWN_KINDS:
+                if f"/.well-known/{kind}{path}" in taken:
+                    raise ValueError(
+                        f"MCP server '{self.name}' publishes /.well-known/{kind}{path}, which "
+                        "is already a route of the application."
+                    )
+
+    def provider_for(self, public_path: str) -> tuple[Any, tuple[Any, ...]]:
+        """The auth provider of one public path, with its routes.
+
+        A copy, so the object of the caller never changes: its resource is this path.
+        """
+
+        cached = self._providers.get(public_path)
+        if cached is None:
+            provider = copy.copy(self.auth)
+            base_url = getattr(provider, "base_url", None)
+            if base_url is not None:
+                from pydantic import AnyHttpUrl
+
+                origin = getattr(self.owner, "public_origin", None) or _origin_of(str(base_url))
+                provider.resource_base_url = AnyHttpUrl(origin)
+            routes = tuple(provider.get_routes(mcp_path=public_path))
+            cached = self._providers[public_path] = (provider, routes)
+        return cached
+
+    def well_known(self, kind: str, local_path: str, public_path: str) -> Any:
+        """The metadata app for one resource path of this server, or ``None``."""
+
+        if self.auth is None or local_path not in self.mount_paths:
+            return None
+        _provider, routes = self.provider_for(public_path)
+        by_path = {str(getattr(route, "path", "")): route for route in routes}
+        exact = f"/.well-known/{kind}{public_path}"
+        route = by_path.get(exact) or by_path.get(f"/.well-known/{kind}")
+        if route is None:
+            return None
+        return _at(route.app, str(route.path))
 
     def gate(self, app: Any) -> Any:
         """Return the public form of one transport app. The private mount keeps ``app``."""
 
         if self.auth is not None:
-            gated = _provider_gate(app, self.auth)
+            gated = ProviderGate(app, self)
         elif self.access == "required":
             gated = PolicyGate(app, self)
         else:
@@ -97,6 +164,28 @@ class PolicyGate:
         await send({"type": "http.response.body", "body": b""})
 
 
+class ProviderGate:
+    """The check of an auth provider, bound to the public path of the request."""
+
+    def __init__(self, app: Any, publication: ServerPublication) -> None:
+        self.app = app
+        self.publication = publication
+        self._gates: dict[str, Any] = {}
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        public_path = _public_path(scope)
+        gate = self._gates.get(public_path)
+        if gate is None:
+            provider, routes = self.publication.provider_for(public_path)
+            gate = self._gates[public_path] = _provider_gate(
+                self.app, provider, routes, public_path
+            )
+        await gate(scope, receive, send)
+
+
 class GatedApp:
     """A transport app behind its gate, with the lifespan of the app."""
 
@@ -111,19 +200,29 @@ class GatedApp:
         await self.gated(scope, receive, send)
 
 
-def _provider_gate(app: Any, provider: Any) -> Any:
+def _provider_gate(app: Any, provider: Any, routes: tuple[Any, ...], public_path: str) -> Any:
     from fastmcp.server.auth.middleware import RequireAuthMiddleware
+    from mcp.server.auth.routes import build_resource_metadata_url
+    from pydantic import AnyHttpUrl
     from starlette.routing import Router
 
+    metadata_url = None
+    resource_base = getattr(provider, "resource_base_url", None)
+    if resource_base is not None:
+        url = build_resource_metadata_url(
+            AnyHttpUrl(str(resource_base).rstrip("/") + public_path)
+        )
+        if any(getattr(route, "path", None) == url.path for route in routes):
+            metadata_url = url
     gated: Any = RequireAuthMiddleware(
-        app, provider.required_scopes, None, provider.challenge_scopes
+        app, provider.required_scopes, metadata_url, provider.challenge_scopes
     )
     for entry in reversed(provider.get_middleware()):
         cls, args, kwargs = entry
         gated = cls(gated, *args, **kwargs)
     operational = [
         route
-        for route in provider.get_routes(mcp_path="/")
+        for route in routes
         if not str(getattr(route, "path", "")).startswith("/.well-known/")
     ]
     if not operational:
@@ -131,4 +230,30 @@ def _provider_gate(app: Any, provider: Any) -> Any:
     return Router(routes=operational, default=gated, redirect_slashes=False)
 
 
-__all__ = ["GatedApp", "PolicyGate", "ServerPublication"]
+def _public_path(scope: Mapping[str, Any]) -> str:
+    """The path of the mount as a client sees it, without a final slash."""
+
+    root_path = str(scope.get("root_path") or "")
+    return root_path.removeprefix(str(scope.get("app_root_path") or "")).rstrip("/")
+
+
+def _origin_of(url: str) -> str:
+    parts = urlsplit(url)
+    default = {"http": 80, "https": 443}.get(parts.scheme)
+    host = str(parts.hostname or "")
+    netloc = f"[{host}]" if ":" in host else host
+    if parts.port is not None and parts.port != default:
+        netloc = f"{netloc}:{parts.port}"
+    return f"{parts.scheme}://{netloc}"
+
+
+def _at(app: Any, path: str) -> Any:
+    """Give a provider route the path that it was registered with."""
+
+    async def serve(scope: dict[str, Any], receive: Any, send: Any) -> None:
+        await app({**scope, "path": path, "raw_path": path.encode("utf-8")}, receive, send)
+
+    return serve
+
+
+__all__ = ["GatedApp", "PolicyGate", "ProviderGate", "ServerPublication"]

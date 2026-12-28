@@ -137,6 +137,7 @@ if TYPE_CHECKING:
         register_dynamic_adapter_mount,
         register_dynamic_adapter_mounts,
     )
+    from .well_known import WellKnownResolver, register_well_known
     from .projection import AdapterProjection, build_http_projection, validate_adapter_projection
     from .publication import adapter_publication_transaction
     from .refresh import (
@@ -294,6 +295,8 @@ _EXPORTS = {
     "register_adapter_application": ".output:register_adapter_application",
     "register_dynamic_adapter_mount": ".output:register_dynamic_adapter_mount",
     "register_dynamic_adapter_mounts": ".output:register_dynamic_adapter_mounts",
+    "WellKnownResolver": ".well_known:WellKnownResolver",
+    "register_well_known": ".well_known:register_well_known",
     "AdapterProjection": ".projection:AdapterProjection",
     "build_http_projection": ".projection:build_http_projection",
     "validate_adapter_projection": ".projection:validate_adapter_projection",
@@ -394,6 +397,8 @@ __all__ = [
     "register_adapter_application",
     "register_dynamic_adapter_mount",
     "register_dynamic_adapter_mounts",
+    "WellKnownResolver",
+    "register_well_known",
     "HTTPTransportInput",
     "build_http_execution_request",
     "content_disposition",

@@ -27,6 +27,7 @@ from stackemic.runtime.http.middleware import (
     apply_exception_handlers,
     apply_middlewares,
 )
+from stackemic.runtime.http.well_known import WellKnownMiddleware
 from stackemic.runtime.serve.execution.managed import ManagedExecutionService
 
 
@@ -99,6 +100,7 @@ def build_adapter_outputs(instance: Any) -> dict[str, AdapterOutput]:
             if hasattr(target, "add_middleware"):
                 apply_cors(instance, target)
                 apply_middlewares(instance, target)
+                target.add_middleware(WellKnownMiddleware, instance=instance)
                 # Added last, so it is the outermost middleware.
                 target.add_middleware(HostGuardMiddleware, instance=instance)
             if hasattr(target, "add_exception_handler"):

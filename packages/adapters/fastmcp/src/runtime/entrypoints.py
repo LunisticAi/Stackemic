@@ -30,6 +30,7 @@ from stackemic.adapters.sdk import (
     adapter_documentation_id,
     adapter_publication_transaction,
     register_adapter_application,
+    register_well_known,
     resolve_endpoint_access,
     resolve_endpoint_definitions,
     stack_documentation_instructions,
@@ -50,6 +51,7 @@ from .servers import (
     _effective_installed_auth,
     _launch_metadata,
     _transport_app,
+    _transport_mount_path,
     build_managed_components,
     build_one_fastmcp_server,
     explicitly_public_routes,
@@ -178,6 +180,8 @@ class FastMCPEntrypointRegistry:
         self._mappings: dict[str, tuple[Any, ...]] = {}
         self._definitions: dict[str, _ServerDefinition] = {}
         self._instance = getattr(getattr(ctx, "bindings", None), "owner_app", None)
+        if self._instance is not None:
+            register_well_known(self._instance, self._well_known)
 
     @property
     def servers(self) -> Mapping[str, Any]:
@@ -185,6 +189,13 @@ class FastMCPEntrypointRegistry:
 
     def names(self) -> tuple[str, ...]:
         return tuple(self._bundle.servers)
+
+    def _well_known(self, kind: str, local_path: str, public_path: str) -> Any:
+        for publication in self._publications.values():
+            target = publication.well_known(kind, local_path, public_path)
+            if target is not None:
+                return target
+        return None
 
     def _definition_name(self, name: str | None) -> str:
         if name is not None:
@@ -546,8 +557,18 @@ class FastMCPEntrypointRegistry:
             name=name,
             access=spec.auth,
             auth=server.auth,
+            mount_paths=tuple(
+                endpoint.path
+                for transport, endpoint in transports.items()
+                if transport in _HTTP_TRANSPORTS and endpoint.path is not None
+            ),
             mappings=lambda: self._mappings[name],
         )
+        if publication.mount_paths:
+            publication.validate(
+                _transport_mount_path(config.mount, name, "streamable-http"),
+                getattr(self._instance, "_primary_adapter_target", None),
+            )
         http_config = _hardened_config(config, self._max_body_bytes())
         runtime_app = None
         runtime_mounts: list[Any] = []
