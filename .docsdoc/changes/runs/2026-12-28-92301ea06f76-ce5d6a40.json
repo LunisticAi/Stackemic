@@ -1,0 +1,147 @@
+{
+  "base": "d83056dd6457cf08366e008b21a816176ef90a17",
+  "baseline": false,
+  "confirmed_templates": {
+    "developer/03-operations/02-releasing": "The page got its first-release section in the same commit as the workflow."
+  },
+  "covered_commits": [
+    "0eb29ea3076b4390bbffe72572f94cc390ff2b6f",
+    "52a66101ea0d4d9f45143806989adc3411cb7e3e",
+    "639f4af5906320e73b166d105cd846997c0c660c",
+    "72ce9def9b47fc003f559e4fb76afbcb6a50de11",
+    "92301ea06f76bc2ab4cd55d088eb76b28aad80df"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    ".github/workflows/benchmarks.yml": "sha256:2dedb88735f026fb6846f8e897ad99434c229091b72dbfc06a1992a59984079b",
+    ".github/workflows/ci.yml": "sha256:90ced2061479119163df39a41c4bdf71a2fc1ceb145677244e3729c3a05bb625",
+    ".github/workflows/codeql.yml": "sha256:658fb5ae7b68f076889c72ad9336a94c91a5d53f664660d414608c3826e80976",
+    ".github/workflows/container-baseline.yml": "sha256:a8f3932936f3198c0cf755c55c0d7389568a9307d6ed1db501df73479dc3bf68",
+    ".github/workflows/dependency-governance.yml": "sha256:b77f32ab98a37ad6412c2e16247dda6263693f01dab46ba49a21a74c1aae9c3c",
+    ".github/workflows/dependency-refresh.yml": "sha256:c7310af546bf782354bea20871a09e7a6fdd3ac82ee5bccf8bf1cf4492b64574",
+    ".github/workflows/matrix-tests.yml": "sha256:ff5e8b77f19275333a70060c3fe8da091e4f0e917a7b939e4f0a0182484df088",
+    ".github/workflows/release.yml": "sha256:f129aedcb8f31a0c52e8edc8dd9742390f54a69e513c3c444b80a93082ae6df8",
+    ".github/workflows/reusable-validate.yml": "sha256:39e716fc6c8eb8ca2f1bf519f44a01a240f0b222e8a5c1ebeb6eee9ed2bcc889",
+    ".github/workflows/router-openapi.yml": "sha256:f168ba821d95a5727b2afaba4d83b4379df29c804caeb1888cd6d0c3fdd7b379",
+    ".github/workflows/warnings.yml": "sha256:d7538e26ed9dbe6895cfac5a6ec6c8991ba1bfa37b33403c6a2cdae47c61d9d5",
+    "packages/adapters/fastmcp/relay/pyproject.toml": "sha256:0c48132fe8e12f00b1033796ef3251fe7f6e7bdc045f9c2955890747bc163c0c",
+    "packages/adapters/sqlite_vectors/src/store.py": "sha256:e41c767dbdb93e6af91dd89897aa75cb407f3ad75b2971e9ed3eb9d4785adf1e",
+    "packages/adapters/sqlite_vectors/tests/test_sqlite_vectors_store.py": "sha256:5305582fce4ad390622d0b89c47566a30860641cc371bcab364681d9cedaaf40",
+    "packages/stackemic/tests/unit/test_container_supply_chain_contract.py": "sha256:7028f2beecccf94e0a0474b495cb72fc22f0d21e20af39d141b283e6e642d104",
+    "packages/stackemic/tests/unit/test_oss_readiness_tools.py": "sha256:92f9ff98306f4136c7bd8779cf6e216eec2ea445157e08cbbceca2f1db5e49a3",
+    "packages/stackemic/tests/unit/test_repository_contracts.py": "sha256:8355caaa9231242a01f9e7748b1e54f02a455150a25094f1aac392bd92663d47",
+    "packages/stackemic/tests/unit/test_workflow_python_install_contract.py": "sha256:e0ad5db62194a5e3e4e6586112a07c6042378de8bb5b16db8a2b4ae040dc4c49"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "72ce9def9b47fc003f559e4fb76afbcb6a50de11"
+      ],
+      "commits": [
+        "72ce9def"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-several-processes-can-create-one-sqlite-vector-file-at-the-s.mdx"
+      ],
+      "sources": [
+        "packages/adapters/sqlite_vectors/src/store.py",
+        "packages/adapters/sqlite_vectors/tests/test_sqlite_vectors_store.py"
+      ],
+      "title": "Create a SQLite vector file from several processes at once"
+    },
+    {
+      "commit_shas": [
+        "92301ea06f76bc2ab4cd55d088eb76b28aad80df"
+      ],
+      "commits": [
+        "92301ea0"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-the-first-release-can-use-registry-tokens.mdx"
+      ],
+      "sources": [
+        ".github/workflows/release.yml",
+        "packages/stackemic/tests/unit/test_repository_contracts.py"
+      ],
+      "title": "Let the first release use registry tokens"
+    }
+  ],
+  "head": "92301ea06f76bc2ab4cd55d088eb76b28aad80df",
+  "internal_commits": [
+    {
+      "commit": "639f4af5",
+      "commit_sha": "639f4af5906320e73b166d105cd846997c0c660c",
+      "reason": "CI uses a pinned image builder"
+    },
+    {
+      "commit": "52a66101",
+      "commit_sha": "52a66101ea0d4d9f45143806989adc3411cb7e3e",
+      "reason": "CI only"
+    },
+    {
+      "commit": "0eb29ea3",
+      "commit_sha": "0eb29ea3076b4390bbffe72572f94cc390ff2b6f",
+      "reason": "Package metadata text only"
+    }
+  ],
+  "patch_ids": [
+    "patch:29fe30cd9302474d2622aaf2abe36a44a050e528e6c4d50564c0f221e29fcf57",
+    "patch:52931b2a94eb873233462fd1f5ba05766479b449842efa12c9add37becbcf425",
+    "patch:77d02e23e00715fb57619ab7355bc18897df87da5fb058df5e62088b8a075461",
+    "patch:9705bb6adb8927beb3f10bb32245192d09779de5d9cc9d1b481e6ff4d6d80960",
+    "patch:ad2f072a43652c8a656b71c58664a1920b16a8cb7416ef8beda9b933d999e5ef",
+    "patch:ad5a1ce64e5686afd0ab827030c3c6e5dd79e764c96733f700d2974249758ada",
+    "patch:cce596be9daf6cf72f4658e6d6a323a08f220a23155820a68a28a5bcf5478603",
+    "patch:db17cddede996b37928455b7c37611fee75fcfc42786473436d9f5c3e7656784"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "confirmed",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/04-vectors": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/09-sqlite-vectors": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

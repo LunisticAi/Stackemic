@@ -257,7 +257,7 @@ The lock check requires all 30 Stackemic packages from the public registry at th
 
 ## Set up the registries once
 
-Both registries use trusted publishing: GitHub proves the workflow identity, and no registry token exists. Never add `PYPI_TOKEN`, `NPM_TOKEN`, or `NODE_AUTH_TOKEN` publishing secrets.
+Both registries use trusted publishing: GitHub proves the workflow identity, and no registry token exists. Only the first release can use a token: see [Publish for the first time](#publish-for-the-first-time).
 
 
 
@@ -387,6 +387,29 @@ Three projects need each other on PyPI. When none of them is there yet, publish 
 3. The Stackemic packages, with the release train. Its smoke tests install from PyPI, so they fail without step 1 or step 2.
 
 `setmyvibe` needs Stackemic packages too, so nobody can install it between steps 2 and 3. Do step 3 soon after step 2.
+
+### Give the first release its tokens
+
+The first upload of 30 new PyPI projects needs a token, because PyPI accepts at most three pending publishers at a time. The four npm packages need one too. The workflow uses a token only for the version that you name, so a later release cannot use it.
+
+
+
+| Setting in this GitHub repository | Name | Value |
+| --- | --- | --- |
+| Repository variable | `FIRST_RELEASE_VERSION` | The version without `v`, such as `0.3.0` |
+| Secret of the `pypi` environment | `PYPI_FIRST_RELEASE_TOKEN` | A PyPI token for the whole account |
+| Secret of the `npm` environment | `NPM_FIRST_RELEASE_TOKEN` | An npm token that can publish in the `@stackemic` scope |
+
+
+
+1. Add the three settings, then push the tag.
+2. PyPI accepts 20 new projects in one hour from one account, so `publish-optional` stops with an error after about 20 projects. Wait one hour, then select **Re-run failed jobs**. The job uploads only the files that are missing.
+3. When the release is complete, delete both tokens on PyPI and npm. Then delete the three settings.
+4. Add the trusted publisher of each project, with the values in [Set up the registries once](#set-up-the-registries-once).
+
+The files of this one release have no PyPI attestation, because PyPI makes none for a token upload. The workflow shows a warning and skips that check. It still compares each file on PyPI with the release bundle, and the GitHub attestations of the bundle stay.
+
+### Remove the local source
 
 Then remove the local source of `setmyvibe`:
 

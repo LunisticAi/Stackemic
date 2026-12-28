@@ -1,0 +1,17 @@
+---
+title: "Several processes can create one SQLite vector file at the same time"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "ce5d6a40"
+group: "g1"
+templates: []
+sources:
+  - "packages/adapters/sqlite_vectors/src/store.py"
+  - "packages/adapters/sqlite_vectors/tests/test_sqlite_vectors_store.py"
+commits:
+  - "72ce9def"
+---
+When two processes opened a new vector file in the same moment, one of them could stop with a VectorError that said the file is not a SQLite vector store. Each process now sees either the empty file or the complete one, so both start.
