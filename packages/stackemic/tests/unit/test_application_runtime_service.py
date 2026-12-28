@@ -285,6 +285,19 @@ def _runtime(
     )
 
 
+def _skip_client_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Skip the pauses of the runtime client only.
+
+    `time.sleep` belongs to the whole process. Without its pauses, a background thread of another
+    test runs without end and takes the processor.
+    """
+    monkeypatch.setattr(
+        runtime_client,
+        "time",
+        SimpleNamespace(monotonic=time.monotonic, time=time.time, sleep=lambda _delay: None),
+    )
+
+
 def test_runtime_client_sends_explicit_cli_coalescing_identity(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -3935,9 +3948,7 @@ def test_ensure_running_retries_a_stalled_observation_with_bounded_timeout(
 
     monkeypatch.setattr(client, "observe", observe)
     monkeypatch.setattr(client, "_read_startup_error", lambda _attempt: None)
-    monkeypatch.setattr(
-        "stackemic.runtime.application_service.client.time.sleep", lambda _delay: None
-    )
+    _skip_client_sleep(monkeypatch)
 
     assert client.ensure_running() == compatible
     assert len(observation_timeouts) == 2
@@ -3992,9 +4003,7 @@ def test_ensure_running_waits_through_probe_timeouts_while_the_child_starts(
         lambda attempt: spawns.append(attempt) or SimpleNamespace(pid=123, poll=lambda: None),
     )
     monkeypatch.setattr(client, "_read_startup_error", lambda _attempt: None)
-    monkeypatch.setattr(
-        "stackemic.runtime.application_service.client.time.sleep", lambda _delay: None
-    )
+    _skip_client_sleep(monkeypatch)
 
     assert client.ensure_running() == compatible
     assert len(spawns) == 1
@@ -4016,9 +4025,7 @@ def test_ensure_running_fails_fast_on_invalid_runtime_answers(
         raise ApplicationRuntimeError("Application runtime returned invalid readiness data.")
 
     monkeypatch.setattr(client, "observe", observe)
-    monkeypatch.setattr(
-        "stackemic.runtime.application_service.client.time.sleep", lambda _delay: None
-    )
+    _skip_client_sleep(monkeypatch)
 
     with pytest.raises(ApplicationRuntimeStartupError) as raised:
         client.ensure_running()
@@ -4157,9 +4164,7 @@ def test_ensure_running_bounds_clean_service_lock_loser_respawn(
         lambda attempt: spawns.append(attempt) or SimpleNamespace(pid=123, poll=lambda: 0),
     )
     monkeypatch.setattr(client, "_read_startup_error", lambda _attempt: None)
-    monkeypatch.setattr(
-        "stackemic.runtime.application_service.client.time.sleep", lambda _delay: None
-    )
+    _skip_client_sleep(monkeypatch)
 
     with pytest.raises(ApplicationRuntimeStartupError) as raised:
         client.ensure_running()
@@ -4895,9 +4900,7 @@ def test_ensure_running_waits_for_a_live_lock_owner_that_is_still_starting(
     runtime_client.service_info_file(client.home).parent.mkdir(parents=True, exist_ok=True)
     runtime_client.service_info_file(client.home).write_text("{}", encoding="utf-8")
     monkeypatch.setattr(client, "observe", lambda **_kwargs: next(observations))
-    monkeypatch.setattr(
-        "stackemic.runtime.application_service.client.time.sleep", lambda _delay: None
-    )
+    _skip_client_sleep(monkeypatch)
 
     assert client.ensure_running() == compatible
 
