@@ -252,6 +252,107 @@ async def test_an_acquire_that_is_cancelled_before_it_starts_leaves_no_coroutine
     gc.collect()  # a coroutine that never ran gives a warning here, and it fails the test
 
 
+def _recorded_coordinator(
+    events: list[str],
+    *,
+    starting: threading.Event | None = None,
+    may_start: threading.Event | None = None,
+    shutdown_timeout_seconds: float = 5.0,
+) -> ApplicationLifespanCoordinator:
+    @asynccontextmanager
+    async def lifespan(_app):
+        events.append("enter")
+        if starting is not None:
+            starting.set()
+        while may_start is not None and not may_start.is_set():
+            await asyncio.sleep(0.005)
+        try:
+            yield
+        finally:
+            await asyncio.sleep(0.05)
+            events.append("exit")
+
+    instance = SimpleNamespace(
+        name="coordinator-cancelled-start",
+        runtime_state=SimpleNamespace(),
+        shutdown_timeout_seconds=shutdown_timeout_seconds,
+    )
+    primary = SimpleNamespace(router=SimpleNamespace(lifespan_context=lifespan))
+    return ApplicationLifespanCoordinator(instance, primary)
+
+
+async def _hold(coordinator: ApplicationLifespanCoordinator, entered: asyncio.Event) -> None:
+    async with coordinator.lease():
+        entered.set()
+        await asyncio.Event().wait()
+
+
+@pytest.mark.asyncio
+async def test_a_cancelled_start_ends_only_after_its_shutdown() -> None:
+    # The process can end directly after the cancellation, so the shutdown must be complete then.
+    for turns in range(40):
+        events: list[str] = []
+        starting = threading.Event()
+        coordinator = _recorded_coordinator(events, starting=starting)
+        task = asyncio.create_task(_hold(coordinator, asyncio.Event()))
+        while not starting.is_set():
+            await asyncio.sleep(0)
+        for _ in range(turns):
+            await asyncio.sleep(0)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert events == ["enter", "exit"], turns
+
+
+@pytest.mark.asyncio
+async def test_a_cancelled_start_does_not_wait_for_a_lifespan_that_another_lease_uses() -> None:
+    events: list[str] = []
+    starting, may_start = threading.Event(), threading.Event()
+    coordinator = _recorded_coordinator(events, starting=starting, may_start=may_start)
+    entered = asyncio.Event()
+    kept = asyncio.create_task(_hold(coordinator, entered))
+    await asyncio.to_thread(starting.wait, 5)
+    cancelled = asyncio.create_task(_hold(coordinator, asyncio.Event()))
+    await asyncio.sleep(0.05)
+
+    cancelled.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.wait_for(cancelled, timeout=2)
+    assert events == ["enter"]
+
+    may_start.set()
+    await asyncio.wait_for(entered.wait(), timeout=5)
+    kept.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await kept
+    assert events == ["enter", "exit"]
+
+
+@pytest.mark.asyncio
+async def test_a_cancelled_start_that_cannot_end_stops_waiting_with_a_warning(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    events: list[str] = []
+    starting, may_start = threading.Event(), threading.Event()
+    coordinator = _recorded_coordinator(
+        events, starting=starting, may_start=may_start, shutdown_timeout_seconds=0.2
+    )
+    task = asyncio.create_task(_hold(coordinator, asyncio.Event()))
+    await asyncio.to_thread(starting.wait, 5)
+    task.cancel()
+    try:
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(task, timeout=2)
+        assert events == ["enter"]
+        assert "did not end within 0.2 s" in caplog.text
+    finally:
+        owner_thread = coordinator._owner_thread
+        may_start.set()
+        if owner_thread is not None:
+            await asyncio.to_thread(owner_thread.join, 5)
+
+
 @pytest.mark.asyncio
 async def test_cancelled_acquire_after_owner_completion_releases_unobserved_lease(
     monkeypatch: pytest.MonkeyPatch,

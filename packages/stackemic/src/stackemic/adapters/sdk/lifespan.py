@@ -3,12 +3,74 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
 from stackemic._threads import isolated_thread
+
+_LOGGER = logging.getLogger("stackemic.runtime.lifecycle")
+
+
+class _LeaseStart:
+    """One request for a lease, and the end of that request when its caller is cancelled.
+
+    The lifespan starts and stops on the owner loop, in another thread. A process can end directly
+    after the cancellation of the caller, so the caller waits here until a start that nobody uses
+    ran its shutdown.
+    """
+
+    def __init__(self, coordinator: ApplicationLifespanCoordinator) -> None:
+        self._coordinator = coordinator
+        self._caller_loop = asyncio.get_running_loop()
+        self._ended = asyncio.Event()
+        self._began = False
+
+    async def acquire(self) -> bool:
+        self._began = True
+        try:
+            return await self._coordinator._acquire_on_owner()
+        except BaseException:
+            self._end_with(self._coordinator._closing_owner_task())
+            raise
+
+    async def release(self, owns_lease: Any) -> None:
+        try:
+            await self._coordinator._release_unobserved_acquire(owns_lease)
+        finally:
+            self._end_with(None)
+
+    async def wait_until_ended(self) -> None:
+        """Wait for the shutdown of a cancelled start, within the shutdown time of the app."""
+
+        timeout = float(getattr(self._coordinator.instance, "shutdown_timeout_seconds", 5.0))
+        try:
+            async with asyncio.timeout(timeout):
+                await self._coordinator._submit(self._end_if_never_began)
+                await self._ended.wait()
+        except TimeoutError:
+            _LOGGER.warning(
+                "The cancelled start of app '%s' did not end within %g s, so its shutdown steps "
+                "can be incomplete. Raise shutdown_timeout_seconds if they need more time.",
+                getattr(self._coordinator.instance, "name", "app"),
+                timeout,
+            )
+
+    async def _end_if_never_began(self) -> None:
+        # The owner loop runs this after the first step of `acquire`, or after its cancellation.
+        if not self._began:
+            self._end_with(None)
+
+    def _end_with(self, owner_task: asyncio.Task[Any] | None) -> None:
+        if owner_task is not None:
+            owner_task.add_done_callback(lambda _task: self._end_with(None))
+            return
+        try:
+            self._caller_loop.call_soon_threadsafe(self._ended.set)
+        except RuntimeError:  # the loop of the caller closed meanwhile
+            pass
 
 
 class ApplicationLifespanCoordinator:
@@ -43,18 +105,24 @@ class ApplicationLifespanCoordinator:
 
     @asynccontextmanager
     async def lease(self) -> AsyncIterator[None]:
-        owns_lease = await self._acquire()
+        start = _LeaseStart(self)
+        try:
+            owns_lease = await self._acquire(start)
+        except asyncio.CancelledError:
+            await start.wait_until_ended()
+            raise
         try:
             yield
         finally:
             await self._release(owns_lease)
 
-    async def _acquire(self) -> bool:
+    async def _acquire(self, start: _LeaseStart | None = None) -> bool:
+        start = start or _LeaseStart(self)
         return bool(
             await self._submit(
-                self._acquire_on_owner,
+                start.acquire,
                 cancel_on_cancel=True,
-                on_unobserved_result=self._release_unobserved_acquire,
+                on_unobserved_result=start.release,
             )
         )
 
@@ -230,6 +298,10 @@ class ApplicationLifespanCoordinator:
             else:
                 owner_task.add_done_callback(self._owner_done)
             self._schedule_owner_loop_stop()
+
+    def _closing_owner_task(self) -> asyncio.Task[Any] | None:
+        owner_task = self._owner_task
+        return owner_task if self._owner_closing and owner_task is not None else None
 
     def _drop_lease(self, owner_task: asyncio.Task[Any]) -> None:
         if self._owner_task is not owner_task:
