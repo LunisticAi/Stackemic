@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import re
 import tarfile
 from pathlib import Path
 from typing import Any
@@ -158,6 +159,27 @@ def test_container_validation_builds_twice_and_checks_release_identity() -> None
     assert "org.opencontainers.image.version" in exercise
     assert "service.version" in exercise
     assert "tools/verify_container_reproducibility.py" in makefile
+
+
+@pytest.mark.parametrize(
+    ("name", "job", "export"),
+    [
+        ("container-baseline.yml", "container-baseline", "verify_container_reproducibility.py"),
+        ("release.yml", "container-build", "docker buildx build"),
+    ],
+)
+def test_an_image_export_to_a_file_uses_the_pinned_builder(
+    name: str, job: str, export: str
+) -> None:
+    text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+    steps = yaml.safe_load(text)["jobs"][job]["steps"]
+    commands = [step.get("run", "") for step in steps]
+    [create] = [index for index, run in enumerate(commands) if "buildx create" in run]
+    [build] = [index for index, run in enumerate(commands) if export in run]
+    assert create < build
+    assert "--name stackemic " in commands[create]
+    assert re.search(r"moby/buildkit:v[0-9.]+@sha256:[0-9a-f]{64}", commands[create])
+    assert steps[build]["env"]["BUILDX_BUILDER"] == "stackemic"
 
 
 def test_reproducibility_build_normalizes_export_timestamps(
