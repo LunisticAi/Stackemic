@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import sqlite3
 import threading
 import time
-import warnings
 
 import pytest
 from sqlalchemy import create_engine, exc
-from sqlalchemy.pool import NullPool, SingletonThreadPool, StaticPool
+from sqlalchemy.pool import NullPool, StaticPool
 from stackemic.databases import SQLite
 from stackemic.databases.pool import (
     ServingLoopCheckoutRefused,
@@ -158,14 +158,12 @@ def test_an_in_memory_database_keeps_its_single_connection_pool():
         runtime.engine.dispose()
 
 
-def test_a_shared_memory_uri_keeps_the_pool_that_sqlalchemy_selects():
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        runtime = SQLite(
-            db_url="sqlite:///file:stackemic_pool_guard?mode=memory&cache=shared&uri=true"
-        ).build()
+def test_a_named_memory_uri_gets_the_same_pool_as_a_file() -> None:
+    runtime = SQLite(
+        db_url="sqlite:///file:stackemic_pool_guard?mode=memory&cache=shared&uri=true"
+    ).build()
     try:
-        assert type(runtime.engine.pool) is SingletonThreadPool
+        assert type(runtime.engine.pool) is ServingLoopQueuePool
     finally:
         runtime.engine.dispose()
 
@@ -189,3 +187,20 @@ def test_a_full_pool_is_classified_as_pool_exhaustion(tmp_path, error):
     classified = SQLite(str(tmp_path / "app.db")).classify_error(error)
     assert classified is not None
     assert classified.code == "database_pool_exhausted"
+
+
+def test_a_connection_that_returns_after_the_close_is_closed(tmp_path) -> None:
+    # A background thread can end its last statement after the application closed its database.
+    engine = create_engine(f"sqlite:///{tmp_path}/late.db", poolclass=ServingLoopQueuePool)
+    late = engine.connect()
+    driver_connection = late.connection.driver_connection
+    engine.dispose()
+    assert late.exec_driver_sql("SELECT 1").scalar_one() == 1
+
+    late.close()
+
+    with pytest.raises(sqlite3.ProgrammingError, match="closed database"):
+        driver_connection.execute("SELECT 1")
+    with engine.connect() as connection:
+        assert connection.exec_driver_sql("SELECT 1").scalar_one() == 1
+    engine.dispose()

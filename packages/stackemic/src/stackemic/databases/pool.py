@@ -81,9 +81,23 @@ class _ServingLoopQueue(sqla_queue.Queue[Any]):
 
 
 class ServingLoopQueuePool(QueuePool):
-    """A :class:`~sqlalchemy.pool.QueuePool` whose checkouts on a serving event loop never wait."""
+    """A :class:`~sqlalchemy.pool.QueuePool` whose checkouts on a serving event loop never wait.
+
+    A connection that returns after :meth:`dispose` is closed. A background thread can end its
+    last statement after the application closed its database, and nothing else would close it.
+    """
 
     _queue_class = _ServingLoopQueue
+    _disposed = False
+
+    def dispose(self) -> None:
+        self._disposed = True
+        super().dispose()
+
+    def _do_return_conn(self, record: ConnectionPoolEntry) -> None:
+        super()._do_return_conn(record)
+        if self._disposed:
+            super().dispose()
 
     def _do_get(self) -> ConnectionPoolEntry:
         try:

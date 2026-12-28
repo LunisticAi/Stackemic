@@ -15,7 +15,7 @@ from sqlalchemy.engine import Dialect, make_url
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import QueuePool, StaticPool
+from sqlalchemy.pool import StaticPool
 
 from .pool import ServingLoopQueuePool
 from .sdk import (
@@ -188,11 +188,9 @@ class SQLite:
             if self.pool_timeout_seconds is not None:
                 engine_kwargs["pool_timeout"] = self.pool_timeout_seconds
             if "pool" not in engine_kwargs and "poolclass" not in engine_kwargs:
-                # A file database gets the SQLAlchemy queue pool, with checkouts that never
-                # make a serving event loop wait. Other pools stay as SQLAlchemy selects them.
-                url = make_url(_engine_url(resolved_url))
-                if url.get_dialect().get_pool_class(url) is QueuePool:
-                    engine_kwargs["poolclass"] = ServingLoopQueuePool
+                # The SQLAlchemy queue pool, with checkouts that never make a serving event loop
+                # wait.
+                engine_kwargs["poolclass"] = ServingLoopQueuePool
 
         engine = create_engine(_engine_url(resolved_url), **engine_kwargs)
         if ctx is None:
@@ -243,7 +241,14 @@ class SQLite:
 
     @property
     def lock_wait_seconds(self) -> float:
-        """The longest wait of a statement for a SQLite lock in a worker thread."""
+        """The longest wait of a statement for a SQLite lock in a worker thread.
+
+        An in-memory database has one connection, so no other writer holds its lock.
+        """
+        if is_sqlite_memory_url(
+            _resolve_sqlite_url(db_path=self.db_path, db_url=self.db_url, project_root=None)
+        ):
+            return 0.0
         if self.busy_timeout_seconds is not None:
             return self.busy_timeout_seconds
         connect_args = self.engine_options.get("connect_args") or {}

@@ -230,3 +230,14 @@ def test_a_busy_timeout_below_the_request_timeout_does_not_warn(tmp_path: Path) 
             schema_management={"mode": "bootstrap"},
             project_root=tmp_path,
         )
+
+
+def test_an_in_memory_database_gives_no_lock_wait_warning() -> None:
+    # Its one connection cannot wait for the lock of another writer.
+    Stackemic(
+        "memory-timeout",
+        stacks=[DeadlineRecord],
+        database=SQLite(),
+        mode="dev",
+        request_timeout_seconds=0.1,
+    )
