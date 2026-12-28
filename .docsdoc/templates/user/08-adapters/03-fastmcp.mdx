@@ -673,7 +673,7 @@ Each entry also has `transport`, `routes`, and `path`. A stdio entry has `comman
 HTTP checks the `Host` and `Origin` headers: a foreign host gets `421`. A body over `Stackemic(max_body_bytes=...)` (default 1 MiB) gets `413`. A server behind a public domain names it once, for every route:
 
 ```python
-api = Stackemic("shop", public_origin="https://shop.example.com", ...)
+api = Stackemic("shop", stacks=[Article], public_origin="https://shop.example.com")
 ```
 
 `host_origin_protection` or `allowed_hosts` in `http_app_options` replaces this rule for one server. For OAuth sign-in and a listener that serves only MCP, see <templates.user.03-guides.06-remote-mcp />.
