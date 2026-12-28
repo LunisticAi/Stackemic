@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from types import SimpleNamespace
 from typing import Any
 
@@ -13,6 +14,7 @@ from sqlalchemy import Boolean, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 from stackemic import GET, POST, BaseModel, Session, Stack, Stackemic, request_transport
 from stackemic.adapters.fastmcp import FastMCPAdapter
+from stackemic.adapters.fastmcp.request.transport import build_mcp_transport_request
 from stackemic.core.execution.policies.contracts import PolicyContext
 from stackemic.errors import PermissionDeniedError
 from stackemic.plugins.auth import Auth, AuthConfig
@@ -54,8 +56,8 @@ class IdentityProbe(Stack(IdentityUser)):
         return {"ok": True}
 
     @POST("seed", auth=False)
-    def seed(self, user_id: int) -> dict[str, int]:
-        Session.add(IdentityUser(id=user_id))
+    def seed(self, user_id: int, is_active: bool = True) -> dict[str, int]:
+        Session.add(IdentityUser(id=user_id, is_active=is_active))
         Session.commit()
         return {"id": user_id}
 
@@ -403,3 +405,61 @@ def test_root_endpoint_passes_its_principal_to_a_preserved_child() -> None:
     assert forwarded.json() == {"user": 9}
     assert anonymous.status_code == 403
     assert anonymous.json()["detail"]["message"] == "Authentication required"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("caller", "route", "admitted"),
+    [
+        ("anonymous", "secret", False),
+        ("valid", "secret", True),
+        ("unknown", "secret", False),
+        ("inactive", "secret", False),
+        ("revoked", "secret", False),
+        ("expired", "secret", False),
+        ("malformed", "secret", False),
+        ("valid", "admin", True),
+        ("valid", "open", True),
+        ("anonymous", "open", False),
+    ],
+)
+async def test_connection_identity_admission(caller: str, route: str, admitted: bool) -> None:
+    api = _api()
+    jwt = JWTProvider(JWT)
+    tokens = {
+        "valid": jwt.create_access_token({"sub": "7"}, token_version=0),
+        "unknown": jwt.create_access_token({"sub": "99"}, token_version=0),
+        "inactive": jwt.create_access_token({"sub": "8"}, token_version=0),
+        "revoked": jwt.create_access_token({"sub": "7"}, token_version=5),
+        "expired": jwt.create_access_token(
+            {"sub": "7"}, timedelta(seconds=-60), token_version=0
+        ),
+        "malformed": "not-a-token",
+    }
+    headers = {} if caller == "anonymous" else {"authorization": f"Bearer {tokens[caller]}"}
+    with TestClient(api.app) as client:
+        assert client.post(f"{BASE}/seed", json={"user_id": 7}).status_code == 201
+        inactive = {"user_id": 8, "is_active": False}
+        assert client.post(f"{BASE}/seed", json=inactive).status_code == 201
+        spec = next(
+            spec
+            for spec in api.config.iter_routes()
+            if spec.method_name == route and spec.stack_name == "IdentityProbe"
+        )
+        request = build_mcp_transport_request(headers=headers)
+
+        assert await api._executor.admits_identity(spec, request) is admitted
+
+
+@pytest.mark.asyncio
+async def test_connection_identity_admission_with_only_an_auth_policy() -> None:
+    def policy(_spec: Any, request: Any, _config: Any) -> None:
+        if request.headers.get("x-key") != "known":
+            raise PermissionDeniedError("unknown key")
+
+    api = _policy_only(policy)
+    spec = next(spec for spec in api.config.iter_routes() if spec.method_name == "secret")
+
+    admits = api._executor.admits_identity
+    assert await admits(spec, build_mcp_transport_request(headers={"x-key": "known"})) is True
+    assert await admits(spec, build_mcp_transport_request(headers={})) is False

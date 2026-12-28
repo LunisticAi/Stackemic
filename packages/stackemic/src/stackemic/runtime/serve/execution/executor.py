@@ -25,6 +25,7 @@ from stackemic.core.contracts.download import DownloadFile
 from stackemic.core.errors import (
     IdempotencyBackendUnavailable,
     NotFoundError,
+    PermissionDeniedError,
     RequestTimeoutError,
     StackemicError,
     ValidationError,
@@ -40,6 +41,10 @@ from stackemic.core.execution.pipeline import (
     execute,
     reject_input,
 )
+from stackemic.core.execution.policy_lifecycle import (
+    finalize_policies_async,
+    run_pre_policies_async,
+)
 from stackemic.core.identity.ownership import resolve_endpoint_ownership
 from stackemic.databases.pool import mark_serving_loop, run_off_serving_loop
 from stackemic.runtime.http.request_logging import (
@@ -50,7 +55,7 @@ from stackemic.runtime.http.request_logging import (
 )
 from stackemic.runtime.workers.declarations import Workers
 from stackemic.runtime.workers.remote import execute_in_pool, stream_in_pool
-from stackemic.security.redaction import redact_request_error
+from stackemic.security.redaction import redact_request_error, request_redaction_scope
 from stackemic.workers import current_worker
 
 from .activation import (
@@ -620,6 +625,35 @@ class RouteExecutor:
             context.policy_engine = context.policy_engine.identity_engine()
         result = await reject_input(route_spec, context, error)
         return self._pipeline_result(result, route_spec)
+
+    async def admits_identity(self, route_spec: RouteSpec, transport_request: Any) -> bool:
+        """Whether the application accepts the credential of a connection.
+
+        Only the identity policies run, and no endpoint. A caller that the route refuses
+        for a missing permission is still an accepted identity. Other failures
+        propagate: a database error must not look like a bad credential.
+        """
+
+        context = self._build_admission_context(
+            ExecutionRequest(
+                route_spec=route_spec,
+                payload={},
+                transport_request=transport_request,
+                policy_overrides={"auth": {"enabled": True, "required": True}},
+            ),
+            route_spec,
+        )
+        if context.policy_engine is None:
+            return False
+        context.policy_engine = context.policy_engine.identity_engine()
+        with request_redaction_scope(transport_request):
+            try:
+                await run_pre_policies_async(route_spec, context)
+                return True
+            except PermissionDeniedError:
+                return getattr(transport_request.state, "user", None) is not None
+            finally:
+                await finalize_policies_async(route_spec, context)
 
     def _pipeline_result(self, result: Result, route_spec: RouteSpec) -> ExecutionResult:
         assert result.error is not None
