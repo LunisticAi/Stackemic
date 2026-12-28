@@ -191,7 +191,7 @@ def infer_app_name(
     default: str = "app",
 ) -> str:
     name = Path(script or sys.argv[0] or "").name
-    if name.endswith(".exe"):
+    if name.lower().endswith(".exe"):
         name = name[:-4]
     for suffix in suffixes:
         if suffix and name.endswith(suffix):
