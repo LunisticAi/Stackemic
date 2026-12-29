@@ -107,7 +107,8 @@ def build_app(root: Path) -> Stackemic:
     return Stackemic(
         "embedded-columns-lancedb",
         stacks=[Document],
-        database=SQLite(str(root / "app.db")),
+        # Jobs and requests share this file: with WAL, a read never waits for a writer.
+        database=SQLite(str(root / "app.db"), journal_mode="wal", busy_timeout_seconds=5),
         project_root=root,
         jobs={},  # the durable jobs that write the vectors
         vectors=LanceDB(uri=str(root / "lancedb")),
