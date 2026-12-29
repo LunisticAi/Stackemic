@@ -1,0 +1,27 @@
+{
+  "pkg:deb/debian/libcrypt1@4.4.38-1?arch=amd64&distro=debian-13.8&epoch=1": {
+    "licenses": [
+      "LGPL-2.1-or-later"
+    ],
+    "evidence": "https://github.com/besser82/libxcrypt/blob/v4.4.38/LICENSING"
+  },
+  "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13.8": {
+    "licenses": [
+      "GPL-3.0-or-later WITH GCC-exception-3.1"
+    ],
+    "evidence": "https://metadata.ftp-master.debian.org/changelogs/main/g/gcc-14/gcc-14_14.2.0-19_copyright"
+  },
+  "pkg:deb/debian/libncursesw6@6.5%2B20250216-2?arch=amd64&distro=debian-13.8": {
+    "licenses": [
+      "X11",
+      "BSD-3-Clause"
+    ],
+    "evidence": "https://metadata.ftp-master.debian.org/changelogs/main/n/ncurses/ncurses_6.5+20250216-2_copyright"
+  },
+  "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13.8": {
+    "licenses": [
+      "GPL-3.0-or-later WITH GCC-exception-3.1"
+    ],
+    "evidence": "https://metadata.ftp-master.debian.org/changelogs/main/g/gcc-14/gcc-14_14.2.0-19_copyright"
+  }
+}

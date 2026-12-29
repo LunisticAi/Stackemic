@@ -15,7 +15,7 @@ from email import policy
 from email.parser import BytesParser
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 from urllib.parse import quote
 
 MAX_ARCHIVE_MEMBERS = 10_000
@@ -303,15 +303,13 @@ def _license_from_cyclonedx(component: dict[str, Any]) -> str | None:
     return " AND ".join(dict.fromkeys(expressions)) or None
 
 
-def _load_overrides(path: Path | None) -> dict[str, str]:
-    if path is None:
-        return {}
-    payload = json.loads(path.read_text(encoding="utf-8"))
+def _load_overrides(paths: Iterable[Path]) -> dict[str, str]:
     overrides: dict[str, str] = {}
-    for purl, record in payload.items():
-        licenses = record.get("licenses", [])
-        if licenses:
-            overrides[purl] = " AND ".join(licenses)
+    for path in paths:
+        for purl, record in json.loads(path.read_text(encoding="utf-8")).items():
+            licenses = record.get("licenses", [])
+            if licenses:
+                overrides[purl] = " AND ".join(licenses)
     return overrides
 
 
@@ -426,7 +424,7 @@ def build_sbom(
     paths: list[Path],
     *,
     component_sboms: list[Path] | None = None,
-    license_overrides: Path | None = None,
+    license_overrides: Iterable[Path] = (),
     required_components: list[str] | None = None,
     components_only: bool = False,
 ) -> dict[str, Any]:
@@ -518,7 +516,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--output", type=Path)
     mode.add_argument("--validate-only", type=Path)
     parser.add_argument("--component-sbom", action="append", default=[], type=Path)
-    parser.add_argument("--license-overrides", type=Path)
+    parser.add_argument("--license-overrides", action="append", default=[], type=Path)
     parser.add_argument("--require-component", action="append", default=[])
     parser.add_argument("--minimum-components", default=1, type=int)
     parser.add_argument("--components-only", action="store_true")

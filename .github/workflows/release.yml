@@ -1589,10 +1589,11 @@ jobs:
             --components-only \
             --component-sbom build/release/container/image.raw.spdx.json \
             --license-overrides .github/dependency-license-overrides.json \
-            --require-component stackemic
+            --license-overrides .github/container-license-overrides.json \
+            --require-component stackemic-core
           python3 tools/generate_artifact_sbom.py \
             --validate-only build/release/container/image.spdx.json \
-            --require-component stackemic
+            --require-component stackemic-core
       - name: Exercise exact release container persistence and recovery
         env:
           STACKEMIC_IMAGE: ${{ steps.image.outputs.tag }}

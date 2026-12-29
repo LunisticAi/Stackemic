@@ -42,10 +42,8 @@ def test_dockerfile_uses_only_digest_pinned_images_and_no_os_package_resolver() 
     dockerfile = (ROOT / "deploy/Dockerfile").read_text(encoding="utf-8")
 
     from_lines = [line for line in dockerfile.splitlines() if line.startswith("FROM ")]
-    assert from_lines == [
-        f"FROM {UV_IMAGE} AS uv",
-        "FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
-    ]
+    base = "FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+    assert from_lines == [f"FROM {UV_IMAGE} AS uv", f"{base} AS build", base]
     assert "apt-get" not in dockerfile
     assert "pip install" not in dockerfile
     assert "COPY --from=uv /uv /uvx /bin/" in dockerfile
@@ -56,11 +54,22 @@ def test_dockerfile_uses_only_digest_pinned_images_and_no_os_package_resolver() 
     assert "--no-cache" in dockerfile
     assert "--no-editable" in dockerfile
     assert "uv_cache.json" in dockerfile
-    assert "rm -rf /home/appuser/.cache" in dockerfile
     assert "RUN chown -R 10001:10001 /app" not in dockerfile
     assert "org.opencontainers.image.version" in dockerfile
     assert "org.opencontainers.image.revision" in dockerfile
     assert "OTEL_SERVICE_VERSION=${STACKEMIC_RELEASE_VERSION}" in dockerfile
+
+
+def test_the_runtime_image_has_no_source_tree_and_no_build_tool() -> None:
+    dockerfile = (ROOT / "deploy/Dockerfile").read_text(encoding="utf-8")
+    runtime = dockerfile.rsplit("\nFROM ", 1)[1]
+
+    copies = [line for line in runtime.splitlines() if line.startswith("COPY ")]
+    assert [copy.split()[-1] for copy in copies] == [
+        "/app/.venv/",
+        "/app/examples/production_baseline/",
+        "/app/deploy/",
+    ]
 
 
 def test_container_context_excludes_recursive_development_outputs() -> None:

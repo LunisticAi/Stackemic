@@ -1,5 +1,38 @@
 FROM ghcr.io/astral-sh/uv:0.13.6@sha256:af22a52f5eafef3d78e551599d405c02df61919d18028f0cea8eda93bc9986d0 AS uv
 
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS build
+
+ENV PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app
+
+COPY --from=uv /uv /uvx /bin/
+COPY pyproject.toml uv.lock README.md /app/
+COPY packages/ /app/packages/
+COPY examples/ /app/examples/
+
+# The image has no setup wizard (it needs setmyvibe) and no stdio relay (it needs Rust): a
+# server uses neither.
+RUN PYTHONHASHSEED=0 \
+    TZ=UTC \
+    UV_CONCURRENT_BUILDS=1 \
+    UV_CONCURRENT_DOWNLOADS=1 \
+    UV_CONCURRENT_INSTALLS=1 \
+    UV_LINK_MODE=copy \
+    uv sync --frozen --no-cache --all-packages --no-dev --no-editable \
+        --no-install-package stackemic \
+        --no-install-package setmyvibe \
+        --no-install-package stackemic-fastmcp-relay \
+        --extra starlette \
+        --extra http \
+        --extra async \
+        --extra production \
+    && find /app/.venv -path '*/site-packages/*.dist-info/uv_cache.json' -delete \
+    && find /app/.venv -path '*/site-packages/*.dist-info/RECORD' \
+        -exec sed -i '\|/uv_cache.json,|d' {} +
+
+# The runtime image has the installed packages and the application, without the source tree
+# and the build tools.
 FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 ARG STACKEMIC_RELEASE_VERSION
@@ -22,8 +55,6 @@ LABEL org.opencontainers.image.title="Stackemic production baseline" \
 
 WORKDIR /app
 
-COPY --from=uv /uv /uvx /bin/
-
 RUN test -n "${STACKEMIC_RELEASE_VERSION}" \
     && test -n "${STACKEMIC_RELEASE_REVISION}" \
     && test -n "${SOURCE_DATE_EPOCH}" \
@@ -32,33 +63,11 @@ RUN test -n "${STACKEMIC_RELEASE_VERSION}" \
     && mkdir -p /var/lib/stackemic /var/backups/stackemic \
     && chown 10001:10001 /app /var/lib/stackemic /var/backups/stackemic
 
-COPY --chown=10001:10001 pyproject.toml uv.lock README.md /app/
-COPY --chown=10001:10001 packages/ /app/packages/
-COPY --chown=10001:10001 examples/ /app/examples/
+COPY --from=build --chown=10001:10001 /app/.venv/ /app/.venv/
+COPY --chown=10001:10001 examples/production_baseline/ /app/examples/production_baseline/
 COPY --chown=10001:10001 deploy/ /app/deploy/
 
 USER appuser
-
-# The image has no setup wizard (it needs setmyvibe) and no stdio relay (it needs Rust): a
-# server uses neither.
-RUN PYTHONHASHSEED=0 \
-    TZ=UTC \
-    UV_CONCURRENT_BUILDS=1 \
-    UV_CONCURRENT_DOWNLOADS=1 \
-    UV_CONCURRENT_INSTALLS=1 \
-    UV_LINK_MODE=copy \
-    uv sync --frozen --no-cache --all-packages --no-dev --no-editable \
-        --no-install-package stackemic \
-        --no-install-package setmyvibe \
-        --no-install-package stackemic-fastmcp-relay \
-        --extra starlette \
-        --extra http \
-        --extra async \
-        --extra production \
-    && find /app/.venv -path '*/site-packages/*.dist-info/uv_cache.json' -delete \
-    && find /app/.venv -path '*/site-packages/*.dist-info/RECORD' \
-        -exec sed -i '\|/uv_cache.json,|d' {} + \
-    && rm -rf /home/appuser/.cache
 
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=6 \
     CMD ["python", "/app/deploy/container_healthcheck.py"]
