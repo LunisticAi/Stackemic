@@ -147,7 +147,8 @@ class JobRuntime:
         self._wake_event: asyncio.Event | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._claimer: asyncio.Task[None] | None = None
-        self._executions: set[asyncio.Task[None]] = set()
+        # Each attempt of the claimer with its job, from the claim until the attempt ended.
+        self._executions: dict[asyncio.Task[None], str] = {}
         self._execution_failure: BaseException | None = None
         self._active: dict[str, asyncio.Task[Any]] = {}
         self._run_task: asyncio.Task[None] | None = None
@@ -775,7 +776,7 @@ class JobRuntime:
                 timestamp = float(time.time() if now is None else now)
                 # A job whose attempt still runs in this process is never claimed again here,
                 # also after its lease expired: the attempt first ends (_execute).
-                running_here = tuple(self._active)
+                running_here = tuple({*self._active, *self._executions.values()})
                 candidate = await anyio.to_thread.run_sync(
                     partial(store.claim_candidate, limits, timestamp, exclude=running_here)
                 )
@@ -877,7 +878,7 @@ class JobRuntime:
         task = asyncio.create_task(
             self._run_claimed(claim, slots), name=f"stackemic-job-attempt-{claim.id}"
         )
-        self._executions.add(task)
+        self._executions[task] = claim.id
         task.add_done_callback(self._execution_ended)
         self._slots_changed()
 
@@ -896,7 +897,7 @@ class JobRuntime:
             slots.release()
 
     def _execution_ended(self, task: asyncio.Task[None]) -> None:
-        self._executions.discard(task)
+        self._executions.pop(task, None)
         self._slots_changed()
         if task.cancelled():
             return
