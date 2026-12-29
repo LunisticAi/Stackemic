@@ -141,7 +141,9 @@ on the event loop.
   sends them heartbeats, and pulls replicated changes from them. A node also pulls from
   the nodes that chose it, less often, so a node that nobody chose still replicates.
   Every 60 seconds the node swaps one random target for another member. A target that
-  becomes `suspect`, `dead`, or busy is replaced at the next tick. A session to a node
+  becomes `suspect`, `dead`, or busy is replaced at the next tick. When no live node is left,
+  a target that does not answer gives its place to the node with the fewest failed dials, so
+  two nodes on one local network find each other also without the relay. A session to a node
   that leaves the view closes, unless a stream, a download, or a call used it within
   `idle_session_seconds`: then it becomes a call session and closes once idle.
 
