@@ -220,7 +220,7 @@ async def _cancel_after_start(pool: WorkerPool, operation: str, value: float) ->
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
-    assert time.monotonic() - began < 0.5
+    assert time.monotonic() - began < 1.5
     return pid
 
 

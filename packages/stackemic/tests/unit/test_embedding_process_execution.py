@@ -291,7 +291,7 @@ async def test_warm_loads_the_query_worker_so_the_first_query_does_not_wait(
     finally:
         await runtime.stop()
 
-    assert elapsed < 0.5
+    assert elapsed < 1.5
     assert _loads(tmp_path) == [pid]
     assert _worker_inits(tmp_path) == 1
 

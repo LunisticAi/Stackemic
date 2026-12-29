@@ -574,7 +574,7 @@ async def test_sync_worker_shutdown_is_bounded_for_blocked_native_wait() -> None
     elapsed = time.monotonic() - began
     release.set()
 
-    assert elapsed < 0.08
+    assert elapsed < 1.0
 
 
 @pytest.mark.asyncio

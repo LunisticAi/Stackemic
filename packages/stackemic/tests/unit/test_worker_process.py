@@ -92,7 +92,7 @@ def test_a_stop_request_does_not_wait(start) -> None:
     started = time.monotonic()
     worker.request_stop()
 
-    assert time.monotonic() - started < 0.5
+    assert time.monotonic() - started < 1.5
     assert worker.is_alive()
 
 

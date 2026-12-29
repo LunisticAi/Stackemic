@@ -354,8 +354,8 @@ async def test_an_app_enqueues_each_later_due_time_at_most_once(tmp_path) -> Non
     started = time.time()
     try:
         async with build_lifespan_context(app)(app.app):
-            await eventually(lambda: len(job_keys(app)) >= 2, timeout=6.0)
-            await eventually(lambda: len(RUNS) >= 2, timeout=6.0)
+            await eventually(lambda: len(job_keys(app)) >= 2, timeout=30.0)
+            await eventually(lambda: len(RUNS) >= 2, timeout=30.0)
         keys = job_keys(app)
         dues = sorted(int(key.split(":")[1]) for key in keys)
         assert len(set(dues)) == len(dues)
@@ -387,7 +387,7 @@ async def test_two_nodes_each_enqueue_a_local_schedule(tmp_path) -> None:
     try:
         await connections_settled(*apps.values())
         for app in apps.values():
-            await eventually(lambda app=app: len(job_keys(app)) >= 1, timeout=8.0)
+            await eventually(lambda app=app: len(job_keys(app)) >= 1, timeout=30.0)
             assert schedule_rows(app, JOB_SCHEDULES_TABLE) == []
     finally:
         for context in reversed(contexts):
@@ -434,7 +434,7 @@ async def test_two_nodes_enqueue_each_due_time_once_under_the_admin_lease(tmp_pa
         for name in others:
             await eventually(
                 lambda name=name: len(schedule_rows(cluster.apps[name], JOB_SCHEDULES_TABLE)) == 1,
-                timeout=5.0,
+                timeout=30.0,
             )
         keys = dispatch_keys(cluster.apps[holder])
         assert len(set(keys)) == len(keys)

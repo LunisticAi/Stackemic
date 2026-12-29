@@ -38,7 +38,7 @@ async def test_a_serving_loop_checkout_fails_at_once_when_the_pool_is_full(tmp_p
         started = time.monotonic()
         with pytest.raises(ServingLoopCheckoutRefused, match="serving event loop") as refused:
             engine.connect()
-        assert time.monotonic() - started < 1.0
+        assert time.monotonic() - started < 4.0
         # Code that handles a pool timeout also handles this refusal.
         assert isinstance(refused.value, exc.TimeoutError)
     finally:

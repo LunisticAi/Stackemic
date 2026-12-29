@@ -209,7 +209,7 @@ async def test_a_full_join_enters_the_address_book(tmp_path):
     light = LightCaller(local)
     async with running(admin, full):
         await light.join(admin, member="full")
-        await eventually(lambda: LIGHT_ID in admin.network.peers._book, timeout=5)
+        await eventually(lambda: LIGHT_ID in admin.network.peers._book)
     await light.close()
 
 

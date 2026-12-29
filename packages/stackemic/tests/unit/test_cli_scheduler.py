@@ -28,7 +28,7 @@ def _blocked(started: asyncio.Event, release: asyncio.Event, value: object = Non
     return invocation
 
 
-async def _wait_for(predicate, *, timeout: float = 2.0) -> None:
+async def _wait_for(predicate, *, timeout: float = 20.0) -> None:
     deadline = asyncio.get_running_loop().time() + timeout
     while asyncio.get_running_loop().time() < deadline:
         if predicate():

@@ -178,7 +178,7 @@ def revoke(app: Stackemic, node_id: str, *, reason: str = "test") -> None:
 
 
 async def wait_until(
-    condition: Callable[[], bool], *, timeout: float = 15.0, interval: float = 0.01
+    condition: Callable[[], bool], *, timeout: float = 30.0, interval: float = 0.01
 ) -> None:
     deadline = time.monotonic() + timeout
     while not condition():

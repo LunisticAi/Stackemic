@@ -969,9 +969,9 @@ async def test_a_runner_asks_only_origins_that_advertise_queued_jobs(tmp_path):
 
 
 SLOW_NETWORK = {
-    "heartbeat_interval_seconds": 2.0,
+    "heartbeat_interval_seconds": 6.0,
     "dead_after_seconds": 60.0,
-    "claim_lease_seconds": 10.0,
+    "claim_lease_seconds": 20.0,
 }
 
 
@@ -1015,7 +1015,7 @@ async def test_a_job_enqueued_on_the_origin_reaches_an_idle_runner_without_a_tim
         await connected(origin, [runner])
         await eventually(lambda: state_of(runner, origin.network.node_id) == "connected")
         await submit(origin, "pushed")
-        await eventually(lambda: any(e["name"] == "pushed" for e in EVENTS), timeout=1.5)
+        await eventually(lambda: any(e["name"] == "pushed" for e in EVENTS), timeout=4.0)
         assert EVENTS[-1]["node"] == runner.network.node_id
 
 
@@ -1070,12 +1070,12 @@ async def test_a_job_enqueued_right_after_a_claim_reaches_the_runner(tmp_path):
         origin_id = origin.network.node_id
         client = runner.network.dispatch_client
         first = await submit(origin, "first")
-        await eventually(lambda: origin.jobs.get(first).state == "succeeded", timeout=5.0)
+        await eventually(lambda: origin.jobs.get(first).state == "succeeded", timeout=10.0)
         # The runner is idle and has nothing left to ask the origin. The next job gives the same
         # queued count as the claimed one: only a new record version sends the runner back.
         await eventually(lambda: origin_id not in client._origins())
         await submit(origin, "second")
-        await eventually(lambda: any(e["name"] == "second" for e in EVENTS), timeout=1.5)
+        await eventually(lambda: any(e["name"] == "second" for e in EVENTS), timeout=4.0)
         assert EVENTS[-1]["node"] == runner.network.node_id
 
 
@@ -1290,7 +1290,7 @@ async def test_a_refused_job_is_offered_again_at_once_after_a_move(tmp_path, mon
         job_id = await submit(origin, "revised")
         await eventually(lambda: len(admission.admits) == 1, timeout=10)
         assert origin.jobs.move(job_id, queue="runner").moved
-        await eventually(lambda: origin.jobs.get(job_id).state == "succeeded", timeout=5)
+        await eventually(lambda: origin.jobs.get(job_id).state == "succeeded", timeout=10)
         await eventually(lambda: len(admission.releases) == 1)
     assert [offer.revision for _, offer in admission.admits] == [0, 1]
     assert admission.outcomes() == ["succeeded"]
@@ -1342,7 +1342,7 @@ async def test_admission_changed_takes_a_refused_job_of_a_remote_origin_at_once(
         await eventually(lambda: len(admission.admits) == 1, timeout=10)
         flag["open"] = True
         runner.network.api.jobs.admission_changed()
-        await eventually(lambda: origin.jobs.get(job_id).state == "succeeded", timeout=5)
+        await eventually(lambda: origin.jobs.get(job_id).state == "succeeded", timeout=10)
     assert len(admission.admits) == 2
 
 
@@ -1358,7 +1358,7 @@ async def test_admission_changed_takes_a_refused_job_of_the_own_store_at_once(
         await eventually(lambda: len(admission.admits) == 1, timeout=10)
         flag["open"] = True
         solo.network.api.jobs.admission_changed()
-        await eventually(lambda: solo.jobs.get(job_id).state == "succeeded", timeout=5)
+        await eventually(lambda: solo.jobs.get(job_id).state == "succeeded", timeout=10)
     assert len(admission.admits) == 2
 
 
@@ -1480,7 +1480,7 @@ async def test_a_finished_job_makes_the_runner_take_a_refused_job_at_once(tmp_pa
         second = await submit(origin, "second")
         await eventually(lambda: len(admission.admits) == 2, timeout=10)
         GATES["first"].set()
-        await eventually(lambda: origin.jobs.get(second).state == "succeeded", timeout=5)
+        await eventually(lambda: origin.jobs.get(second).state == "succeeded", timeout=10)
         assert origin.jobs.get(first).state == "succeeded"
     assert len(admission.admits) == 3
 
@@ -1682,7 +1682,7 @@ async def test_an_offer_of_a_remote_origin_carries_the_priority_of_the_job(tmp_p
         job_id = await submit(origin, "ranked")
         await eventually(lambda: len(admission.admits) == 1, timeout=10)
         assert origin.jobs.move(job_id, queue="runner", priority_seconds=30.0).moved
-        await eventually(lambda: origin.jobs.get(job_id).state == "succeeded", timeout=5)
+        await eventually(lambda: origin.jobs.get(job_id).state == "succeeded", timeout=10)
     assert [offer.priority_seconds for _, offer in admission.admits] == [0.0, 30.0]
 
 

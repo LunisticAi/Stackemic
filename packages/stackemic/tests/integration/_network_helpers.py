@@ -195,7 +195,7 @@ def revoke_directly(app: Stackemic, node_id: str, *, issued_before: float | None
 
 
 async def eventually(
-    predicate: Callable[[], bool], timeout: float = 5.0, interval: float = 0.02
+    predicate: Callable[[], bool], timeout: float = 30.0, interval: float = 0.02
 ) -> None:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:

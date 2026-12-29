@@ -155,6 +155,6 @@ async def test_a_revoked_node_cannot_call_again(tmp_path):
         assert await light.network.api.call(full.network.node_id, Relay.plain, {}) == {"ok": True}
         await asyncio.to_thread(membership.revoke, admin, light.network.node_id, "test")
         await admin.network.revocations_changed()
-        await eventually(lambda: light.network.node_id in full.network.revocations()[0], timeout=5)
+        await eventually(lambda: light.network.node_id in full.network.revocations()[0])
         with pytest.raises((PeerRevokedError, PeerCallError, PeerUnavailableError)):
             await light.network.api.call(full.network.node_id, Relay.plain, {})

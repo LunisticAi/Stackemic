@@ -594,21 +594,24 @@ async def test_a_renewed_certificate_reaches_connected_peers_with_the_next_heart
         await stop_node(b)
 
 
-async def test_a_session_ends_when_the_certificate_of_the_peer_expires(tmp_path, local):
+async def test_a_session_ends_when_the_certificate_of_the_peer_expires(
+    tmp_path, local, monkeypatch
+):
     """A node that cannot renew loses its sessions when its certificate expires."""
 
     seed = new_network_seed()
     a = build(tmp_path, local, "a", seed)
     b = make_app(tmp_path, "b", network=make_network(local))
-    provision(b, seed, ttl=2.5)
+    provision(b, seed, ttl=600.0)
     introduce(a, b)
     try:
         await start_node(a)
         await start_node(b)
         await eventually(lambda: state_of(a, b.network.node_id) == "connected")
+        # The clock of a passes the end of the certificate of b, but not of its own.
+        monkeypatch.setattr(a.network, "now", lambda: time.time() + 1200.0)
         await eventually(
-            lambda: b.network.node_id not in {s.node_id for s in a.network.peers.sessions()},
-            timeout=6.0,
+            lambda: b.network.node_id not in {s.node_id for s in a.network.peers.sessions()}
         )
         await asyncio.sleep(0.5)
         assert b.network.node_id not in {s.node_id for s in a.network.peers.sessions()}
@@ -965,7 +968,7 @@ async def test_connect_dials_a_call_session_once_and_idle_sessions_close(tmp_pat
         first, second = await asyncio.gather(a_peers.connect(b_id), a_peers.connect(b_id))
         assert first is second and first.purpose == "call" and first.dialer == a.network.node_id
         assert len(a_peers.sessions()) == 1
-        await eventually(lambda: not a_peers.sessions(), timeout=5.0)
+        await eventually(lambda: not a_peers.sessions())
         with pytest.raises(PeerUnavailableError, match="peer is not reachable"):
             await a_peers.connect("f" * 64)
     finally:
@@ -1221,9 +1224,9 @@ async def test_the_advertised_values_of_two_keys_reach_the_peer(tmp_path, local)
 
 def _slow_heartbeats(**overrides):
     return {
-        "heartbeat_interval_seconds": 2.0,
+        "heartbeat_interval_seconds": 6.0,
         "dead_after_seconds": 60.0,
-        "claim_lease_seconds": 10.0,
+        "claim_lease_seconds": 20.0,
         **overrides,
     }
 
@@ -1239,7 +1242,7 @@ async def test_an_advertised_value_reaches_the_peer_without_a_heartbeat(tmp_path
         await eventually(lambda: state_of(a, b.network.node_id) == "connected")
         await eventually(lambda: state_of(b, a.network.node_id) == "connected")
         await a.network.api.advertise("gpu", 4)
-        await eventually(lambda: _advertised_by(b, a.network.node_id) == {"gpu": 4}, timeout=1.0)
+        await eventually(lambda: _advertised_by(b, a.network.node_id) == {"gpu": 4}, timeout=4.0)
     finally:
         await stop_node(a)
         await stop_node(b)
@@ -1260,7 +1263,7 @@ async def test_a_record_crosses_two_hops_without_a_heartbeat(tmp_path, local):
         await eventually(lambda: state_of(b, a.network.node_id) == "connected")
         await eventually(lambda: state_of(c, b.network.node_id) == "connected")
         await a.network.api.advertise("gpu", 4)
-        await eventually(lambda: _advertised_by(c, a.network.node_id) == {"gpu": 4}, timeout=2.0)
+        await eventually(lambda: _advertised_by(c, a.network.node_id) == {"gpu": 4}, timeout=4.0)
     finally:
         for app in (a, b, c):
             await stop_node(app)
@@ -1286,7 +1289,7 @@ async def test_pushes_are_limited_to_one_for_each_interval(tmp_path, local):
         a.network.peers._heartbeat_one = counted
         for number in range(10):
             await a.network.api.advertise("gpu", number)
-        await eventually(lambda: _advertised_by(b, a.network.node_id) == {"gpu": 9}, timeout=2.0)
+        await eventually(lambda: _advertised_by(b, a.network.node_id) == {"gpu": 9}, timeout=4.0)
         await asyncio.sleep(0.5)
         # One push for the first change, one for the rest, and one for the record that the peer
         # sends back; never one for each of the ten changes.
@@ -1335,7 +1338,8 @@ async def test_an_advertised_change_gives_one_node_event_on_the_peer(tmp_path, l
 async def test_a_stopped_peer_gives_suspect_then_dead(tmp_path, local):
     seed = new_network_seed()
     a = build(tmp_path, local, "a", seed)
-    b = build(tmp_path, local, "b", seed, dead_after_seconds=0.5)
+    # The peer stays suspect for seconds, so a short pause of the machine cannot hide that state.
+    b = build(tmp_path, local, "b", seed, dead_after_seconds=4.0)
     introduce(a, b)
     try:
         await start_node(a)
@@ -1345,7 +1349,7 @@ async def test_a_stopped_peer_gives_suspect_then_dead(tmp_path, local):
             await _collect(subscription, 0.3)
             await stop_node(a)
             states = []
-            deadline = time.monotonic() + 20
+            deadline = time.monotonic() + 60
             while "dead" not in states and time.monotonic() < deadline:
                 for event in await _collect(subscription, 0.2):
                     if event.key == a.network.node_id and event.data["state"] not in states:

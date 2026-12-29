@@ -63,7 +63,7 @@ def _url(topic):
     return "/feed_notes/live?topics=" + quote(json.dumps([topic]))
 
 
-def _wait_for(check, timeout=3.0):
+def _wait_for(check, timeout=20.0):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if check():

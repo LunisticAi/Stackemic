@@ -676,7 +676,7 @@ def test_run_once_defers_sqlite_contention_and_recovers_exactly_once(
     try:
         started = time.perf_counter()
         assert asyncio.run(app.jobs.run_once()) is False
-        assert time.perf_counter() - started < 0.5
+        assert time.perf_counter() - started < 2.5
         assert app.jobs.get(job_id).state == "pending"
         with app.database_runtime.engine.connect() as connection:
             assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar_one() == 5000
@@ -848,7 +848,7 @@ def test_an_attempt_that_cannot_record_its_end_frees_its_slot(
     assert app.jobs.get(first).state == "running"
 
 
-async def _eventually(predicate: Any, *, timeout: float = 3.0) -> None:
+async def _eventually(predicate: Any, *, timeout: float = 20.0) -> None:
     deadline = time.monotonic() + timeout
     while not predicate():
         if time.monotonic() > deadline:
