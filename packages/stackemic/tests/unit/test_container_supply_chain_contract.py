@@ -44,7 +44,7 @@ def test_dockerfile_uses_only_digest_pinned_images_and_no_os_package_resolver() 
     from_lines = [line for line in dockerfile.splitlines() if line.startswith("FROM ")]
     assert from_lines == [
         f"FROM {UV_IMAGE} AS uv",
-        "FROM python:3.12-slim@sha256:229a2c5bfa27522db7815ea81f9bed70af17ccb9de9fc7ad142b1877b5830d36",
+        "FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
     ]
     assert "apt-get" not in dockerfile
     assert "pip install" not in dockerfile
