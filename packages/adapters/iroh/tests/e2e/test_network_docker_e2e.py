@@ -1065,24 +1065,33 @@ def test_relay_loss_keeps_the_direct_path_and_heals(topology: Topology) -> None:
     if INTERNET[0]:
         pytest.skip("the public relay of the internet run cannot be stopped")
     topology.stop("relay")
-    eventually(
-        lambda: all(
-            topology.views("admin")[IDS[service]]["state"] == "dead"
-            for service in ("runner_1", "runner_2", "tenant", "late")
-        ),
-        60,
-        "nodes on other networks become dead without the relay",
-        observe=lambda: summary(topology, "admin"),
-    )
-    assert connected(topology, "direct_a", ("direct_b",), path="direct")
-    topology.call("admin", "write_notes", {"prefix": "outage-admin", "count": 3})
-    topology.call("direct_a", "write_notes", {"prefix": "outage-direct_a", "count": 3})
-    eventually(
-        lambda: {"outage-direct_a-0000"} <= note_ids(topology, "direct_b"),
-        60,
-        "direct_b reads direct_a without the relay",
-    )
-    topology.start("relay")
+    try:
+        eventually(
+            lambda: all(
+                topology.views("admin")[IDS[service]]["state"] == "dead"
+                for service in ("runner_1", "runner_2", "tenant", "late")
+            ),
+            60,
+            "nodes on other networks become dead without the relay",
+            observe=lambda: summary(topology, "admin"),
+        )
+        # A node keeps a bounded view: direct_a may have known direct_b without a session. It then
+        # chooses direct_b when the nodes behind the relay are dead, and dials its direct address.
+        eventually(
+            lambda: connected(topology, "direct_a", ("direct_b",), path="direct"),
+            60,
+            "direct_a keeps or opens the direct path without the relay",
+            observe=lambda: summary(topology, "direct_a"),
+        )
+        topology.call("admin", "write_notes", {"prefix": "outage-admin", "count": 3})
+        topology.call("direct_a", "write_notes", {"prefix": "outage-direct_a", "count": 3})
+        eventually(
+            lambda: {"outage-direct_a-0000"} <= note_ids(topology, "direct_b"),
+            60,
+            "direct_b reads direct_a without the relay",
+        )
+    finally:
+        topology.start("relay")
     for service in shared():
         eventually(
             lambda: connected(topology, service, shared()),

@@ -843,6 +843,8 @@ class PeerManager:
             self._near.discard(node_id)
             self._far.discard(node_id)
             pool.append(candidates[node_id])
+        self._replace_failed_targets(candidates, live)
+        pool = [info for node_id, info in candidates.items() if node_id not in self._targets()]
         nearest_wanted = size - size // 2
         while len(self._targets()) < size and pool:
             preferred = [info for info in pool if info.node_id in live] or pool
@@ -861,6 +863,27 @@ class PeerManager:
                 self._far.discard(random.choice(sorted(self._far)))
                 self._far.add(random.choice(fresh).node_id)
                 self._rotated_at = now
+
+    def _replace_failed_targets(self, candidates: dict[str, NodeInfo], live: set[str]) -> None:
+        """Give the slot of a target that does not answer to a node that failed less often.
+
+        Without a live node to choose, a node would otherwise dial the same targets for ever, and
+        two nodes that still reach each other would not meet.
+        """
+
+        for targets in (self._near, self._far):
+            for node_id in sorted(targets - live - self._dialing):
+                spare = [
+                    info
+                    for other, info in candidates.items()
+                    if other not in self._targets()
+                    and other not in live
+                    and info.failures < candidates[node_id].failures
+                ]
+                if spare:
+                    chosen = min(spare, key=lambda info: (info.failures, self._nearness(info)))
+                    targets.discard(node_id)
+                    targets.add(chosen.node_id)
 
     async def _close_dropped_views(self) -> None:
         """Close the view sessions this node dialed to nodes that left the view.

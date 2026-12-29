@@ -23,6 +23,7 @@ from stackemic.runtime.network.members import record_to_wire
 from stackemic.runtime.network.peers import DUPLICATE_CLOSE_GRACE_SECONDS, _protocols_of
 
 from ._network_helpers import (
+    connections_settled,
     eventually,
     introduce,
     make_app,
@@ -1158,6 +1159,59 @@ async def test_a_partial_view_keeps_bounded_sessions_and_still_replicates(tmp_pa
         )
     finally:
         for app in started:
+            await stop_node(app)
+
+
+async def test_two_nodes_cut_off_from_the_rest_find_each_other(tmp_path, local):
+    seed = new_network_seed()
+    apps = [
+        build(tmp_path, local, f"n{index}", seed, view_size=2, dead_after_seconds=1.0)
+        for index in range(6)
+    ]
+    for app in apps:
+        for other in apps:
+            if other is not app:
+                introduce(app, other)
+    try:
+        for app in apps:
+            await start_node(app)
+        await connections_settled(*apps, timeout=30.0)
+        ids = [app.network.node_id for app in apps]
+
+        def cut_all_except(kept: set[str]) -> None:
+            for one in ids:
+                for two in ids:
+                    if one < two and {one, two} != kept:
+                        local.partition(one, two)
+
+        cut_all_except(set())
+        await eventually(
+            lambda: all(
+                state_of(app, other) == "dead"
+                for app in apps
+                for other in ids
+                if other != app.network.node_id
+            ),
+            timeout=20.0,
+        )
+        # Two view targets for each of six nodes: some pairs did not choose each other.
+        a, b = next(
+            (one, two)
+            for one in apps
+            for two in apps
+            if one is not two
+            and two.network.node_id not in view_targets(one)
+            and one.network.node_id not in view_targets(two)
+        )
+        local.heal()
+        cut_all_except({a.network.node_id, b.network.node_id})
+        await eventually(lambda: state_of(a, b.network.node_id) == "connected", timeout=20.0)
+        await eventually(lambda: state_of(b, a.network.node_id) == "connected", timeout=20.0)
+
+        local.heal()
+        await connections_settled(*apps, timeout=30.0)
+    finally:
+        for app in apps:
             await stop_node(app)
 
 
