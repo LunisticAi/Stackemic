@@ -3,10 +3,12 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
+import weakref
 from pathlib import Path
 
 import pytest
 from sqlalchemy import Engine, event
+from stackemic.core.models import orm as model_orm
 from stackemic.runtime.application_service.paths import ISOLATED_RUNTIME_ROOT_ENVIRONMENT_KEY
 
 from packages.stackemic.tests.artifact_guard import default_cache_dir
@@ -152,6 +154,23 @@ def _dispose_engines_of_the_test():
         event.remove(Engine, "engine_connect", remember)
         for engine in engines.values():
             engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def _models_of_earlier_tests_own_no_table(monkeypatch: pytest.MonkeyPatch):
+    """A model that is older than the test does not own a table in it.
+
+    A model of an earlier test stays alive until Python collects it, at a moment that no test
+    controls. Until then a model with the same table name gives a warning, which is an error here.
+    """
+
+    owners = model_orm._possible_table_owners
+    earlier = weakref.WeakSet(model for model, _file in owners())
+    monkeypatch.setattr(
+        model_orm,
+        "_possible_table_owners",
+        lambda: tuple(item for item in owners() if item[0] not in earlier),
+    )
 
 
 @pytest.hookimpl(wrapper=True)

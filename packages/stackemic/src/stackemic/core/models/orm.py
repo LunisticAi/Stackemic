@@ -387,6 +387,12 @@ def _user_stacklevel() -> int:
     return level
 
 
+def _possible_table_owners() -> tuple[tuple[type, str | None], ...]:
+    """Each live model with the file that defines it."""
+
+    return tuple(_LIVE_MODEL_CLASSES.items())
+
+
 def _warn_shared_table(cls: type, table: Any) -> None:
     """Warn when an unrelated model already owns ``table``: their columns are merged."""
 
@@ -399,7 +405,7 @@ def _warn_shared_table(cls: type, table: Any) -> None:
         for item in cls.__mro__
         if (file := _LIVE_MODEL_CLASSES.get(item)) is not None
     }
-    for owner, owner_file in tuple(_LIVE_MODEL_CLASSES.items()):
+    for owner, owner_file in _possible_table_owners():
         owned = owner.__dict__.get("__table__")
         if table is not owned or issubclass(owner, cls):
             continue
