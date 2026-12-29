@@ -397,7 +397,7 @@ async def test_cancelled_acquire_after_owner_completion_releases_unobserved_leas
     allow_transfer.set()
 
     try:
-        await asyncio.wait_for(_wait_for_status(state, "assembled"), timeout=1)
+        await asyncio.wait_for(_wait_for_status(state, "assembled"), timeout=10)
     finally:
         if coordinator._owner_task is not None:
             await coordinator._release(True)

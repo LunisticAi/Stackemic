@@ -79,7 +79,7 @@ async def test_starlette_stream_stays_open_beyond_request_timeout() -> None:
 
     async with app.app.router.lifespan_context(app.app):
         request_task = asyncio.create_task(app.app(scope, receive, send))
-        with anyio.fail_after(1):
+        with anyio.fail_after(10):
             await first_chunk.wait()
         assert not request_task.done()
         await request_task

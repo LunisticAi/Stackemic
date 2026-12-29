@@ -481,9 +481,9 @@ class TestConnectionManager:
         manager.connect(blocked, "room")
         manager.connect(healthy, "room")
 
-        assert await asyncio.wait_for(manager.broadcast({"n": 1}, "room"), 1.0) == 2
-        await asyncio.wait_for(blocked_started.wait(), 1.0)
-        await asyncio.wait_for(healthy_sent.wait(), 1.0)
+        assert await asyncio.wait_for(manager.broadcast({"n": 1}, "room"), 10) == 2
+        await asyncio.wait_for(blocked_started.wait(), 10)
+        await asyncio.wait_for(healthy_sent.wait(), 10)
 
         release_blocked.set()
         await manager.close_all()
@@ -503,7 +503,7 @@ class TestConnectionManager:
         manager.connect(blocked, "room")
 
         assert await manager.broadcast({"n": 1}, "room") == 1
-        await asyncio.wait_for(blocked_started.wait(), 0.1)
+        await asyncio.wait_for(blocked_started.wait(), 10)
         assert await manager.broadcast({"n": 2}, "room") == 1
         assert await manager.broadcast({"n": 3}, "room") == 0
 

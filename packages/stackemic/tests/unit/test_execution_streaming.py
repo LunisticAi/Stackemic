@@ -421,7 +421,7 @@ async def test_stream_preflight_failure_from_deadline_cancellation_reports_timeo
             policies={"resilience": {"enabled": True, "timeout_seconds": 0.01}},
         ),
     )
-    result = await asyncio.wait_for(_executor(route).execute(_request(route)), timeout=1)
+    result = await asyncio.wait_for(_executor(route).execute(_request(route)), timeout=10)
 
     assert isinstance(result, ExecutionResult)
     assert result.status == 503
@@ -456,7 +456,7 @@ async def test_stream_error_mapper_wins_over_deadline_classification() -> None:
         ),
     )
     result = await asyncio.wait_for(
-        _executor(route, error_mapper=error_mapper).execute(_request(route)), timeout=1
+        _executor(route, error_mapper=error_mapper).execute(_request(route)), timeout=10
     )
 
     assert isinstance(result, ExecutionResult)

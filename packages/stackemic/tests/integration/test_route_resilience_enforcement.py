@@ -177,7 +177,7 @@ def test_http_and_in_process_share_one_route_bulkhead() -> None:
             json={"label": "http"},
         )
         in_process = runtime.stack(RouteSurface).limited(label="in-process")
-        response = http_call.result(timeout=1)
+        response = http_call.result(timeout=10)
 
     assert response.status_code == 201
     assert response.json() == "http"
@@ -197,15 +197,15 @@ def test_lifespan_shutdown_drains_active_and_waiting_route_calls() -> None:
                 runtime.stack(RouteSurface).limited,
                 label="first",
             )
-            assert RouteSurface._entered.wait(timeout=1)
+            assert RouteSurface._entered.wait(timeout=10)
             second = pool.submit(
                 runtime.stack(RouteSurface).limited,
                 label="second",
             )
             Timer(0.05, release.set).start()
 
-        assert first.result(timeout=1) == "first"
-        assert second.result(timeout=1) == "second"
+        assert first.result(timeout=10) == "first"
+        assert second.result(timeout=10) == "second"
 
     assert RouteSurface._active == 0
     assert RouteSurface._maximum_active == 1

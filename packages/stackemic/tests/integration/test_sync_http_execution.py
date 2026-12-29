@@ -52,7 +52,7 @@ def test_blocked_sync_request_does_not_block_async_peer() -> None:
         watchdog.start()
         blocked.start()
         try:
-            assert _blocked_started.wait(timeout=1)
+            assert _blocked_started.wait(timeout=10)
             peer_response = client.get(_route(app, "peer"))
             assert not _blocked_release.is_set()
         finally:

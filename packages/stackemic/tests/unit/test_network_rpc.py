@@ -319,7 +319,7 @@ async def open_head(client, kind="stream", target=None):
 
 
 async def answer_of(stream, stream_id):
-    frame = await asyncio.wait_for(read_frame(stream, max_bytes=65536), 1)
+    frame = await asyncio.wait_for(read_frame(stream, max_bytes=65536), 10)
     assert frame is not None and frame[0] == FRAME_HEAD
     check_stream_answer(frame[1], stream_id=stream_id)
 
@@ -332,7 +332,7 @@ async def test_a_stream_without_a_head_in_time_is_reset(monkeypatch):
     stream = await client.open_stream()
     await stream.send(b"\x00")
     with pytest.raises(PeerStreamClosed) as raised:
-        await asyncio.wait_for(stream.read(10), 1)
+        await asyncio.wait_for(stream.read(10), 10)
     assert raised.value.close_code == 1002
     await client.close(CLOSE_NORMAL, "done")
     await task

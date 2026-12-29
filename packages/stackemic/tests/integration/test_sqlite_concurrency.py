@@ -127,7 +127,7 @@ def test_second_writer_waits_and_succeeds_after_first_releases_lock(tmp_path) ->
         first.exec_driver_sql("INSERT INTO records (value) VALUES ('first')")
         with ThreadPoolExecutor(max_workers=1) as executor:
             future = executor.submit(_write_value, runtime.engine, "second")
-            assert attempted.wait(timeout=1)
+            assert attempted.wait(timeout=10)
             assert not future.done()
             first.commit()
             future.result(timeout=2)

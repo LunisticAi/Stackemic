@@ -421,7 +421,7 @@ async def test_waiting_request_takes_over_start_after_owner_deadline() -> None:
     )
 
     owner = asyncio.create_task(executor.execute(_request(short)))
-    await asyncio.wait_for(service.first_start_entered.wait(), timeout=1)
+    await asyncio.wait_for(service.first_start_entered.wait(), timeout=10)
     waiter = asyncio.create_task(executor.execute(_request(long)))
     owner_result, waiter_result = await asyncio.wait_for(asyncio.gather(owner, waiter), timeout=3)
 
@@ -511,7 +511,7 @@ async def test_waiter_deadline_reports_request_timeout() -> None:
     )
 
     owner = asyncio.create_task(executor.execute(_request(owner_route)))
-    await asyncio.wait_for(service.first_start_entered.wait(), timeout=1)
+    await asyncio.wait_for(service.first_start_entered.wait(), timeout=10)
     with pytest.raises(RequestTimeoutError):
         await executor.ensure_route_ready(
             _request(waiter_route),

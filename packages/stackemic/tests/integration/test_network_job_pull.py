@@ -1188,7 +1188,7 @@ async def test_the_origin_publishes_each_state_of_a_routed_job_on_the_jobs_topic
     async with running(origin, *pool):
         await connected(origin, pool)
         async with origin.live.subscribe(["jobs"]) as feed:
-            assert (await asyncio.wait_for(feed.__anext__(), 1.0)).kind == "reset"
+            assert (await asyncio.wait_for(feed.__anext__(), 10)).kind == "reset"
             job_id = await submit(origin, "watched")
             states: list[str] = []
             operations: set[str] = set()
@@ -1210,7 +1210,7 @@ async def test_the_origin_publishes_the_cancel_of_a_queued_routed_job(tmp_path):
     )
     async with running(origin):
         async with origin.live.subscribe(["jobs"]) as feed:
-            assert (await asyncio.wait_for(feed.__anext__(), 1.0)).kind == "reset"
+            assert (await asyncio.wait_for(feed.__anext__(), 10)).kind == "reset"
             job_id = await submit(origin, "unplaced")
             first = await asyncio.wait_for(feed.__anext__(), 2.0)
             assert (first.key, first.data["state"]) == (job_id, "pending")

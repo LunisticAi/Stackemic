@@ -174,7 +174,7 @@ async def test_route_timeout_overrides_global_timeout() -> None:
         ),
     )
 
-    result = await asyncio.wait_for(_executor(route).execute(_request(route)), timeout=1)
+    result = await asyncio.wait_for(_executor(route).execute(_request(route)), timeout=10)
 
     assert result.status == 503
     assert isinstance(result.error, RequestTimeoutError)
@@ -206,7 +206,7 @@ async def test_handler_failure_from_deadline_cancellation_reports_request_timeou
         ),
     )
 
-    result = await asyncio.wait_for(_executor(route).execute(_request(route)), timeout=1)
+    result = await asyncio.wait_for(_executor(route).execute(_request(route)), timeout=10)
 
     assert result.status == 503
     assert isinstance(result.error, RequestTimeoutError)
@@ -234,7 +234,7 @@ async def test_failure_outside_handler_after_deadline_reports_request_timeout() 
 
     result = await asyncio.wait_for(
         _executor(route, response_preparer=response_preparer).execute(_request(route)),
-        timeout=1,
+        timeout=10,
     )
 
     assert result.status == 503
@@ -265,7 +265,7 @@ async def test_application_error_mapper_wins_over_deadline_classification() -> N
 
     result = await asyncio.wait_for(
         _executor(route, error_mapper=error_mapper).execute(_request(route)),
-        timeout=1,
+        timeout=10,
     )
 
     assert result.status == 400

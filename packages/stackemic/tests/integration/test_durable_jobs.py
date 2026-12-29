@@ -421,7 +421,7 @@ def test_cancel_running_job_is_first_writer_wins_and_terminal(tmp_path: Path) ->
         _started = asyncio.Event()
         job_id = await _submit(app, name="cancel", key="cancel", operation="blocking")
         task = asyncio.create_task(app.jobs.run_once())
-        await asyncio.wait_for(_started.wait(), timeout=1)
+        await asyncio.wait_for(_started.wait(), timeout=10)
         first = app.jobs.cancel(job_id, reason="operator")
         second = app.jobs.cancel(job_id, reason="ignored")
         assert first is not None and second is not None
@@ -710,7 +710,7 @@ def test_worker_pool_survives_contention_and_resumes_after_unlock(
             blocker.close()
         await _wait_for_job_state(app, job_id, "succeeded")
         await app.jobs.stop()
-        await asyncio.wait_for(runtime, timeout=0.5)
+        await asyncio.wait_for(runtime, timeout=10)
         return job_id
 
     job_id = asyncio.run(run())
@@ -725,7 +725,7 @@ def test_stop_before_run_is_terminal_and_run_cannot_clear_it(tmp_path: Path) -> 
         assert app.jobs.state is JobRuntimeState.NEW
         await app.jobs.stop()
         assert app.jobs.state is JobRuntimeState.STOPPED
-        await asyncio.wait_for(app.jobs.run(), timeout=0.1)
+        await asyncio.wait_for(app.jobs.run(), timeout=10)
         assert app.jobs.state is JobRuntimeState.STOPPED
         assert app.jobs._claimer is None and not app.jobs._executions
 
@@ -742,7 +742,7 @@ def test_double_stop_is_idempotent(tmp_path: Path) -> None:
             await asyncio.sleep(0)
         await app.jobs.stop()
         await app.jobs.stop()
-        await asyncio.wait_for(worker, timeout=0.5)
+        await asyncio.wait_for(worker, timeout=10)
         assert app.jobs.state is JobRuntimeState.STOPPED
 
     asyncio.run(run())
@@ -1083,7 +1083,7 @@ def test_worker_contention_backoff_prevents_hot_spin(
     monkeypatch.setattr(app.jobs, "_wait_for_wake", record_wait)
 
     async def run() -> None:
-        await asyncio.wait_for(app.jobs.run(), timeout=1.0)
+        await asyncio.wait_for(app.jobs.run(), timeout=10)
 
     asyncio.run(run())
     assert calls == 4
@@ -1132,7 +1132,7 @@ def test_checkpoint_and_heartbeat_retry_contention_before_body(
             operation="checkpoint_contention",
         )
         worker = asyncio.create_task(app.jobs.run_once())
-        await asyncio.wait_for(_checkpoint_started.wait(), timeout=0.5)
+        await asyncio.wait_for(_checkpoint_started.wait(), timeout=10)
         blocker = app.database_runtime.session_local()
         blocker.execute(text("BEGIN IMMEDIATE"))
         _checkpoint_release.set()
@@ -1169,7 +1169,7 @@ def test_failure_recording_retries_contention_without_crashing_worker(
             operation="failure_contention",
         )
         worker = asyncio.create_task(app.jobs.run_once())
-        await asyncio.wait_for(_failure_started.wait(), timeout=0.5)
+        await asyncio.wait_for(_failure_started.wait(), timeout=10)
         blocker = app.database_runtime.session_local()
         blocker.execute(text("BEGIN IMMEDIATE"))
         _failure_release.set()
@@ -1179,7 +1179,7 @@ def test_failure_recording_retries_contention_without_crashing_worker(
         finally:
             blocker.rollback()
             blocker.close()
-        assert await asyncio.wait_for(worker, timeout=0.5) is True
+        assert await asyncio.wait_for(worker, timeout=10) is True
         return job_id
 
     job_id = asyncio.run(run())

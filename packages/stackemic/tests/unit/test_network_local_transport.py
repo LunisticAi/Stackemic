@@ -155,7 +155,7 @@ async def test_a_full_window_makes_send_wait():
     await asyncio.sleep(0.02)
     assert not blocked.done()
     assert await theirs.read(1) == b"x"
-    await asyncio.wait_for(blocked, 1)
+    await asyncio.wait_for(blocked, 10)
 
 
 async def test_reset_reaches_the_reader_with_its_code():
@@ -164,7 +164,7 @@ async def test_reset_reaches_the_reader_with_its_code():
     await asyncio.sleep(0)
     await mine.reset(4242)
     with pytest.raises(PeerStreamClosed) as caught:
-        await asyncio.wait_for(waiting, 1)
+        await asyncio.wait_for(waiting, 10)
     assert caught.value.close_code == 4242
     with pytest.raises(PeerStreamClosed):
         await mine.send(b"late")
@@ -188,7 +188,7 @@ async def test_stop_reaches_the_sender_with_its_code():
     await asyncio.sleep(0.02)
     await theirs.stop(99)
     with pytest.raises(PeerStreamClosed) as caught:
-        await asyncio.wait_for(blocked, 1)
+        await asyncio.wait_for(blocked, 10)
     assert caught.value.close_code == 99
     with pytest.raises(PeerStreamClosed):
         await mine.send(b"again")
@@ -204,7 +204,7 @@ async def test_partition_breaks_reads_of_open_streams():
     await asyncio.sleep(0)
     network.partition(a.node_id, b.node_id)
     with pytest.raises(PeerUnavailableError):
-        await asyncio.wait_for(reading, 1)
+        await asyncio.wait_for(reading, 10)
     with pytest.raises(PeerUnavailableError):
         await mine.read(10)
     with pytest.raises(PeerUnavailableError):

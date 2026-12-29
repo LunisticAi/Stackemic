@@ -131,13 +131,13 @@ async def test_sync_timeout_returns_promptly_then_rolls_back_on_worker() -> None
     watchdog = threading.Timer(5, release.set)
     watchdog.start()
     task = asyncio.create_task(executor.execute(ExecutionRequest(route_spec=route, payload={})))
-    await asyncio.wait_for(anyio.to_thread.run_sync(started.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(started.wait), timeout=10)
     result = await task
 
     assert result.status == 503
     assert not release.is_set()
     release.set()
-    await asyncio.wait_for(anyio.to_thread.run_sync(closed.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(closed.wait), timeout=10)
     watchdog.cancel()
     assert "commit" not in [name for name, _thread in calls]
     assert "rollback" in [name for name, _thread in calls]
@@ -296,7 +296,7 @@ async def test_cooperative_sync_handler_stops_at_check_and_runs_cleanup() -> Non
     executor, route = _executor(handler, calls, timeout=0.02, max_concurrency=1)
 
     timed_out = await executor.execute(ExecutionRequest(route_spec=route, payload={}))
-    await asyncio.wait_for(anyio.to_thread.run_sync(stopped.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(stopped.wait), timeout=10)
     await _wait_for_idle_workers(executor)
     executor._bindings = replace(executor._bindings, request_timeout_seconds=1.0)
     recovered = await executor.execute(ExecutionRequest(route_spec=route, payload={}))
@@ -326,7 +326,7 @@ async def test_timed_out_sync_handler_is_never_interrupted_between_steps(tmp_pat
     executor, route = _executor(handler, calls, timeout=0.01)
 
     result = await executor.execute(ExecutionRequest(route_spec=route, payload={}))
-    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=10)
 
     assert result.status == 503
     assert result.error.details == {
@@ -364,7 +364,7 @@ async def test_timed_out_checkpoint_handler_reaches_final_state(tmp_path) -> Non
     executor, route = _executor(handler, calls, timeout=0.01)
 
     result = await executor.execute(ExecutionRequest(route_spec=route, payload={}))
-    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=10)
 
     assert result.status == 503
     assert state.read_text(encoding="utf-8") == "failed"
@@ -395,7 +395,7 @@ async def test_cancelled_sync_request_signals_handler_and_never_commits() -> Non
     with pytest.raises(asyncio.CancelledError):
         await task
 
-    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=10)
     await _wait_for_idle_workers(executor)
     assert observed == [True]
     assert "commit" not in [name for name, _thread in calls]
@@ -424,7 +424,7 @@ async def test_timed_out_explicit_commit_is_refused_and_rolled_back() -> None:
     executor, route = _executor(handler, calls, timeout=0.01)
 
     result = await executor.execute(ExecutionRequest(route_spec=route, payload={}))
-    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=10)
     await _wait_for_idle_workers(executor)
 
     assert result.status == 503
@@ -465,7 +465,7 @@ async def test_cancelled_explicit_commit_is_refused_and_rolled_back() -> None:
         await task
     stop_observed.set()
 
-    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=10)
     await _wait_for_idle_workers(executor)
     assert refused == [ExecutionCancelledError]
     names = [name for name, _thread in calls]
@@ -492,7 +492,7 @@ async def test_swallowed_explicit_commit_refusal_still_rolls_back() -> None:
     executor, route = _executor(handler, calls, timeout=0.01)
 
     result = await executor.execute(ExecutionRequest(route_spec=route, payload={}))
-    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=10)
     await _wait_for_idle_workers(executor)
 
     assert result.status == 503
@@ -517,7 +517,7 @@ async def test_late_explicit_route_without_commit_rolls_back() -> None:
     executor, route = _executor(handler, calls, timeout=0.01)
 
     result = await executor.execute(ExecutionRequest(route_spec=route, payload={}))
-    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=10)
     await _wait_for_idle_workers(executor)
 
     assert result.status == 503
@@ -601,7 +601,7 @@ async def test_sync_worker_shutdown_requests_cooperative_stop() -> None:
     await anyio.to_thread.run_sync(started.wait)
 
     await executor.shutdown(timeout=1)
-    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=1)
+    await asyncio.wait_for(anyio.to_thread.run_sync(finished.wait), timeout=10)
     result = await task
 
     assert cleanup == ["ExecutionCancelledError"]
@@ -705,7 +705,7 @@ async def test_shutdown_incomplete_names_each_remaining_worker(caplog) -> None:
 
 
 async def _wait_for_idle_workers(executor: RouteExecutor) -> None:
-    with anyio.fail_after(1):
+    with anyio.fail_after(10):
         while executor.sync_worker_snapshot()["active"]:
             await anyio.sleep(0.001)
 

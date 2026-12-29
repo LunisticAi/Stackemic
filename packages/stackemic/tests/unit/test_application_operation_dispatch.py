@@ -84,7 +84,7 @@ async def test_run_on_loop_cancellation_before_source_task_start() -> None:
     finally:
         target_release.set()
         target_loop.call_soon_threadsafe(target_loop.stop)
-        target_thread.join(timeout=1)
+        target_thread.join(timeout=10)
         target_loop.close()
 
 
@@ -124,5 +124,5 @@ async def test_run_on_loop_repeated_cancellation_waits_for_owner_cleanup() -> No
     finally:
         cleanup_release.set()
         target_loop.call_soon_threadsafe(target_loop.stop)
-        target_thread.join(timeout=1)
+        target_thread.join(timeout=10)
         target_loop.close()

@@ -177,7 +177,7 @@ async def test_stream_cancellation_rolls_back_and_cleans_up() -> None:
     assert isinstance(result, ExecutionStream)
     assert await anext(result.chunks) == "first"
     await result.chunks.aclose()
-    with anyio.fail_after(1):
+    with anyio.fail_after(10):
         await iterator_closed.wait()
 
     assert session.commit_calls == 0

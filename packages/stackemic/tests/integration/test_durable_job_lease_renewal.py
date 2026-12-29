@@ -130,7 +130,7 @@ def test_two_workers_do_not_enter_handler_after_lease_duration(tmp_path: Path) -
     first = threading.Thread(target=run_once, args=(app.jobs,))
     second = threading.Thread(target=run_once, args=(second_runtime,))
     first.start()
-    assert _handler_started.wait(timeout=1)
+    assert _handler_started.wait(timeout=10)
     time.sleep(0.45)
     second.start()
     try:

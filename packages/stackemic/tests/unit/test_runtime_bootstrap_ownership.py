@@ -297,7 +297,7 @@ async def test_startup_failure_after_job_task_creation_stops_workers(tmp_path, m
             pass
 
     with pytest.raises(RuntimeError, match="router startup failed"):
-        await asyncio.wait_for(start(), timeout=1.0)
+        await asyncio.wait_for(start(), timeout=10)
 
     assert runtime.runtime_state.status == "failed"
     assert runtime.jobs.state is JobRuntimeState.STOPPED

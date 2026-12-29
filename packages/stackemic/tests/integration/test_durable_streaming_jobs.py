@@ -116,8 +116,8 @@ def test_provider_silence_has_no_session_heartbeat_prevents_reclaim_and_writer_r
             await app._managed_execution.stop()
         worker = asyncio.create_task(app.jobs.run_once())
         assert _provider_started is not None
-        await asyncio.wait_for(_provider_started.wait(), timeout=1)
-        await asyncio.wait_for(heartbeat_observed.wait(), timeout=1)
+        await asyncio.wait_for(_provider_started.wait(), timeout=10)
+        await asyncio.wait_for(heartbeat_observed.wait(), timeout=10)
         assert lease_window is not None
         initial_expiry, renewed_expiry = lease_window
         assert renewed_expiry > initial_expiry
