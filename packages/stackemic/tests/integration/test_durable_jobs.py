@@ -207,7 +207,7 @@ def _app(
 
     config = {
         "poll_interval_seconds": 0.01,
-        "lease_seconds": 1,
+        "lease_seconds": 30,
         "heartbeat_interval_seconds": 0.05,
         "max_attempts": 3,
         "retry_delay_seconds": 0,
@@ -219,7 +219,8 @@ def _app(
     app = Stackemic(
         "durable-jobs-tests",
         stacks=list(stacks),
-        database=SQLite(str(tmp_path / "jobs.db")),
+        # WAL keeps the polling reads of the test out of the way of the job store writes.
+        database=SQLite(str(tmp_path / "jobs.db"), journal_mode="wal"),
         jobs=JobsConfig(**config),
         policy_defaults={"auth": {"enabled": False}},
         debug_errors=False,

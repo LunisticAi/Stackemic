@@ -1334,7 +1334,8 @@ async def test_an_advertised_change_gives_one_node_event_on_the_peer(tmp_path, l
 
 async def test_a_stopped_peer_gives_suspect_then_dead(tmp_path, local):
     seed = new_network_seed()
-    a, b = build(tmp_path, local, "a", seed), build(tmp_path, local, "b", seed)
+    a = build(tmp_path, local, "a", seed)
+    b = build(tmp_path, local, "b", seed, dead_after_seconds=0.5)
     introduce(a, b)
     try:
         await start_node(a)
@@ -1344,7 +1345,7 @@ async def test_a_stopped_peer_gives_suspect_then_dead(tmp_path, local):
             await _collect(subscription, 0.3)
             await stop_node(a)
             states = []
-            deadline = time.monotonic() + 8
+            deadline = time.monotonic() + 20
             while "dead" not in states and time.monotonic() < deadline:
                 for event in await _collect(subscription, 0.2):
                     if event.key == a.network.node_id and event.data["state"] not in states:

@@ -1364,7 +1364,7 @@ def test_maintenance_lease_prevents_runtime_startup(
     )
 
     startup_attempt = str(uuid.uuid4())
-    with maintenance_lease("shop", timeout_seconds=0.1):
+    with maintenance_lease("shop", timeout_seconds=10.0):
         assert service_main(["--app", "shop", "--startup-attempt", startup_attempt]) == 1
 
     assert resolved == []
@@ -1394,7 +1394,7 @@ def test_runtime_startup_that_loses_to_a_starting_runtime_exits_as_a_lock_loser(
     winner_lock = ServiceLock(runtime_paths.service_lock_file(home))
     assert winner_lock.acquire()
     try:
-        with maintenance_lease("shop", timeout_seconds=0.1):
+        with maintenance_lease("shop", timeout_seconds=10.0):
             assert service_main(["--app", "shop", "--startup-attempt", str(uuid.uuid4())]) == 0
     finally:
         winner_lock.release()
@@ -1596,7 +1596,7 @@ def test_candidate_runtime_upgrade_holds_lifecycle_and_maintenance_before_stop(
 
     monkeypatch.setattr(runtime_upgrade, "_stop_application_runtime_coordinated", stop)
 
-    with candidate_runtime_upgrade("shop", timeout_seconds=1.0) as upgrade:
+    with candidate_runtime_upgrade("shop", timeout_seconds=10.0) as upgrade:
         assert stopped_while_locks_held == [True]
         assert upgrade.maintenance_lease.active is True
         assert upgrade.stop_receipt["status"] == "stopped"
@@ -1622,7 +1622,7 @@ def test_runtime_stop_holds_lifecycle_lock(
 
     receipt = stop_application_runtime(
         "shop",
-        timeout_seconds=0.1,
+        timeout_seconds=10.0,
         client=AbsentRuntime(),
     )
 
@@ -1630,7 +1630,7 @@ def test_runtime_stop_holds_lifecycle_lock(
 
 
 def test_retained_maintenance_lease_cannot_be_released() -> None:
-    with maintenance_lease("shop", timeout_seconds=0.1) as lease:
+    with maintenance_lease("shop", timeout_seconds=10.0) as lease:
         with lease.retain():
             with pytest.raises(MaintenanceLeaseError, match="in use"):
                 lease.release()

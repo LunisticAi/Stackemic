@@ -130,7 +130,7 @@ def _fastmcp(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
         env=environment,
         text=True,
         capture_output=True,
-        timeout=30,
+        timeout=120,
         check=False,
     )
 

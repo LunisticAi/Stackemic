@@ -47,7 +47,7 @@ def test_runtime_lifecycle_lock_serializes_mutations(
     use_account_runtime_root(monkeypatch, tmp_path)
     home = runtime_paths.runtime_home("shop")
 
-    with runtime_lifecycle_lock("shop", timeout_seconds=0.1):
+    with runtime_lifecycle_lock("shop", timeout_seconds=10.0):
         assert runtime_paths.lifecycle_lock_file(home).read_text(encoding="ascii") == str(
             os.getpid()
         )
@@ -68,7 +68,7 @@ def test_runtime_lifecycle_lock_reports_owner_on_timeout(
 ) -> None:
     use_account_runtime_root(monkeypatch, tmp_path)
 
-    with runtime_lifecycle_lock("shop", timeout_seconds=0.1):
+    with runtime_lifecycle_lock("shop", timeout_seconds=10.0):
         with pytest.raises(RuntimeError, match=f"owner_pid={os.getpid()}"):
             with runtime_lifecycle_lock("shop", timeout_seconds=0.0):
                 pass
@@ -709,7 +709,7 @@ def test_ownership_snapshot_reports_lock_holders_and_owner_liveness(
     _leave_crashed_launcher_state(dead, StartupState.FAILED)
 
     released = runtime_ownership_snapshot("shop")
-    with runtime_lifecycle_lock("shop", timeout_seconds=1):
+    with runtime_lifecycle_lock("shop", timeout_seconds=10.0):
         held = runtime_ownership_snapshot("shop")
 
     assert released["locks"]["service"] == {"present": False}

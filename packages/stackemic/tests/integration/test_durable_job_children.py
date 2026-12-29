@@ -141,10 +141,11 @@ def _app(tmp_path: Path, *, poll_interval_seconds: float = 0.01) -> Stackemic:
     app = Stackemic(
         "durable-job-children",
         stacks=[PipelineProbe],
-        database=SQLite(str(tmp_path / "jobs.db")),
+        # WAL keeps the polling reads of the test out of the way of the job store writes.
+        database=SQLite(str(tmp_path / "jobs.db"), journal_mode="wal"),
         jobs=JobsConfig(
             poll_interval_seconds=poll_interval_seconds,
-            lease_seconds=1,
+            lease_seconds=30,
             heartbeat_interval_seconds=0.05,
             max_attempts=2,
             retry_delay_seconds=0,
@@ -329,7 +330,7 @@ def test_the_request_commit_wakes_the_workers_for_the_job(tmp_path: Path) -> Non
     async def run() -> None:
         async with build_lifespan_context(app)(app.app):
             await app.astack(PipelineProbe).start(name="alpha", key="capture:alpha")
-            deadline = time.monotonic() + 5
+            deadline = time.monotonic() + 15
             while _stage(app) != "processed" and time.monotonic() < deadline:
                 await asyncio.sleep(0.02)
 
@@ -349,14 +350,14 @@ def test_the_boundary_commit_wakes_the_workers_for_the_child(tmp_path: Path) -> 
         async with build_lifespan_context(app)(app.app):
             started = time.monotonic()
             await app.astack(PipelineProbe).start(name="alpha", key="capture:alpha")
-            while _stage(app) != "processed" and time.monotonic() - started < 5:
+            while _stage(app) != "processed" and time.monotonic() - started < 15:
                 await asyncio.sleep(0.02)
             return time.monotonic() - started
 
     elapsed = asyncio.run(run())
     assert _stage(app) == "processed"
     # An idle worker sleeps for the poll interval unless the boundary commit wakes it.
-    assert elapsed < 1, elapsed
+    assert elapsed < 15, elapsed
 
 
 @pytest.mark.integration

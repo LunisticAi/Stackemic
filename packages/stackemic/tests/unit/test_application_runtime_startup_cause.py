@@ -288,7 +288,7 @@ def test_maintenance_failure_record_carries_its_cause(
 ) -> None:
     from stackemic.runtime.application_service import maintenance_lease
 
-    with maintenance_lease("shop", timeout_seconds=0.1):
+    with maintenance_lease("shop", timeout_seconds=10.0):
         assert service_main(["--app", "shop", "--startup-attempt", str(uuid.uuid4())]) == 1
 
     error = json.loads(runtime_paths.startup_error_file(runtime_root).read_text(encoding="utf-8"))

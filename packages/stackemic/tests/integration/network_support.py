@@ -53,8 +53,10 @@ def fast_network(transport_network: LocalNetwork, **overrides: Any) -> Network:
         "claim_permissions": ("runner",),
         "heartbeat_interval_seconds": 0.05,
         "suspect_after_missed_heartbeats": 3,
-        "dead_after_seconds": 0.5,
-        "claim_lease_seconds": 1.0,
+        # Long by default: on a loaded machine a short lease expires, and the job runs again. A test
+        # that loses a node or a claim on purpose sets its own short times.
+        "dead_after_seconds": 30.0,
+        "claim_lease_seconds": 30.0,
         "rpc_timeout_seconds": 2.0,
     }
     values.update(overrides)

@@ -63,9 +63,9 @@ def test_isolation_root_relocates_every_runtime_home_user(account_home: Path) ->
         assert home.name == account_runtime.name
         assert ApplicationRuntimeClient.for_observation(app_name=APP).home == home
         assert StartupCoordinator(APP).home == home
-        with maintenance_lease(APP, timeout_seconds=1.0):
+        with maintenance_lease(APP, timeout_seconds=10.0):
             assert maintenance_lock_file(home).exists()
-        with runtime_lifecycle_lock(APP, timeout_seconds=1.0):
+        with runtime_lifecycle_lock(APP, timeout_seconds=10.0):
             assert lifecycle_lock_file(home).exists()
         with application_runtime_fence(APP):
             assert service_lock_file(home).exists()
@@ -83,13 +83,13 @@ def test_isolated_runtime_never_observes_stops_or_locks_the_account_runtime(
     installed = ServiceLock(service_lock_file(account_runtime))
     assert installed.acquire() is True
     try:
-        with maintenance_lease(APP, timeout_seconds=1.0):
+        with maintenance_lease(APP, timeout_seconds=10.0):
             with isolated_application_runtime():
                 observer = ApplicationRuntimeClient.for_observation(app_name=APP)
                 assert observer.observe(timeout_seconds=1.0).lock_held is False
                 receipt = stop_application_runtime(APP, timeout_seconds=2.0)
                 assert receipt["outcome"] == "absent"
-                with maintenance_lease(APP, timeout_seconds=0.5):
+                with maintenance_lease(APP, timeout_seconds=10.0):
                     pass
                 with application_runtime_fence(APP):
                     pass

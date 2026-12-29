@@ -107,10 +107,11 @@ def _app(tmp_path: Path) -> Stackemic:
     return Stackemic(
         "durable-job-reads-tests",
         stacks=[ReadProbe],
-        database=SQLite(str(tmp_path / "jobs.db")),
+        # WAL keeps the polling reads of the test out of the way of the job store writes.
+        database=SQLite(str(tmp_path / "jobs.db"), journal_mode="wal"),
         jobs=JobsConfig(
             poll_interval_seconds=0.01,
-            lease_seconds=1,
+            lease_seconds=30,
             heartbeat_interval_seconds=0.05,
             retry_delay_seconds=0,
             sqlite_busy_timeout_seconds=0.01,

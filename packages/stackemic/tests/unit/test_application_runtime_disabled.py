@@ -410,7 +410,7 @@ def test_a_stop_that_fails_keeps_the_marker_and_says_that_the_app_can_still_run(
 def test_disable_writes_the_marker_before_it_waits_for_the_lifecycle_lock(
     account_home: Path,
 ) -> None:
-    with runtime_lifecycle_lock(APP, timeout_seconds=1.0):
+    with runtime_lifecycle_lock(APP, timeout_seconds=10.0):
         with pytest.raises(ApplicationRuntimeControlError) as raised:
             disable_application_runtime(APP, timeout_seconds=0.5)
 
@@ -441,5 +441,5 @@ def test_a_client_that_starts_the_app_cancels_its_start(
 
     assert time.monotonic() - started < 30
     assert raised.value.evidence["child_cleanup"] == "terminated"
-    with runtime_lifecycle_lock(APP, timeout_seconds=0.5):
+    with runtime_lifecycle_lock(APP, timeout_seconds=10.0):
         pass

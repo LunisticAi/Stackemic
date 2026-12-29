@@ -34,7 +34,7 @@ from ._network_policy_apps import AlphaProbe, BetaProbe, child
 
 JOB_TIMING = {
     "poll_interval_seconds": 0.01,
-    "lease_seconds": 1.0,
+    "lease_seconds": 30.0,
     "heartbeat_interval_seconds": 0.05,
     "retry_delay_seconds": 0,
     "contention_backoff_initial_seconds": 0.01,
@@ -96,7 +96,6 @@ NO_LOSS = {"claim_lease_seconds": 30.0, "dead_after_seconds": 30.0}
 def cluster(tmp_path: Path, runners: int = 2, *, loss: dict[str, float] = NO_LOSS):
     local = LocalNetwork()
     seed = new_network_seed()
-    lease_seconds = JOB_TIMING["lease_seconds"] if loss is QUICK_LOSS else 30.0
     origin = node(tmp_path, "origin", local, seed, roles=("client",), routes=True, network=loss)
     pool = [
         node(
@@ -108,7 +107,6 @@ def cluster(tmp_path: Path, runners: int = 2, *, loss: dict[str, float] = NO_LOS
             queues=("runner",),
             network=loss,
             max_concurrent_jobs=1,
-            lease_seconds=lease_seconds,
         )
         for index in range(runners)
     ]

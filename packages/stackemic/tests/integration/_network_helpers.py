@@ -40,8 +40,10 @@ def make_network(local: LocalNetwork | None = None, **overrides: Any) -> Network
         "data_permissions": ("admin", "runner"),
         "claim_permissions": ("runner",),
         "heartbeat_interval_seconds": 0.05,
-        "dead_after_seconds": 0.5,
-        "claim_lease_seconds": 0.5,
+        # Long by default: on a loaded machine a short lease expires, and the job runs again. A test
+        # that loses a node or a claim on purpose sets its own short times.
+        "dead_after_seconds": 30.0,
+        "claim_lease_seconds": 30.0,
         "sync_interval_seconds": 0.05,
     }
     values.update(overrides)

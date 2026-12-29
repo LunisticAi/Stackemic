@@ -67,13 +67,13 @@ class FlowProbeStack(Stack(FlowProbe)):
 STACKS = [FlowProbeStack, Stack(FlowShared)]
 TIMING = {
     "heartbeat_interval_seconds": 0.2,
-    "dead_after_seconds": 5.0,
-    "claim_lease_seconds": 2.0,
+    "dead_after_seconds": 30.0,
+    "claim_lease_seconds": 30.0,
     "sync_interval_seconds": 0.2,
 }
 JOB_TIMING = {
     "poll_interval_seconds": 0.02,
-    "lease_seconds": 3.0,
+    "lease_seconds": 30.0,
     "heartbeat_interval_seconds": 0.2,
 }
 

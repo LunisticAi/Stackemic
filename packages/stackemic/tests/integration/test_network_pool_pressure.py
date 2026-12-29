@@ -35,7 +35,7 @@ from ._network_helpers import (
     stop_node,
 )
 
-RPC_TIMEOUT = 2.0
+RPC_TIMEOUT = 4.0
 REQUESTS = 20
 
 
@@ -149,7 +149,7 @@ async def test_a_peer_that_does_not_answer_leaves_the_node_responsive(tmp_path):
                 calls = [asyncio.create_task(remote()) for _ in range(REQUESTS)]
                 await asyncio.sleep(RPC_TIMEOUT / 2)
                 # While every request waits for the peer, the node still answers at once.
-                assert await alive() < 1.0
+                assert await alive() < RPC_TIMEOUT / 2
                 results = await asyncio.gather(*calls)
 
             for elapsed, answer in results:

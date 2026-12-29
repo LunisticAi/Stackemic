@@ -272,7 +272,7 @@ def test_consumer_maintenance_lease_spans_migration_and_receipt(
     instance, database = _instance(tmp_path, upgrade=False)
     use_account_runtime_root(monkeypatch, tmp_path / "os-home")
 
-    with maintenance_lease(instance.name, timeout_seconds=0.1) as lease:
+    with maintenance_lease(instance.name, timeout_seconds=10.0) as lease:
         receipt = candidate_application_upgrade.upgrade_application_database(
             instance,
             lock_timeout=0.1,
@@ -412,7 +412,7 @@ def test_isolated_candidate_upgrade_uses_real_runtime_lifecycle_without_account_
     )
     monkeypatch.setattr(candidate_application_upgrade, "ApplicationRuntimeClient", StartedRuntime)
     try:
-        with maintenance_lease(instance.name, timeout_seconds=1.0):
+        with maintenance_lease(instance.name, timeout_seconds=10.0):
             with isolated_application_runtime() as root:
                 receipt = upgrade_candidate_application(instance, timeout_seconds=30.0)
                 isolated_runtime = runtime_paths.runtime_home(instance.name)
@@ -558,7 +558,7 @@ def test_maintenance_lease_of_another_application_is_refused(
     before = _sha256(database)
     use_account_runtime_root(monkeypatch, tmp_path / "os-home")
 
-    with maintenance_lease("another-application", timeout_seconds=0.1) as lease:
+    with maintenance_lease("another-application", timeout_seconds=10.0) as lease:
         with pytest.raises(MigrationError) as raised:
             candidate_application_upgrade.upgrade_application_database(
                 instance, lock_timeout=0.1, maintenance_lease=lease

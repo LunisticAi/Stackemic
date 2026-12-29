@@ -429,7 +429,7 @@ def test_runtime_stop_rejects_unexpected_generation_before_shutdown(tmp_path: Pa
     with pytest.raises(ApplicationRuntimeControlError) as exc_info:
         stop_application_runtime(
             "users.api",
-            timeout_seconds=0.2,
+            timeout_seconds=10.0,
             client=Runtime(),
             expected_runtime_id="runtime-a",
         )
@@ -608,7 +608,7 @@ def test_runtime_stop_accepts_identity_mismatch_but_never_routes_workload(tmp_pa
         def process_matches(_pid: int, _process_started_at: float) -> bool:
             return False
 
-    receipt = stop_application_runtime("users.api", client=Runtime(), timeout_seconds=1.0)
+    receipt = stop_application_runtime("users.api", client=Runtime(), timeout_seconds=10.0)
 
     assert shutdowns == ["runtime-a"]
     assert receipt["status"] == "stopped"

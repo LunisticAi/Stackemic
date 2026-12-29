@@ -81,7 +81,7 @@ def _app(tmp_path: Path, **job_overrides: Any) -> Stackemic:
 
     config = {
         "poll_interval_seconds": 0.01,
-        "lease_seconds": 0.3,
+        "lease_seconds": 2.0,
         "heartbeat_interval_seconds": 0.05,
         "retry_delay_seconds": 0,
         "sqlite_busy_timeout_seconds": 0.02,
@@ -90,7 +90,8 @@ def _app(tmp_path: Path, **job_overrides: Any) -> Stackemic:
     app = Stackemic(
         "durable-job-lease-renewal-tests",
         stacks=[LeaseRenewalProbe],
-        database=SQLite(str(tmp_path / "jobs.db")),
+        # WAL keeps the polling reads of the test out of the way of the job store writes.
+        database=SQLite(str(tmp_path / "jobs.db"), journal_mode="wal"),
         jobs=JobsConfig(**config),
         policy_defaults={"auth": {"enabled": False}},
         project_root=tmp_path,
@@ -131,7 +132,7 @@ def test_two_workers_do_not_enter_handler_after_lease_duration(tmp_path: Path) -
     second = threading.Thread(target=run_once, args=(second_runtime,))
     first.start()
     assert _handler_started.wait(timeout=10)
-    time.sleep(0.45)
+    time.sleep(app.jobs.config.lease_seconds + 0.2)
     second.start()
     try:
         deadline = time.monotonic() + 1
@@ -142,8 +143,8 @@ def test_two_workers_do_not_enter_handler_after_lease_duration(tmp_path: Path) -
             time.sleep(0.01)
     finally:
         _handler_release.set()
-        first.join(timeout=3)
-        second.join(timeout=3)
+        first.join(timeout=10)
+        second.join(timeout=10)
 
     assert errors == []
     assert not first.is_alive()
@@ -154,7 +155,7 @@ def test_two_workers_do_not_enter_handler_after_lease_duration(tmp_path: Path) -
 
 @pytest.mark.integration
 def test_attempt_timeout_covers_entire_async_handler_execution(tmp_path: Path) -> None:
-    app = _app(tmp_path, attempt_timeout_seconds=0.05, max_attempts=1)
+    app = _app(tmp_path, attempt_timeout_seconds=0.05, max_attempts=1, lease_seconds=30.0)
     job_id = asyncio.run(_submit(app, name="timeout", operation="timeout"))
 
     assert asyncio.run(app.jobs.run_once()) is True
