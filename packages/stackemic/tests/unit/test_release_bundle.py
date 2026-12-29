@@ -239,7 +239,7 @@ def test_release_bundle_verification_rejects_noncanonical_sbom_identity(
     replacement = hashlib.sha256(sbom_path.read_bytes()).hexdigest()
     checksums_path.write_text(
         "\n".join(
-            (f"{replacement}  *release.spdx.json" if line.endswith("*release.spdx.json") else line)
+            (f"{replacement} *release.spdx.json" if line.endswith("*release.spdx.json") else line)
             for line in checksum_lines
         )
         + "\n",

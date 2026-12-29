@@ -3,12 +3,15 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tarfile
 import zipfile
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -244,6 +247,67 @@ def test_artifact_sbom_describes_exact_components_and_bytes(tmp_path: Path) -> N
             and f"@{package['versionInfo']}" in reference["referenceLocator"]
             for reference in package["externalRefs"]
         )
+
+
+def test_artifact_sbom_reads_the_metadata_of_a_setuptools_source_distribution(
+    tmp_path: Path,
+) -> None:
+    sdist = tmp_path / "stackemic-1.2.3.tar.gz"
+    with tarfile.open(sdist, "w:gz") as archive:
+        for name, version in (
+            ("stackemic-1.2.3/PKG-INFO", "1.2.3"),
+            # setuptools also keeps the metadata in the .egg-info directory.
+            ("stackemic-1.2.3/src/stackemic.egg-info/PKG-INFO", "9.9.9"),
+        ):
+            metadata = (
+                "Metadata-Version: 2.4\nName: stackemic\n"
+                f"Version: {version}\nLicense-Expression: MPL-2.0\n"
+            ).encode()
+            member = tarfile.TarInfo(name)
+            member.size = len(metadata)
+            archive.addfile(member, io.BytesIO(metadata))
+    output = tmp_path / "artifacts.spdx.json"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tools/generate_artifact_sbom.py"),
+            "--output",
+            str(output),
+            str(sdist),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    [package] = json.loads(output.read_text(encoding="utf-8"))["packages"]
+    assert (package["name"], package["versionInfo"]) == ("stackemic", "1.2.3")
+
+
+@pytest.mark.skipif(shutil.which("sha256sum") is None, reason="needs sha256sum")
+def test_the_release_digest_file_is_readable_by_sha256sum(tmp_path: Path) -> None:
+    [step] = [
+        step
+        for step in _workflow("release.yml")["jobs"]["materialize"]["steps"]
+        if step.get("name") == "Prepare the immutable bundle digest"
+    ]
+    archive = "stackemic-release-v1.2.3.tar.gz"
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "dist" / archive).write_bytes(b"bundle")
+    environment = {**os.environ, "ARCHIVE_NAME": archive, "DIGEST_NAME": f"{archive}.sha256"}
+
+    subprocess.run(["bash", "-c", step["run"]], cwd=tmp_path, env=environment, check=True)
+    result = subprocess.run(
+        ["sha256sum", "-c", f"{archive}.sha256"],
+        cwd=tmp_path / "dist",
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_artifact_sbom_expands_globs_without_shell_support(tmp_path: Path) -> None:

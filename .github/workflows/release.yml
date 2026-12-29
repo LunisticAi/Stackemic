@@ -353,7 +353,7 @@ jobs:
         run: |
           set -euo pipefail
           ARCHIVE_DIGEST="$(sha256sum "dist/$ARCHIVE_NAME" | awk '{print $1}')"
-          printf '%s  *%s\n' "$ARCHIVE_DIGEST" "$ARCHIVE_NAME" > "dist/$DIGEST_NAME"
+          printf '%s *%s\n' "$ARCHIVE_DIGEST" "$ARCHIVE_NAME" > "dist/$DIGEST_NAME"
       - name: Verify pre-existing reservation provenance
         if: steps.existing.outputs.state != 'none'
         env:

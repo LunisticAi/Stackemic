@@ -297,7 +297,7 @@ def _write_checksums(bundle_root: Path, manifest: dict[str, Any]) -> None:
         _checksum_paths(bundle_root, manifest),
         key=lambda path: path.relative_to(bundle_root).as_posix(),
     )
-    lines = [f"{_sha256(path)}  *{path.relative_to(bundle_root).as_posix()}" for path in paths]
+    lines = [f"{_sha256(path)} *{path.relative_to(bundle_root).as_posix()}" for path in paths]
     (bundle_root / CHECKSUMS_NAME).write_text(
         "\n".join(lines) + "\n",
         encoding="utf-8",
@@ -516,7 +516,7 @@ def _parse_checksums(path: Path) -> dict[str, str]:
     except OSError as exc:
         raise ReleaseBundleError(f"unable to read {CHECKSUMS_NAME}") from exc
     for line in lines:
-        match = re.fullmatch(r"([0-9a-f]{64})  \*(.+)", line)
+        match = re.fullmatch(r"([0-9a-f]{64}) \*(.+)", line)
         if not match:
             raise ReleaseBundleError(f"invalid checksum line: {line!r}")
         digest, relative = match.groups()

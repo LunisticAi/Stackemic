@@ -153,10 +153,13 @@ def _sdist_metadata(path: Path) -> Any | None:
                 raise ValueError(f"archive contains too many files: {path.name}")
             if sum(member.size for member in members if member.isfile()) > MAX_ARCHIVE_TOTAL_SIZE:
                 raise ValueError(f"archive expands beyond SBOM limit: {path.name}")
+            # setuptools keeps a second copy in the .egg-info directory.
             matches = [
                 member
                 for member in members
-                if member.isfile() and Path(member.name).name == "PKG-INFO"
+                if member.isfile()
+                and len(Path(member.name).parts) == 2
+                and Path(member.name).name == "PKG-INFO"
             ]
             if not matches:
                 return None
