@@ -12,8 +12,9 @@ def test_dockerfile_exists_and_uses_project_package_install() -> None:
     assert dockerfile.exists()
     text = dockerfile.read_text(encoding="utf-8")
     assert "FROM python:3.12-slim" in text
-    assert "COPY --chown=10001:10001 packages/ /app/packages/" in text
+    assert "COPY packages/ /app/packages/" in text
     assert "uv sync --frozen" in text
+    assert "COPY --from=build --chown=10001:10001 /app/.venv/ /app/.venv/" in text
 
 
 def test_compose_file_uses_readiness_for_container_health() -> None:
