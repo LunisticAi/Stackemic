@@ -1,0 +1,17 @@
+---
+title: "A job no longer starts twice when the process stops right after the claim"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-29
+run: "62ba17a4"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/jobs/runtime.py"
+  - "packages/stackemic/tests/integration/test_durable_job_lease_supervision.py"
+commits:
+  - "4be67825"
+---
+When a worker process stopped for longer than the job lease directly after it claimed a job, for example because the computer went to sleep, the same worker could start a second attempt while the first one still ran. The worker now knows its own job from the moment of the claim, and the next attempt waits until the first one ends.

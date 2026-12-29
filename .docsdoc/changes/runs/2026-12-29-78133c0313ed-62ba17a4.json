@@ -1,0 +1,185 @@
+{
+  "base": "005273552f966e191bf95160ff5ab8be6c2d5b20",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "4be67825f96097b44ec79c8fa51e91b39145fc2c",
+    "756495efc8b0ff254797614e14a291ea62834d73",
+    "78133c0313ed7d76abdff290d4e9867ec7858351",
+    "7d0338630030c58f3ec74fd6ed9570c08cd68c07",
+    "82241cc8a1c3b13500190a74d185cb23679cc7f0",
+    "a22af124bb37975f6cba434768275e4ea55027c6",
+    "cf1af44fb23d72642f4c562d345d576dce041448",
+    "e0a3b50b85b77fa6a5f3131576d9325d63045976"
+  ],
+  "date": "2026-12-29",
+  "described": {
+    "examples/embedded_columns_lancedb.py": "sha256:b5e5d942f0440c4e0d899f3627e3d81b0fe04190a1e41b6d07595eec2f7b3595",
+    "packages/adapters/fastmcp/tests/test_fastmcp_native_loader.py": "sha256:f480e2c677c1ffb10ee5ad362b64ac867363d407d189c314971b915254bc00f4",
+    "packages/adapters/iroh/tests/test_iroh_network_flow.py": "sha256:da198fe90af3d6349232c71ed689b33d489c5b2413746e77c738b435d2cf5ab9",
+    "packages/stackemic/src/stackemic/core/models/orm.py": "sha256:f2ef27a1cddbe289704664b8904b1d378119737759ee0d21b085d743ad9f6534",
+    "packages/stackemic/src/stackemic/runtime/jobs/runtime.py": "sha256:9b5d03d5b89f6c9e4d01e0b2a3f419e5f3d2f636102ea35746e0e01e76cf4b6b",
+    "packages/stackemic/tests/integration/_network_helpers.py": "sha256:b2ea4a7eb130e69fd2a23347e5a1ec5a595dfbad281e8735721f5e6c0f5271f2",
+    "packages/stackemic/tests/integration/network_support.py": "sha256:6659337c580bf9a5833839487c66ed1d4b9e1b963caf0d829a4a9cb0ec3d2752",
+    "packages/stackemic/tests/integration/test_durable_job_children.py": "sha256:a48e25770141575d2901ef618c1a7a8503c0cd769d61b6046ca9cddb989081ed",
+    "packages/stackemic/tests/integration/test_durable_job_lease_renewal.py": "sha256:e23907da9b018738ba2738a0d1fb0aa23d747c3376d8120d774dae81d6c26ee5",
+    "packages/stackemic/tests/integration/test_durable_job_lease_supervision.py": "sha256:77aaa2ae3ad5336c00e3df59df4f926c204c8f2d854f305558ebc3b4854a37c2",
+    "packages/stackemic/tests/integration/test_durable_job_reads.py": "sha256:8f8e29aac171d7767ff17803145060d2281b0e13b934565c0320953f80abf05e",
+    "packages/stackemic/tests/integration/test_durable_jobs.py": "sha256:1de5ad62415627ee93e024ebca146943af05cca81b84bfbd7063889cdaf7ed55",
+    "packages/stackemic/tests/integration/test_durable_streaming_jobs.py": "sha256:f6c6c36d51de419b822b2386a2197c82b25d2407f889f96eb9890dbe943c0eb9",
+    "packages/stackemic/tests/integration/test_migration_runtime_fence.py": "sha256:e6aed55a3e8683539e85b68432baf252b77bbd74cd36a928cc7268c2eb24ce34",
+    "packages/stackemic/tests/integration/test_network_job_pull.py": "sha256:464ab804b6129e3db745816bd21ce01d6073269643134c8d98e63984c64354e2",
+    "packages/stackemic/tests/integration/test_network_peers.py": "sha256:3036a9b6458f8962aa26b54abeeaf6ae67716139f62167a1bd17bc073a1f04d5",
+    "packages/stackemic/tests/integration/test_network_pool_pressure.py": "sha256:554101fe89518e15c4d28635649e835958b15b4fe8c95e78a21d30bd49959ca1",
+    "packages/stackemic/tests/integration/test_route_resilience_enforcement.py": "sha256:ea7c2064989f82870e72bbbad08cec509430492d99280775ff30ea003b45af9c",
+    "packages/stackemic/tests/integration/test_sqlite_concurrency.py": "sha256:018234d8c2e5db94f34068e0f10d2b3efbaf92a0a5174ce217431914a0439670",
+    "packages/stackemic/tests/integration/test_streaming_timeout_integration.py": "sha256:2459a7c8fe0859442a1d2dce58778a96dbc9b7383a82b1a57f820347ddb591c9",
+    "packages/stackemic/tests/integration/test_sync_http_execution.py": "sha256:1091dccc0e345065e3dcdff2b31709bab7570ba64f50189f55fbee08a257cd7c",
+    "packages/stackemic/tests/unit/test_application_lifespan_coordinator.py": "sha256:8d41d0485e0baed11cc11fdfcc2399e52f75b096f0ebc7fec123c6f3c4bc7562",
+    "packages/stackemic/tests/unit/test_application_operation_dispatch.py": "sha256:d1d20763499f2adc6d5c30a326040977bb6d28b1f665f0a1a309364af6dc8e57",
+    "packages/stackemic/tests/unit/test_application_runtime_coordination.py": "sha256:86839f7862a4f79b36edc0b62e0e7bf5477f8a6b5d30721f19e64d032c1dbc6f",
+    "packages/stackemic/tests/unit/test_application_runtime_disabled.py": "sha256:dfd306aeb6e7fcc70c3473f5c93d20ae6afc72d63fdfce4f4821a44f948d1ce1",
+    "packages/stackemic/tests/unit/test_application_runtime_hardening.py": "sha256:98d63f78cd73565f161d23a6a4671b2fd012bf6f26ba26ff6a7ba7ce1c253b3b",
+    "packages/stackemic/tests/unit/test_application_runtime_isolation.py": "sha256:fa95d253d5a4a4eaf59cdc2431fe93ae416e156af282f57c71ad2a623c9eaac2",
+    "packages/stackemic/tests/unit/test_application_runtime_startup_cause.py": "sha256:57ea174ad892f3656dc2058bfdcbad0a9d5fb79d752de13ba6ee45f43dbad580",
+    "packages/stackemic/tests/unit/test_endpoint_autostart.py": "sha256:be99676d9b0688ab7f05f7fa46dc32d94c7274246a0bb8e746aeaa455e2e3493",
+    "packages/stackemic/tests/unit/test_execution_streaming.py": "sha256:e3292fbd79d61c3690e8e46897c8522f41866f6a97579bc2d394fb32c9746309",
+    "packages/stackemic/tests/unit/test_failure_telemetry.py": "sha256:5d2a57abac0ff588536f3900ada53a7349e5b2316fbd0c5d4cbb8d55508f2332",
+    "packages/stackemic/tests/unit/test_network_local_transport.py": "sha256:ce137c8aa55bc506197159628c898cf522170bc8110b2d6989bda00c3b746c60",
+    "packages/stackemic/tests/unit/test_network_rpc.py": "sha256:62d6628a760f85607b94cd6341ab400fd44b7f77b8f1449d295bf742d26b2d67",
+    "packages/stackemic/tests/unit/test_route_executor.py": "sha256:08d280733fac8ebad4c671180819691b81f362bce080e429da5416854d379355",
+    "packages/stackemic/tests/unit/test_runtime_bootstrap_ownership.py": "sha256:224e116ddd8a10b6bed3ed992895b2f698ef886d5d54282415da57b1f1670d8f",
+    "packages/stackemic/tests/unit/test_runtime_control_cli.py": "sha256:47e423e24b101796528aa8c1dee8880b6cdd241aa94eeacb56691ea9f940a964",
+    "packages/stackemic/tests/unit/test_stream_preflight_boundaries.py": "sha256:cfda3314f90c49c16fed18dc6466ff32ac46203937b5c749ce2a8e6a35c42095",
+    "packages/stackemic/tests/unit/test_sync_execution_threading.py": "sha256:2e09aed687d80cc46e6a964c875923506cf4a2b146c2450ab45babf70d8f0473",
+    "packages/stackemic/tests/unit/test_timestamps_plugin.py": "sha256:e3dfa88f6d992a53deb473ca60c904965b974f435167a1858146bde66c81337f",
+    "packages/stackemic/tests/unit/test_watch_network_scope.py": "sha256:3cbd07d52f9d75c2b85e4db97c6b3d041f1f02d0b156485789b46d04a5208a7b",
+    "packages/stackemic/tests/unit/test_websocket.py": "sha256:16c48da67204db713f8f3a1a8609b63860e81d959b6fd83b061b50345f0ed1c5"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "4be67825f96097b44ec79c8fa51e91b39145fc2c"
+      ],
+      "commits": [
+        "4be67825"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-29-a-job-no-longer-starts-twice-when-the-process-stops-right-af.mdx"
+      ],
+      "sources": [
+        "packages/stackemic/src/stackemic/runtime/jobs/runtime.py",
+        "packages/stackemic/tests/integration/test_durable_job_lease_supervision.py"
+      ],
+      "title": "A job no longer starts twice when the process stops right after the claim"
+    }
+  ],
+  "head": "78133c0313ed7d76abdff290d4e9867ec7858351",
+  "internal_commits": [
+    {
+      "commit": "78133c03",
+      "commit_sha": "78133c0313ed7d76abdff290d4e9867ec7858351",
+      "reason": "Tests and one example only; no user-visible behaviour changes."
+    },
+    {
+      "commit": "e0a3b50b",
+      "commit_sha": "e0a3b50b85b77fa6a5f3131576d9325d63045976",
+      "reason": "Tests and one example only; no user-visible behaviour changes."
+    },
+    {
+      "commit": "82241cc8",
+      "commit_sha": "82241cc8a1c3b13500190a74d185cb23679cc7f0",
+      "reason": "Tests and one example only; no user-visible behaviour changes."
+    },
+    {
+      "commit": "cf1af44f",
+      "commit_sha": "cf1af44fb23d72642f4c562d345d576dce041448",
+      "reason": "Tests and one example only; no user-visible behaviour changes."
+    },
+    {
+      "commit": "7d033863",
+      "commit_sha": "7d0338630030c58f3ec74fd6ed9570c08cd68c07",
+      "reason": "Tests and one example only; no user-visible behaviour changes."
+    },
+    {
+      "commit": "a22af124",
+      "commit_sha": "a22af124bb37975f6cba434768275e4ea55027c6",
+      "reason": "Tests and one example only; no user-visible behaviour changes."
+    },
+    {
+      "commit": "756495ef",
+      "commit_sha": "756495efc8b0ff254797614e14a291ea62834d73",
+      "reason": "Tests and one example only; no user-visible behaviour changes."
+    }
+  ],
+  "patch_ids": [
+    "patch:1ed2e9a4eb317e5a0fe47ea89fc672c447f08387298ac6efe4066f2c48f5c211",
+    "patch:40712e529be81795ef162da087aa226af4012614f5e297a6e0891197fbf983b5",
+    "patch:87413acc082691561a7f6e033989590b69e2889f6b446e1572fc6dc327f4922e",
+    "patch:afe623bd1579c8e9fbda1eca8ee38ee69d469c6a439d4a891b0866f306ce035f",
+    "patch:b8d69c2f6329a66aa4e5d57d85e7e02cad0d3238ad142081cccfe7a7fd2b088a",
+    "patch:c007496625505d2a2957d60ff2c4568d182589243f1cb2d3c9e3f2933ca452cf",
+    "patch:c41ea9b1af92cdd383804dcc9eeada92269f5afd8c4208b2210d3558f7a8f048",
+    "patch:d2a00f65e46cf1c3db682679ba306220854664774d2489bea716707bb2bd00d1",
+    "patch:f06e119424b26cb25e3926f4a2ce0d06cf098de41f44c29070a1c8a123a99721"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}
