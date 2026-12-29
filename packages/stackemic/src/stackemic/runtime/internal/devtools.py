@@ -327,9 +327,14 @@ def schedule_runtime_registration_retry(instance: "Stackemic") -> None:
             return
         setattr(instance, "_runtime_registration_retry_active", True)
 
+    state = getattr(instance, "runtime_state", None)
+
     def _retry() -> None:
         try:
             for _attempt in range(40):
+                # A stopped application must not register itself for a later one.
+                if state is not None and not state.lifespan_active:
+                    return
                 if register_runtime_instance(instance):
                     return
                 time.sleep(0.1)

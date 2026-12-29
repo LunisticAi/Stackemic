@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 import json
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -336,6 +337,38 @@ def _listen_on(monkeypatch, *addresses: tuple[str, int]) -> None:
         "_iter_process_listener_addresses",
         lambda: iter(addresses),
     )
+
+
+def test_runtime_registration_retry_ends_with_the_application(tmp_path, monkeypatch):
+    """A stopped application never registers itself, also when its address appears later."""
+
+    class Item(Stack(BaseModel)):
+        __tablename__ = "retry_end_items"
+
+    attempts: list[str] = []
+
+    def _no_address_yet(instance) -> bool:
+        attempts.append(instance.name)
+        return False
+
+    monkeypatch.setenv("STACKEMIC_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setattr(runtime_tools, "register_runtime_instance", _no_address_yet)
+    app = Stackemic(
+        "runtime-retry-end",
+        stacks=[Item],
+        database=testing_database_for([Item]),
+        adapters=[StarletteAdapter()],
+        runtime_tools="dev",
+    )
+    with TestClient(app.app):
+        assert app._runtime_registration_retry_active
+
+    deadline = time.monotonic() + 30
+    while app._runtime_registration_retry_active and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert not app._runtime_registration_retry_active
+    # The retry makes 40 attempts in four seconds when nothing ends it.
+    assert len(attempts) < 40
 
 
 def test_runtime_registration_uses_env_origin_when_instance_origin_missing(monkeypatch):
