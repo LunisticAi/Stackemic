@@ -134,3 +134,31 @@ class TestTimestamps:
 
         assert ExistingTimestampModel.__annotations__["created_at"] == "str"
         assert "updated_at" in get_type_hints(ExistingTimestampModel)
+
+    def test_a_model_without_the_columns_gets_both_with_the_clock_of_the_plugin(self):
+        class PlainModel:
+            name: str
+
+        now = datetime(2026, 1, 1, 12, 0, 0)
+        assert Timestamps(now_func=lambda: now)._apply_to_model(PlainModel) is PlainModel
+
+        hints = get_type_hints(PlainModel)
+        assert hints == {"name": str, "created_at": datetime, "updated_at": datetime}
+        assert PlainModel.created_at.default_factory() == now
+        assert PlainModel.updated_at.default_factory() == now
+
+    def test_a_model_with_an_unknown_annotation_keeps_its_own_column(self):
+        class ForwardModel:
+            created_at: NotImportedHere  # noqa: F821
+
+        Timestamps()._apply_to_model(ForwardModel)
+
+        assert ForwardModel.__annotations__["created_at"] == "NotImportedHere"
+        assert not hasattr(ForwardModel, "created_at")
+        assert ForwardModel.__annotations__["updated_at"] is datetime
+
+    def test_a_subclass_of_the_plugin_is_refused(self):
+        with pytest.raises(TypeError, match="not supported"):
+
+            class Custom(Timestamps):
+                pass
