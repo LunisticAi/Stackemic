@@ -1,0 +1,17 @@
+---
+title: "A stopped application no longer registers itself for the developer tools"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-29
+run: "69f63adf"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/runtime/internal/devtools.py"
+  - "packages/stackemic/tests/unit/test_runtime_bootstrap_contract.py"
+commits:
+  - "abd1ec72"
+---
+In development mode, an application that has no address yet tries for some seconds to register itself for the developer tools. It continued to try after it had stopped, so the list of running applications could name an application that no longer ran. The attempts now end when the application stops.
