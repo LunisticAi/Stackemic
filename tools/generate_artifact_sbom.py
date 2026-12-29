@@ -16,7 +16,7 @@ from email.parser import BytesParser
 from io import BytesIO
 from pathlib import Path
 from typing import Any, Iterable
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, unquote
 
 MAX_ARCHIVE_MEMBERS = 10_000
 MAX_ARCHIVE_TOTAL_SIZE = 2 * 1024 * 1024 * 1024
@@ -45,6 +45,14 @@ def _purl(record: dict[str, Any]) -> str | None:
             if isinstance(value, str) and value:
                 return value
     return None
+
+
+def _purl_version(purl: str) -> str:
+    base, _, qualifiers = purl.partition("?")
+    version = unquote(base.rpartition("@")[2])
+    # A Debian purl keeps the epoch of the version in a qualifier.
+    epoch = parse_qs(qualifiers).get("epoch")
+    return f"{epoch[0]}:{version}" if epoch else version
 
 
 def _external_refs(purl: str) -> list[dict[str, str]]:
@@ -405,7 +413,7 @@ def validate_spdx_document(
             raise ValueError(f"component {name} must have a versioned purl")
         if not isinstance(version, str) or not version:
             raise ValueError(f"component {name} must have a version")
-        if f"@{quote(version, safe='')}" not in package_purl:
+        if _purl_version(package_purl) != version:
             raise ValueError(f"component {name} purl does not match its version")
         if not isinstance(license_expression, str) or license_expression in {
             "",

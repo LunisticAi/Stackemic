@@ -287,6 +287,59 @@ def test_artifact_sbom_reads_the_metadata_of_a_setuptools_source_distribution(
     assert (package["name"], package["versionInfo"]) == ("stackemic", "1.2.3")
 
 
+@pytest.mark.parametrize(("epoch", "accepted"), [("1", True), ("2", False)])
+def test_artifact_sbom_reads_debian_epochs_and_every_license_file(
+    tmp_path: Path, epoch: str, accepted: bool
+) -> None:
+    purls = {
+        "bsdutils": f"pkg:deb/debian/bsdutils@2.41.5-0%2Bdeb13u1?arch=amd64&epoch={epoch}",
+        "iroh": "pkg:pypi/iroh@1.2.0",
+    }
+    versions = {"bsdutils": "1:2.41.5-0+deb13u1", "iroh": "1.2.0"}
+    components = tmp_path / "image.spdx.json"
+    components.write_text(
+        json.dumps(
+            {
+                "spdxVersion": "SPDX-2.3",
+                "packages": [
+                    {
+                        "name": name,
+                        "versionInfo": versions[name],
+                        "externalRefs": [{"referenceType": "purl", "referenceLocator": purl}],
+                    }
+                    for name, purl in purls.items()
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    arguments: list[str] = []
+    for name, purl in purls.items():
+        overrides = tmp_path / f"{name}.json"
+        overrides.write_text(json.dumps({purl: {"licenses": ["MIT"]}}), encoding="utf-8")
+        arguments += ["--license-overrides", str(overrides)]
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tools/generate_artifact_sbom.py"),
+            "--output",
+            str(tmp_path / "out.spdx.json"),
+            "--components-only",
+            "--component-sbom",
+            str(components),
+            *arguments,
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+    assert (result.returncode == 0) is accepted, result.stdout + result.stderr
+    assert accepted or "bsdutils purl does not match its version" in result.stderr
+
+
 @pytest.mark.skipif(shutil.which("sha256sum") is None, reason="needs sha256sum")
 def test_the_release_digest_file_is_readable_by_sha256sum(tmp_path: Path) -> None:
     [step] = [
