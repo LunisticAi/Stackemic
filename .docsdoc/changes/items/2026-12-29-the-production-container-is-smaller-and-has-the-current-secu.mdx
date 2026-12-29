@@ -1,0 +1,21 @@
+---
+title: "The production container is smaller and has the current security updates"
+category: changed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-29
+run: "30fdf9e1"
+group: "g1"
+templates: []
+sources:
+  - ".github/container-license-overrides.json"
+  - ".github/workflows/release.yml"
+  - "deploy/Dockerfile"
+  - "packages/stackemic/tests/unit/test_container_supply_chain_contract.py"
+  - "tools/generate_artifact_sbom.py"
+commits:
+  - "463ba703"
+  - "750c2213"
+---
+The container image of the production baseline now uses the current Python 3.12 base image, which has the published security updates of Debian. The image contains the installed packages, the example application and the deployment scripts. It no longer contains the source tree and the uv build tool.

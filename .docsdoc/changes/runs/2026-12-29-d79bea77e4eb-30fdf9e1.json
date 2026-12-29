@@ -1,0 +1,128 @@
+{
+  "base": "421e977b63b04a53a3cd70e1d77e15e843d423f1",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "463ba703a5d85130ae3034cf35a36d64bfe1c45b",
+    "4b4a95a015aec501a6164282bf65b0c4b87e43a5",
+    "529fd19682a23cf4aada3afe5354b471b3c8fe81",
+    "750c22132514d2cc23638ea0c342a6d034fb3409",
+    "d895627768e87e4df15577cc45e86c6d6f58be1c"
+  ],
+  "date": "2026-12-29",
+  "described": {
+    ".github/container-license-overrides.json": "sha256:02dc706623f8206720a1c5ea2b54412941db72f230425c0d23fe18f9feed33fa",
+    ".github/workflows/release.yml": "sha256:11f54a9825ce59f2ac15bc968fe38fa4553c273f069592a9b368ee6037cb271b",
+    "deploy/Dockerfile": "sha256:3531e15fb1eeab5089e2b2429ebf59a70f89cacf5328e759f5a4713f49af0105",
+    "packages/stackemic/tests/integration/_network_helpers.py": "sha256:141e5dcc49efd4f9b0f75acf3c42ca32b9495d8ac836d1cdb5849b417857580a",
+    "packages/stackemic/tests/integration/network_support.py": "sha256:db93f45b8bddeb91b4f09d463f42d17fec48c191565c48016fcb8eeabd6250d2",
+    "packages/stackemic/tests/integration/test_durable_jobs.py": "sha256:6c7b3c6ad22fe701474eee625199bc513b07aaf8e302a41f5eb5146d71719f38",
+    "packages/stackemic/tests/integration/test_job_schedules.py": "sha256:f23111cb74fbff2e166da487aeefa51727bb97817f428407b385e39b91997e40",
+    "packages/stackemic/tests/integration/test_live_feed.py": "sha256:16d934d4862d317eacb38a45ba30739a802d9d3cdaad330d2ae090c2869fee54",
+    "packages/stackemic/tests/integration/test_network_job_pull.py": "sha256:bbdeba3c13659f062adcb9098af0437035eadd1435fe9d5e814bf0b3f29f05ad",
+    "packages/stackemic/tests/integration/test_network_light_members.py": "sha256:e9c886a46162552fccd098c71db50fd35c3b15a7b298ce2dd067e2f9f6c2cac0",
+    "packages/stackemic/tests/integration/test_network_live_replication.py": "sha256:e0bec65ecf987233a85b4358ad02ec2e3dedc0e7dde2b02d6f15c248244e7bfa",
+    "packages/stackemic/tests/integration/test_network_peers.py": "sha256:5ae712787ea37c980a4abfed040fa8e4c4ec7061d1d37b9e6c68cb6cc77685dd",
+    "packages/stackemic/tests/integration/test_network_revocation_close.py": "sha256:080d73a172a81b198e9a6a84f18b965b6650884c4af290b63e1149cda745eefb",
+    "packages/stackemic/tests/integration/test_worker_pool.py": "sha256:155c516dc4ada46ff255275b33b7eae0a9b15f4a5a904a64b15db1ff0cef5154",
+    "packages/stackemic/tests/unit/test_cli_scheduler.py": "sha256:e1f973234e8ce44ef1634dfe9b1cbe6b1bec9bdd14211531c02567f40648ca8b",
+    "packages/stackemic/tests/unit/test_container_supply_chain_contract.py": "sha256:edf03e9cf310f9f2861cb4b97bf6bed60732e95cf81c7520b880f0ec15140409",
+    "packages/stackemic/tests/unit/test_embedding_process_execution.py": "sha256:c6af6ea26cb41757677e71ad559aa86fb1ff5d001997c1ef3db8b725277cff69",
+    "packages/stackemic/tests/unit/test_release_bundle.py": "sha256:4066cf8e595b66b1e706fc9a1a098555057ef16ba3e59b3a425b5ccafb38e5fa",
+    "packages/stackemic/tests/unit/test_release_hardening_contract.py": "sha256:f6c582742803643133147bee775a69c63eeeb8f9f61f06e90df6566fca1bd636",
+    "packages/stackemic/tests/unit/test_serving_loop_pool.py": "sha256:353a19e863894d542b5b94d5f527d34f5cb8e1aad7feb625bad2b42569d5e7b8",
+    "packages/stackemic/tests/unit/test_sync_execution_threading.py": "sha256:ebc9db2eb323b36b7ab765ffe6d6d9f52c5b3a52fc8a547b85dc2aa8c5ad3a8b",
+    "packages/stackemic/tests/unit/test_worker_process.py": "sha256:92e5dac08cd876d3b65f4de044ff378e310609b061ea7b37f0760e191a88b975",
+    "tools/generate_artifact_sbom.py": "sha256:d6820a1ecaf80cac4966d9395fbd97d89358b09c0d2a6d2b31b80998eace3b1b",
+    "tools/release_bundle.py": "sha256:ec6a79f19a82bf8ee55a7b4aee94065fcb0253f43406ca88754c0cb9f21b88bf"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "463ba703a5d85130ae3034cf35a36d64bfe1c45b",
+        "750c22132514d2cc23638ea0c342a6d034fb3409"
+      ],
+      "commits": [
+        "463ba703",
+        "750c2213"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-29-the-production-container-is-smaller-and-has-the-current-secu.mdx"
+      ],
+      "sources": [
+        ".github/container-license-overrides.json",
+        ".github/workflows/release.yml",
+        "deploy/Dockerfile",
+        "packages/stackemic/tests/unit/test_container_supply_chain_contract.py",
+        "tools/generate_artifact_sbom.py"
+      ],
+      "title": "The production container is smaller and has the current security updates"
+    }
+  ],
+  "head": "d79bea77e4eb023e54d7738bedf04e78612eb4eb",
+  "internal_commits": [
+    {
+      "commit": "529fd196",
+      "commit_sha": "529fd19682a23cf4aada3afe5354b471b3c8fe81",
+      "reason": "Only the time limits of tests change."
+    },
+    {
+      "commit": "d8956277",
+      "commit_sha": "d895627768e87e4df15577cc45e86c6d6f58be1c",
+      "reason": "Only the release tools of the repository change."
+    },
+    {
+      "commit": "4b4a95a0",
+      "commit_sha": "4b4a95a015aec501a6164282bf65b0c4b87e43a5",
+      "reason": "Only the release tools of the repository change."
+    }
+  ],
+  "patch_ids": [
+    "patch:0066e1698fdb8b73be411a749bb5d1b54f62001bee952a1ae937a5ad0ee7a127",
+    "patch:3514779136a8def6b8aeaf077d820b83a38027e517c2992ae4cc1d682441f271",
+    "patch:4537e4054e547dbfb893afda56cc2527b15f2a76c285c819506bd4aaa0ccbb79",
+    "patch:785d7a276ce41541f2940945079de18f948c4731437c075b052182eb731321e1",
+    "patch:d55e46b2a4c3302febc84817a82cb067fe5fb5d040099e5a392e329354c743b9",
+    "patch:e425ec5e13e2dcc1e43c3f9227c44fe9a64fb4bd9edf796bb3b8b0d583dab835"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/docsdoc-dispatch": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}
