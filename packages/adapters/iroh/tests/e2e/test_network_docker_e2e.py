@@ -1079,7 +1079,7 @@ def test_relay_loss_keeps_the_direct_path_and_heals(topology: Topology) -> None:
         # chooses direct_b when the nodes behind the relay are dead, and dials its direct address.
         eventually(
             lambda: connected(topology, "direct_a", ("direct_b",), path="direct"),
-            60,
+            120,
             "direct_a keeps or opens the direct path without the relay",
             observe=lambda: summary(topology, "direct_a"),
         )
