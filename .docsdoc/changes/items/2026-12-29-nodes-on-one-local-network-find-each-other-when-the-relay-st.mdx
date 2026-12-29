@@ -1,0 +1,18 @@
+---
+title: "Nodes on one local network find each other when the relay stops"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.0"
+date: 2026-12-29
+run: "a99d5c69"
+group: "g1"
+templates: []
+sources:
+  - "packages/adapters/iroh/tests/e2e/test_network_docker_e2e.py"
+  - "packages/stackemic/src/stackemic/runtime/network/peers.py"
+  - "packages/stackemic/tests/integration/test_network_peers.py"
+commits:
+  - "8a441ebb"
+---
+In a network with more nodes than `view_size` plus one, a node that lost all its peers continued to dial the same ones. Two nodes on one local network could stay separated until the relay returned. A target that does not answer now gives its place to the node with the fewest failed dials.

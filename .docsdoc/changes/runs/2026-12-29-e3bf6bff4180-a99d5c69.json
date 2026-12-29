@@ -1,0 +1,116 @@
+{
+  "base": "13122c3fb3bcc68bbc1be665936764768595202f",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "575d9e9f26e06a67dca3642d8b0605c384432039",
+    "8a441ebbe4449e9c9c2842a916eb2c27f57531c4"
+  ],
+  "date": "2026-12-29",
+  "described": {
+    "packages/adapters/iroh/tests/e2e/test_network_docker_e2e.py": "sha256:c967a276e3a0747c6f46ccdb14726b894f74f2526fb76ead4970ed3bb0ecec9c",
+    "packages/stackemic/src/stackemic/runtime/network/peers.py": "sha256:62f313c0eadb484c8c78a891a076150d6661c90f059986474923c4f31e99738f",
+    "packages/stackemic/tests/integration/test_network_peers.py": "sha256:e0d65c1be2801d77c942208ac8eb513bc782caa58738a82247ad68d2bc3fd9b2",
+    "packages/stackemic/tests/unit/test_ops_reference_contracts.py": "sha256:32d6937eb286f04fd4655608d93a3b17798d9355ee3ebe24076e2a325218fdeb"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "8a441ebbe4449e9c9c2842a916eb2c27f57531c4"
+      ],
+      "commits": [
+        "8a441ebb"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-29-nodes-on-one-local-network-find-each-other-when-the-relay-st.mdx"
+      ],
+      "sources": [
+        "packages/adapters/iroh/tests/e2e/test_network_docker_e2e.py",
+        "packages/stackemic/src/stackemic/runtime/network/peers.py",
+        "packages/stackemic/tests/integration/test_network_peers.py"
+      ],
+      "title": "Nodes on one local network find each other when the relay stops"
+    }
+  ],
+  "head": "e3bf6bff4180cf71f066539eafeab3bbe40cf0b5",
+  "internal_commits": [
+    {
+      "commit": "575d9e9f",
+      "commit_sha": "575d9e9f26e06a67dca3642d8b0605c384432039",
+      "reason": "Only a test changes."
+    }
+  ],
+  "patch_ids": [
+    "patch:31b0f4676f14e80377a01127a3df7326fb2d9168da92dcd0747b59ce8278ce06",
+    "patch:3caecb6adb6d0083ea65fbd83ec8687f7657831dedef5119a7d370b5370972e6",
+    "patch:6cf3f812dd7f7d38d3a4b185a39f71635aa291fb8b1ce0f961de0c67ca3c494c"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/02-persistence": "unaffected",
+    "developer/01-architecture/03-runtime": "unaffected",
+    "developer/02-extensions/03-fastmcp": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "notes/files-agent-notes": "unaffected",
+    "notes/network-tasks-leases-agent-notes": "unaffected",
+    "notes/node-network-agent-notes": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/03-file-uploads": "unaffected",
+    "user/06-capabilities/05-durable-jobs": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/11-client-artifacts": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/06-capabilities/15-node-network": "unaffected",
+    "user/06-capabilities/16-files": "unaffected",
+    "user/06-capabilities/17-network-tasks-and-leases": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/08-iroh": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/07-observability": "unaffected",
+    "user/09-operate/08-troubleshooting": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/09-operate/10-node-network": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/08-error-mapping": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

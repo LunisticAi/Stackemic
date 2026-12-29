@@ -86,6 +86,7 @@ items:
   - "2026-12-28-uploaded-files-are-closed-after-the-response"
   - "2026-12-29-a-job-no-longer-starts-twice-when-the-process-stops-right-af"
   - "2026-12-29-a-stopped-application-no-longer-registers-itself-for-the-dev"
+  - "2026-12-29-nodes-on-one-local-network-find-each-other-when-the-relay-st"
   - "2026-12-29-the-production-container-is-smaller-and-has-the-current-secu"
 paths:
   - ".github"
@@ -107,6 +108,7 @@ paths:
   - "packages/adapters/fastmcp/tests"
   - "packages/adapters/iroh/src"
   - "packages/adapters/iroh/tests"
+  - "packages/adapters/iroh/tests/e2e"
   - "packages/adapters/iroh/tests/e2e/docker"
   - "packages/adapters/lancedb/src"
   - "packages/adapters/lancedb/tests"
@@ -291,6 +293,7 @@ The first public release. Stackemic is experimental: use it for local projects a
 - **A stop signal during the start no longer skips the shutdown**: When a stop signal reached an MCP server over stdio directly after its start, the process could end before the plugins and hooks of the application ran their shutdown. A cancelled start now waits for its own shutdown, for at most `shutdown_timeout_seconds`, and logs a warning when that time is not sufficient.
 - **A job no longer starts twice when the process stops right after the claim**: When a worker process stopped for longer than the job lease directly after it claimed a job, for example because the computer went to sleep, the same worker could start a second attempt while the first one still ran. The worker now knows its own job from the moment of the claim, and the next attempt waits until the first one ends.
 - **A stopped application no longer registers itself for the developer tools**: In development mode, an application that has no address yet tries for some seconds to register itself for the developer tools. It continued to try after it had stopped, so the list of running applications could name an application that no longer ran. The attempts now end when the application stops.
+- **Nodes on one local network find each other when the relay stops**: In a network with more nodes than `view_size` plus one, a node that lost all its peers continued to dial the same ones. Two nodes on one local network could stay separated until the relay returned. A target that does not answer now gives its place to the node with the fewest failed dials.
 
 ## Security
 - **A token signs in only the user whose key it names**: The type of the primary key of your user model decides how the token subject is read. With text keys, "007" and "7" are two different users, and the token of one never signs in the other. A subject that does not fit the key, such as "007" for an integer key, signs in no user.
