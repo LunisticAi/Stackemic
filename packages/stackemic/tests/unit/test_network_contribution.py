@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from stackemic import App
 
 pytest.importorskip("cryptography")
 
@@ -92,7 +93,6 @@ def _root(tmp_path: Path, child: Stackemic, network: Network | None, **options: 
         "contribution-root",
         stacks=[Stack(RootRecord)],
         apps=[child],
-        apps_modes={child.name: "merge"},
         database=SQLite(str(tmp_path / "root.db")),
         network=network,
         jobs=JobsConfig(),
@@ -201,8 +201,7 @@ def test_preserved_child_keeps_its_declarations(tmp_path: Path) -> None:
     root = Stackemic(
         "preserving-root",
         stacks=[Stack(RootRecord)],
-        apps=[_child(tmp_path, _contribution())],
-        apps_modes={"contributing-child": "preserve"},
+        apps=[App(_child(tmp_path, _contribution()), mode="preserve")],
         database=SQLite(str(tmp_path / "root.db")),
         network=_network(),
         project_root=tmp_path,
@@ -282,7 +281,6 @@ def test_two_children_contribute_to_one_root(tmp_path: Path) -> None:
         "two-children-root",
         stacks=[Stack(RootRecord)],
         apps=[_child(tmp_path, _contribution()), second],
-        apps_modes={"contributing-child": "merge", "second-child": "merge"},
         database=SQLite(str(tmp_path / "root.db")),
         network=_network(),
         jobs=JobsConfig(),
@@ -327,7 +325,6 @@ def _policy_root(tmp_path: Path, children: list[Stackemic], network: Network) ->
         "policy-root",
         stacks=[Stack(RootRecord)],
         apps=children,
-        apps_modes={child.name: "merge" for child in children},
         database=SQLite(str(tmp_path / "policy-root.db")),
         network=network,
         jobs=JobsConfig(),
@@ -352,6 +349,7 @@ def test_each_merged_application_keeps_its_own_admission(tmp_path: Path) -> None
 
 @pytest.mark.parametrize("inner_has_one", [True, False], ids=["own", "of_middle"])
 def test_a_nested_stack_keeps_the_policy_of_the_innermost_application_that_has_one(
+    tmp_path: Path,
     inner_has_one: bool,
 ) -> None:
     # Bound directly: a boot of three merged applications does not work.
@@ -361,14 +359,20 @@ def test_a_nested_stack_keeps_the_policy_of_the_innermost_application_that_has_o
     stacks = (middle_stack, inner_stack)
     middle = SimpleNamespace(
         runtime_state=SimpleNamespace(composition=SimpleNamespace(stacks=stacks)),
-        public_names=PublicNames((stack, "") for stack in stacks),
+        public_names=PublicNames((stack, "", "") for stack in stacks),
         _stack_job_policies={"inner-scope": JobPolicy(admission=inner)} if inner_has_one else {},
         _contributed_job_policy=JobPolicy(admission=middle_policy),
     )
     root = SimpleNamespace()
 
     bind_application_registry(
-        root, [ApplicationContribution("middle", "merge", middle, None, "")], stacks
+        root,
+        [
+            ApplicationContribution(
+                "middle", "merge", middle, App(_policy_child(tmp_path, "middle", AlphaProbe))
+            )
+        ],
+        stacks,
     )
 
     assert root._stack_job_policies == {

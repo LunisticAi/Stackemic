@@ -281,4 +281,8 @@ def test_the_machine_reader_has_no_cpu_use_on_its_first_read(tmp_path: Path) -> 
 
     assert first.cpus_used is None
     assert first.memory_free_bytes and first.disk_free_bytes
+    assert first.disk_total_bytes and first.disk_total_bytes >= first.disk_free_bytes
+    node = ledger()
+    node.record(first)
+    assert node.published().disk_total_bytes == first.disk_total_bytes
     assert second.cpus_used is None or second.cpus_used >= 0

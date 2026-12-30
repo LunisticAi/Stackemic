@@ -1,6 +1,7 @@
-"""The graphics cards of this machine: one reader for each vendor, without a new dependency.
+"""The graphics cards of this machine, without a new dependency.
 
-A reader returns ``()`` when the machine has no card of its vendor, and raises when it cannot tell.
+NVIDIA cards come from the library of their driver, and all other cards from the operating system. A
+reader returns ``()`` when the machine has no such card, and raises when it cannot tell.
 """
 
 from __future__ import annotations
@@ -8,11 +9,13 @@ from __future__ import annotations
 import ctypes
 import os
 import platform
+import plistlib
+import subprocess
 import sys
 import threading
-from typing import Any
+from typing import Any, Iterable
 
-from stackemic.mesh.resources import MAX_CARD_TEXT, CardReader, GraphicsCard
+from stackemic.mesh.resources import MAX_BYTES, MAX_CARD_TEXT, CardReader, GraphicsCard
 
 _NVML_NOT_SUPPORTED = 3
 _NVML_DRIVER_NOT_LOADED = 9
@@ -59,6 +62,8 @@ class NvidiaCards:
 
     def __init__(self) -> None:
         self._library: Any = None
+        #: The last read that succeeded found a card. Another reader then leaves NVIDIA cards out.
+        self.has_cards = False
         self._lock = threading.Lock()
 
     def _call(self, name: str, *args: Any) -> None:
@@ -69,11 +74,14 @@ class NvidiaCards:
     def __call__(self) -> tuple[GraphicsCard, ...]:
         with self._lock:
             if self._library is None and not self._open():
+                self.has_cards = False
                 return ()
             try:
                 count = ctypes.c_uint()
                 self._call("nvmlDeviceGetCount_v2", ctypes.byref(count))
-                return tuple(self._card(index) for index in range(count.value))
+                cards = tuple(self._card(index) for index in range(count.value))
+                self.has_cards = bool(cards)
+                return cards
             except _NvmlError:
                 self._library.nvmlShutdown()
                 self._library = None
@@ -163,7 +171,89 @@ def read_nvidia_cards() -> tuple[GraphicsCard, ...]:
     return _nvidia()
 
 
-DEFAULT_CARD_READERS: tuple[CardReader, ...] = (read_nvidia_cards, read_apple_cards)
+def _without_known_cards(cards: Iterable[GraphicsCard]) -> tuple[GraphicsCard, ...]:
+    """``cards`` without the NVIDIA cards that ``read_nvidia_cards`` lists with more detail."""
+
+    return tuple(card for card in cards if card.vendor != "nvidia" or not _nvidia.has_cards)
 
 
-__all__ = ["DEFAULT_CARD_READERS", "NvidiaCards", "read_apple_cards", "read_nvidia_cards"]
+def read_linux_cards() -> tuple[GraphicsCard, ...]:
+    """The AMD, Intel, and other PCI cards of a Linux machine."""
+
+    if sys.platform != "linux":
+        return ()
+    from .cards_linux import read_kernel_cards
+
+    return _without_known_cards(read_kernel_cards())
+
+
+def read_windows_cards() -> tuple[GraphicsCard, ...]:
+    """The AMD, Intel, and other cards of a Windows machine."""
+
+    if sys.platform != "win32":
+        return ()
+    from .cards_windows import read_dxgi_cards
+
+    return _without_known_cards(read_dxgi_cards())
+
+
+def read_intel_mac_cards() -> tuple[GraphicsCard, ...]:
+    """The cards of a Mac with an Intel processor, as its graphics drivers describe them.
+
+    Apple does not document these values. A card without them has unknown memory.
+    """
+
+    if sys.platform != "darwin" or platform.machine() == "arm64":
+        return ()
+    answer = subprocess.run(
+        ["/usr/sbin/ioreg", "-a", "-r", "-d", "1", "-c", "IOAccelerator"],
+        capture_output=True,
+        check=True,
+        timeout=10,
+    ).stdout
+    cards: list[GraphicsCard] = []
+    for entry in plistlib.loads(answer) if answer.strip() else []:
+        driver = f"{entry.get('IOClass', '')} {entry.get('CFBundleIdentifier', '')}".lower()
+        vendor = next(
+            (name for name, part in _MAC_DRIVERS.items() if part in driver),
+            None,
+        )
+        measured = entry.get("PerformanceStatistics") or {}
+        free, used = measured.get("vramFreeBytes"), measured.get("vramUsedBytes")
+        known = all(
+            isinstance(value, int) and 0 <= value <= MAX_BYTES // 2 for value in (free, used)
+        )
+        number = sum(card.vendor == vendor for card in cards)
+        cards.append(
+            GraphicsCard(
+                id=f"mac-{vendor or 'gpu'}-{number}",
+                vendor=vendor,
+                total_bytes=free + used if known else None,
+                free_bytes=free if known else None,
+                shared_memory=vendor == "intel",
+            )
+        )
+    return tuple(cards)
+
+
+_MAC_DRIVERS = {"amd": "amd", "intel": "intel", "nvidia": "nv"}
+
+#: NVIDIA comes first. The other readers leave its cards out when it answers.
+DEFAULT_CARD_READERS: tuple[CardReader, ...] = (
+    read_nvidia_cards,
+    read_apple_cards,
+    read_linux_cards,
+    read_windows_cards,
+    read_intel_mac_cards,
+)
+
+
+__all__ = [
+    "DEFAULT_CARD_READERS",
+    "NvidiaCards",
+    "read_apple_cards",
+    "read_intel_mac_cards",
+    "read_linux_cards",
+    "read_nvidia_cards",
+    "read_windows_cards",
+]

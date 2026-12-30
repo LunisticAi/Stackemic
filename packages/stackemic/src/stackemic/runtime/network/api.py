@@ -258,11 +258,13 @@ class CapacityAPI:
         memory_bytes: int = 0,
         gpu: int = 0,
         gpu_memory_bytes: int = 0,
+        gpu_vendor: str | None = None,
         card_id: str | None = None,
     ) -> CapacityReservation | CapacityRefusal:
         """Reserve all of this capacity for work that is not a job, or nothing.
 
-        ``gpu_memory_bytes`` is on one card: ``card_id``, or a card that the node chooses. The answer
+        ``gpu_memory_bytes`` is on one card: ``card_id``, or a card that the node chooses.
+        ``gpu_vendor``, for example ``"nvidia"``, limits it to the cards of one vendor. The answer
         is true with a reservation, and false with the reason of a refusal. It never waits.
         """
 
@@ -275,6 +277,7 @@ class CapacityAPI:
                 "memory_bytes": memory_bytes,
                 "gpu": gpu,
                 "gpu_memory_bytes": gpu_memory_bytes,
+                "gpu_vendor": gpu_vendor,
             }
         )
         if card_id is not None and not gpu_memory_bytes:

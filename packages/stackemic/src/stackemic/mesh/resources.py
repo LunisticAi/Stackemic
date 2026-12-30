@@ -51,6 +51,8 @@ def _read(name: str, value: Any) -> Any:
         return _integer(value, MAX_SLOTS)
     if name.endswith("_bytes"):
         return _integer(value, MAX_BYTES)
+    if name == "disk_busy":
+        return _number(value, 1.0)
     return _number(value, MAX_WAITING if name.endswith("_waiting") else MAX_CPUS)
 
 
@@ -58,7 +60,7 @@ def _read(name: str, value: Any) -> Any:
 class GraphicsCard:
     """One graphics card. ``None`` means that the value is not known."""
 
-    id: str  # stable on its node: the UUID of an NVIDIA card
+    id: str  # stable on its node: the UUID of an NVIDIA card, or the PCI address
     name: str | None = None
     vendor: str | None = None
     total_bytes: int | None = None
@@ -80,7 +82,7 @@ class GraphicsCard:
             raise ValueError(f"GraphicsCard.shared_memory is invalid: {self.shared_memory!r}")
 
 
-#: Reads the cards of one vendor: ``()`` when the machine has none. It raises when it cannot tell.
+#: Reads the cards of one source: ``()`` when the machine has none. It raises when it cannot tell.
 CardReader = Callable[[], Iterable[GraphicsCard]]
 
 
@@ -121,7 +123,7 @@ class NodeCapacity:
     #: The part of each card that reservations may use: one value for every card, or a value by
     #: card ID. ``None``, or a card that is not named: the whole card.
     max_gpu_memory_bytes: int | Mapping[str, int] | None = None
-    #: One reader for each vendor. ``None``: the readers of Stackemic (NVIDIA and Apple).
+    #: ``None``: the readers of Stackemic, for the cards of every vendor.
     card_readers: tuple[CardReader, ...] | None = None
     card_interval_seconds: float = 10.0  # how often the cards are read
 
@@ -171,7 +173,10 @@ class ResourceSample:
 
     cpus_used: float | None = None
     memory_free_bytes: int | None = None
+    disk_total_bytes: int | None = None
     disk_free_bytes: int | None = None
+    #: The share of the time since the last reading in which the busiest physical disk had work.
+    disk_busy: float | None = None
     cpu_waiting: float | None = None  # /proc/pressure "some avg10", in percent
     memory_waiting: float | None = None
     on_battery: bool | None = None
@@ -194,7 +199,9 @@ class NodeResources:
     memory_total_bytes: int | None = None
     memory_free_bytes: int | None = None
     gpu_slots_free: int | None = None
+    disk_total_bytes: int | None = None  # of the volume with the key directory, as the free bytes
     disk_free_bytes: int | None = None
+    disk_busy: float | None = None  # 0.0 to 1.0, of the busiest physical disk
     cpu_waiting: float | None = None
     memory_waiting: float | None = None
     on_battery: bool | None = None
@@ -213,14 +220,15 @@ class NodeResources:
         return wire
 
     def fitting_cards(self, demand: JobDemand) -> tuple[GraphicsCard, ...]:
-        """The cards that have room for the graphics memory of ``demand``, each one alone."""
+        """The cards of the wanted vendor that have room for ``demand``, each one alone."""
 
         needed = demand.gpu_memory_bytes
         machine = self.memory_free_bytes
         return tuple(
             card
             for card in self.cards or ()
-            if card.free_bytes is not None
+            if demand.accepts(card)
+            and card.free_bytes is not None
             and card.free_bytes >= needed
             # On a shared card, both amounts come from the memory of the machine.
             and (
@@ -238,6 +246,7 @@ class NodeResources:
         for free, total in (
             ("cpus_free", "cpus_total"),
             ("memory_free_bytes", "memory_total_bytes"),
+            ("disk_free_bytes", "disk_total_bytes"),
         ):
             if read[free] is not None and read[total] is not None:
                 read[free] = min(read[free], read[total])
@@ -252,6 +261,12 @@ class JobDemand:
     memory_bytes: int = 0
     gpu: int = 0
     gpu_memory_bytes: int = 0  # on one card
+    gpu_vendor: str | None = None  # of that card, for example "nvidia"; ``None``: any vendor
+
+    def accepts(self, card: GraphicsCard) -> bool:
+        """Whether ``card`` has the wanted vendor."""
+
+        return self.gpu_vendor is None or (card.vendor or "").lower() == self.gpu_vendor
 
     @classmethod
     def of(cls, requirements: Mapping[str, Any]) -> JobDemand:
@@ -279,7 +294,27 @@ class JobDemand:
             raise ValueError(
                 "requirements.gpu_memory_bytes is the memory of one card, so gpu must be 0 or 1"
             )
-        return cls(cpus=cpus, memory_bytes=memory, gpu=gpu, gpu_memory_bytes=gpu_memory)
+        vendor = requirements.get("gpu_vendor")
+        if vendor is not None:
+            if _text(vendor) is None:
+                raise ValueError('requirements.gpu_vendor must be a vendor, for example "nvidia"')
+            if not gpu_memory:
+                raise ValueError("requirements.gpu_vendor needs requirements.gpu_memory_bytes")
+            vendor = vendor.lower()
+        return cls(
+            cpus=cpus,
+            memory_bytes=memory,
+            gpu=gpu,
+            gpu_memory_bytes=gpu_memory,
+            gpu_vendor=vendor,
+        )
+
+
+def dedicated_first(cards: Iterable[GraphicsCard]) -> tuple[GraphicsCard, ...]:
+    """The cards with their own memory, or all of ``cards`` when none has it."""
+
+    cards = tuple(cards)
+    return tuple(card for card in cards if not card.shared_memory) or cards
 
 
 #: The requirement keys that say how much of a node a job uses.
@@ -307,4 +342,5 @@ __all__ = [
     "NodeCapacity",
     "NodeResources",
     "ResourceSample",
+    "dedicated_first",
 ]

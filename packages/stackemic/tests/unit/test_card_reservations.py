@@ -161,6 +161,42 @@ def test_the_smallest_card_that_fits_gives_the_memory() -> None:
     assert (node.free("small"), node.free("large")) == (1, 8)
 
 
+def test_a_demand_gets_a_card_of_its_vendor() -> None:
+    node = Node(card(8, "amd", vendor="amd"), card(16, "nvidia", vendor="nvidia"))
+
+    assert node.take("any", 2).card_id == "amd"
+    assert node.take("cuda", 2, gpu_vendor="nvidia").card_id == "nvidia"
+    assert node.take("big", 15, gpu_vendor="nvidia") == CapacityRefusal(
+        "not enough graphics memory", 14 * GIB
+    )
+    assert node.take("arc", 1, gpu_vendor="intel") == CapacityRefusal(
+        "this node has no graphics card of intel"
+    )
+    assert node.take("named", 1, "amd", gpu_vendor="nvidia").reason == (
+        "no graphics card has the ID amd and the vendor nvidia"
+    )
+
+
+def test_a_running_job_never_counts_on_a_card_of_another_vendor() -> None:
+    node = Node(card(16, "amd", vendor="amd"), card(4, "nvidia", vendor="nvidia"))
+    demand = JobDemand(gpu_memory_bytes=8 * GIB, gpu_vendor="nvidia")
+
+    node.ledger.reserve(("job",), demand)
+
+    assert node.ledger.card_of(("job",)) == "nvidia"
+    node.ledger.reserve(("other",), replace(demand, gpu_vendor="intel"))
+    assert node.ledger.card_of(("other",)) is None
+
+
+def test_a_card_with_its_own_memory_comes_before_a_shared_one() -> None:
+    node = Node(card(4, "integrated", shared_memory=True), card(16, "own"))
+
+    assert node.take("A", 3).card_id == "own"
+    assert node.take("B", 3, "integrated").card_id == "integrated"
+    node.take("C", 13)
+    assert node.take("D", 1).card_id == "integrated"
+
+
 def test_a_named_card_is_used_or_the_demand_is_refused() -> None:
     node = Node(card(16, "large"), card(9, "small"))
 
@@ -484,6 +520,25 @@ def test_a_machine_without_the_nvidia_driver_has_no_card(
     monkeypatch: pytest.MonkeyPatch, library: Any
 ) -> None:
     assert nvidia(monkeypatch, library)() == ()
+
+
+def test_the_nvidia_reader_remembers_whether_it_lists_the_cards(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    library = FakeNvml([("GPU-1", "RTX", 16, 9)])
+    reader = nvidia(monkeypatch, library)
+    assert not reader.has_cards
+    reader()
+    assert reader.has_cards
+
+    library.memory_code = 15
+    with pytest.raises(RuntimeError):
+        reader()
+    assert reader.has_cards  # the node keeps the last cards of this reader
+
+    library.cards = []
+    reader()
+    assert not reader.has_cards
 
 
 def test_an_nvidia_error_raises_and_the_next_read_opens_the_library_again(

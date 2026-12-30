@@ -23,6 +23,7 @@ FULL = NodeResources(
     memory_total_bytes=1024,
     memory_free_bytes=512,
     gpu_slots_free=1,
+    disk_total_bytes=4096,
     disk_free_bytes=2048,
     cpu_waiting=3.0,
     memory_waiting=0.0,
@@ -77,10 +78,52 @@ def test_a_bad_value_becomes_unknown_for_that_field_only(field: str, value: Any)
 
 def test_a_free_value_above_its_total_becomes_the_total() -> None:
     read = NodeResources.from_wire(
-        {"cpus_total": 4, "cpus_free": 9, "memory_total_bytes": 10, "memory_free_bytes": 99}
+        {
+            "cpus_total": 4,
+            "cpus_free": 9,
+            "memory_total_bytes": 10,
+            "memory_free_bytes": 99,
+            "disk_total_bytes": 20,
+            "disk_free_bytes": 99,
+        }
     )
 
-    assert (read.cpus_free, read.memory_free_bytes) == (4.0, 10)
+    assert (read.cpus_free, read.memory_free_bytes, read.disk_free_bytes) == (4.0, 10, 20)
+
+
+def test_a_node_that_does_not_send_its_disk_size_has_an_unknown_one() -> None:
+    read = NodeResources.from_wire({"disk_free_bytes": 5})
+
+    assert (read.disk_total_bytes, read.disk_free_bytes) == (None, 5)
+
+
+def test_a_demand_can_name_the_vendor_of_its_card() -> None:
+    demand = JobDemand.of({"gpu_memory_bytes": 4, "gpu_vendor": "NVIDIA"})
+    node = NodeResources(
+        cards=(
+            GraphicsCard("a", vendor="amd", free_bytes=9),
+            GraphicsCard("n", vendor="nvidia", free_bytes=9),
+            GraphicsCard("u", free_bytes=9),
+        )
+    )
+
+    assert demand.gpu_vendor == "nvidia"
+    assert [card.id for card in node.fitting_cards(demand)] == ["n"]
+    assert len(node.fitting_cards(JobDemand(gpu_memory_bytes=4))) == 3
+
+
+@pytest.mark.parametrize(
+    "requirements",
+    [
+        {"gpu_vendor": "nvidia"},
+        {"gpu_memory_bytes": 4, "gpu_vendor": ""},
+        {"gpu_memory_bytes": 4, "gpu_vendor": 3},
+        {"gpu_memory_bytes": 4, "gpu_vendor": "x" * 65},
+    ],
+)
+def test_a_vendor_needs_a_name_and_graphics_memory(requirements: Any) -> None:
+    with pytest.raises(ValueError, match="gpu_vendor"):
+        validate_requirements(requirements)
 
 
 @pytest.mark.parametrize(

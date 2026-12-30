@@ -10,7 +10,7 @@ from typing import Callable, Iterable
 
 from .admission import JobOffer
 from .config import NodeView
-from .resources import JobDemand, NodeResources
+from .resources import JobDemand, NodeResources, dedicated_first
 
 logger = logging.getLogger("stackemic.network.routing")
 
@@ -73,7 +73,7 @@ def most_room(offer: JobOffer, node: NodeView) -> float | None:
     if demand is not None and demand.gpu_memory_bytes:
         cards = [
             (card.free_bytes or 0) / card.total_bytes
-            for card in resources.fitting_cards(demand)
+            for card in dedicated_first(resources.fitting_cards(demand))
             if card.total_bytes
         ]
         shares.append(max(cards, default=0.0))
@@ -137,6 +137,8 @@ def _missing(offer: JobOffer, node: NodeView, application: str) -> str | None:
         return "has not enough memory"
     if demand.gpu and (resources.gpu_slots_free or 0) < demand.gpu:
         return "has no free GPU slot"
+    if demand.gpu_vendor and resources.cards and not any(map(demand.accepts, resources.cards)):
+        return f"has no graphics card of {demand.gpu_vendor}"
     if demand.gpu_memory_bytes and not resources.fitting_cards(demand):
         return "has not enough graphics memory"
     return None

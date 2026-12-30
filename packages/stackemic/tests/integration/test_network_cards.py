@@ -10,6 +10,7 @@ import sys
 import textwrap
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, AsyncIterator
@@ -200,6 +201,22 @@ async def test_a_job_goes_only_to_the_node_with_one_card_that_fits(tmp_path: Pat
             )
 
         assert RAN == [(large.network.node_id, "large")] * 3
+
+
+async def test_a_job_goes_only_to_a_node_with_a_card_of_its_vendor(tmp_path: Path) -> None:
+    def cards_of(vendor: str) -> dict[str, Any]:
+        return {"capacity": capacity(replace(card(8, vendor), vendor=vendor))}
+
+    origin, (amd, nvidia) = cluster(tmp_path, cards_of("amd"), cards_of("nvidia"))
+    async with running(origin, amd, nvidia):
+        await know_each_other(origin, amd, nvidia)
+        needs = {"gpu_memory_bytes": 2 * GIB, "gpu_vendor": "nvidia"}
+
+        ranked = {p.node_id: p for p in origin.network.api.rank(CardProbe.run, requirements=needs)}
+
+        assert ranked[amd.network.node_id].reason == "has no graphics card of nvidia"
+        assert ranked[amd.network.node_id].score is None
+        assert ranked[nvidia.network.node_id].score is not None
 
 
 async def test_explain_and_rank_tell_that_no_card_fits(tmp_path: Path) -> None:

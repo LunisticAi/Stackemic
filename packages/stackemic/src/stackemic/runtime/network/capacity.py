@@ -23,9 +23,11 @@ from stackemic.mesh.resources import (
     NodeCapacity,
     NodeResources,
     ResourceSample,
+    dedicated_first,
 )
 
 from .cards import DEFAULT_CARD_READERS
+from .disks import DiskActivity
 
 if TYPE_CHECKING:
     from .runtime import NetworkRuntime
@@ -50,8 +52,16 @@ def _waiting(resource: str) -> float | None:
         return None
 
 
-def read_machine(previous: list[tuple[float, float]], path: str | Path) -> ResourceSample:
-    """Measure this machine. ``previous`` keeps the CPU times of the last call; start with ``[]``."""
+def read_machine(
+    previous: list[tuple[float, float]],
+    path: str | Path,
+    *,
+    disk: Callable[[], float | None] | None = None,
+) -> ResourceSample:
+    """Measure this machine. ``previous`` keeps the CPU times of the last call; start with ``[]``.
+
+    ``disk`` is one ``DiskActivity`` for all calls; without it, ``disk_busy`` is not known.
+    """
 
     import psutil  # only a node with a capacity needs it: the core runs without it
 
@@ -76,10 +86,13 @@ def read_machine(previous: list[tuple[float, float]], path: str | Path) -> Resou
         elif battery.power_plugged is not None:
             on_battery = not battery.power_plugged
 
+    disk_space = psutil.disk_usage(os.fspath(path))
     return ResourceSample(
         cpus_used=used,
         memory_free_bytes=psutil.virtual_memory().available,
-        disk_free_bytes=psutil.disk_usage(os.fspath(path)).free,
+        disk_total_bytes=disk_space.total,
+        disk_free_bytes=disk_space.free,
+        disk_busy=None if disk is None else disk(),
         cpu_waiting=_waiting("cpu"),
         memory_waiting=_waiting("memory"),
         on_battery=on_battery,
@@ -276,7 +289,10 @@ class CapacityLedger:
     def _fitting(
         self, items: list[_Reservation], demand: JobDemand, card_id: str | None = None
     ) -> GraphicsCard | None:
-        """The card with the least free memory that fits, so that large room stays in one piece."""
+        """The card with the least free memory that fits, so that large room stays in one piece.
+
+        A card that uses the memory of the machine comes after every other card.
+        """
 
         view = NodeResources(
             memory_free_bytes=self._free_memory(items), cards=self._free_cards(items)
@@ -284,7 +300,7 @@ class CapacityLedger:
         fitting = [
             card for card in view.fitting_cards(demand) if card_id is None or card.id == card_id
         ]
-        return min(fitting, key=lambda card: card.free_bytes or 0, default=None)
+        return min(dedicated_first(fitting), key=lambda card: card.free_bytes or 0, default=None)
 
     def _refusal(
         self, items: list[_Reservation], demand: JobDemand, card_id: str | None
@@ -296,6 +312,7 @@ class CapacityLedger:
         # A node without a reservation that is mostly idle takes any CPU demand.
         idle = not items and (used is None or used <= self._measured_cpus / 2)
         cards = self._free_cards(items)
+        wanted = [card for card in cards or () if demand.accepts(card)]
         reason = None
         if demand.cpus > self._free_cpus(reserved) and not idle:
             reason = "not enough CPU"
@@ -311,13 +328,17 @@ class CapacityLedger:
                 reason = "the graphics cards are not known"
             elif not cards:
                 reason = "this node has no graphics card"
-            elif card_id is not None and all(item.id != card_id for item in cards):
+            elif not wanted:
+                reason = f"this node has no graphics card of {demand.gpu_vendor}"
+            elif card_id is not None and all(item.id != card_id for item in wanted):
                 reason = f"no graphics card has the ID {card_id}"
+                if demand.gpu_vendor is not None:
+                    reason += f" and the vendor {demand.gpu_vendor}"
             else:
                 reason = "not enough graphics memory"
         if reason is None:
             return None
-        free = [card.free_bytes for card in cards or () if card.free_bytes is not None]
+        free = [card.free_bytes for card in wanted if card.free_bytes is not None]
         return CapacityRefusal(reason, max(free, default=None))
 
     def take(
@@ -363,7 +384,9 @@ class CapacityLedger:
             elif demand.gpu_memory_bytes:
                 items = self._others(key)
                 card = self._fitting(items, demand) or max(
-                    self._free_cards(items) or (),
+                    dedicated_first(
+                        card for card in self._free_cards(items) or () if demand.accepts(card)
+                    ),
                     key=lambda card: card.free_bytes or 0,
                     default=None,
                 )
@@ -470,7 +493,9 @@ class CapacityLedger:
                 memory_total_bytes=self._memory,
                 memory_free_bytes=self._free_memory(items),
                 gpu_slots_free=max(0, self.capacity.gpu_slots - reserved.gpu),
+                disk_total_bytes=sample.disk_total_bytes,
                 disk_free_bytes=sample.disk_free_bytes,
+                disk_busy=sample.disk_busy,
                 cpu_waiting=sample.cpu_waiting,
                 memory_waiting=sample.memory_waiting,
                 on_battery=sample.on_battery,
@@ -487,6 +512,7 @@ class CapacityLedger:
             "cpus_free": 0.05 * self._cpus,
             "memory_free_bytes": 0.05 * self._memory,
             "disk_free_bytes": _GIB,
+            "disk_busy": 0.05,
             "cpu_waiting": 5.0,
             "memory_waiting": 5.0,
         }
@@ -524,9 +550,10 @@ class CapacityMonitor:
         self._loop: asyncio.AbstractEventLoop | None = None
         self._wake = asyncio.Event()
         previous: list[tuple[float, float]] = []
+        disk = DiskActivity()
         self._sample: Callable[[], ResourceSample] = (
             ledger is not None and ledger.capacity.sample
-        ) or (lambda: read_machine(previous, runtime.key_dir))
+        ) or (lambda: read_machine(previous, runtime.key_dir, disk=disk))
         # What failed at its last call: one message is enough until it works again.
         self._failed: set[str] = set()
         self._published: NodeResources | None = None
