@@ -117,7 +117,8 @@ network, use `"wal"` with an explicit
 | Call | What it does |
 | --- | --- |
 | `add`, `add_all`, `delete` | Stage a change |
-| `get(User, 1)`, `query(User)`, `execute(statement)` | Read |
+| `get(User, 1)`, `query(User)` | Read |
+| `execute(statement)`, `scalars(statement)` | Run a SQLAlchemy statement or [your own SQL](#write-your-own-sql) |
 | `get()` | The current SQLAlchemy session, or `None` |
 | `flush()` | Send staged changes to SQLite without committing |
 | `commit()` | Commit in the root endpoint; only flush in a nested call |
@@ -133,6 +134,68 @@ savepoint, or a running `aget`. Released objects load again on the next read.
 
 In app code, do not build a session or call `Session.use(...)`,
 `Session.bind(...)`, or `metadata.create_all(...)`.
+
+## Write your own SQL
+
+`Session.execute(...)` takes any SQLAlchemy statement, also SQL text. It runs in the transaction of
+the request, so an error rolls it back with the rest. To see it, add this to `app.py`:
+
+```python title="app.py (add to User, and import select and text from sqlalchemy)"
+    @GET("/initials")
+    def initials(self, at_least: int = 1):
+        rows = Session.execute(
+            text("""
+                SELECT substr(name, 1, 1) AS letter, count(*) AS total
+                FROM users GROUP BY letter HAVING total >= :at_least ORDER BY letter
+            """),
+            {"at_least": at_least},  # values go here, never in the text
+        )
+        return [dict(row) for row in rows.mappings()]
+
+    @GET("/shortest-first")
+    def shortest_first(self):
+        by_length = text("SELECT * FROM users ORDER BY length(name), name")
+        users = Session.scalars(select(User).from_statement(by_length))
+        return [user.name for user in users]  # User objects
+```
+
+```python title="run_sql.py"
+from stackemic.tooling.testing.helpers import LifespanTestClient
+
+from app import app
+
+with LifespanTestClient(app) as client:
+    for name in ("Grace", "Ada", "Alan"):
+        client.post("/api/users", json={"name": name})
+    print(client.get("/api/users/initials").json())
+    print(client.get("/api/users/initials", params={"at_least": 2}).json())
+    print(client.get("/api/users/shortest-first").json())
+```
+
+Delete `app.db`, then run `uv run python run_sql.py`:
+
+```text
+[{'letter': 'A', 'total': 2}, {'letter': 'G', 'total': 1}]
+[{'letter': 'A', 'total': 2}]
+['Ada', 'Alan', 'Grace']
+```
+
+SQL text goes around the model, so some things are yours to do:
+
+<Card prose fullWidth padding="sm">
+
+| Your SQL | What happens |
+| --- | --- |
+| Contains a caller value | Pass it as a parameter, such as `:at_least`. A value inside the text allows SQL injection |
+| Inserts a row | Python defaults do not run. Set every required column, also `created_at` and `updated_at` |
+| Changes a model with a vector index | The index does not see it. Repair it: <templates.user.06-capabilities.04-vectors /> |
+| Writes a table that the node network replicates | `ReplicationWriteForbidden`. Reads work |
+| Runs in a tenant context | `PermissionError`, also for text inside a model query. Only column names pass, such as `order_by(text("name desc"))` |
+
+</Card>
+
+The tenant rule exists because Stackemic cannot add the tenant filter to text. All tenant errors are in
+<templates.user.04-basics.07-endpoint-context />.
 
 ## Know what a request commits
 

@@ -341,11 +341,13 @@ For signed-in requests, the `Auth` plugin opens the scope from its `tenant_claim
 
 | `PermissionError` text | Do this |
 | --- | --- |
-| `raw SQL is forbidden in a trusted tenant context` | Use an ORM query |
+| `raw SQL is forbidden in a trusted tenant context` | Use an ORM query without SQL text. Text inside a model query is refused too, unless it only names columns |
 | `Direct SQLAlchemy connection access is forbidden in tenant context` | Use an ORM query |
 | `tenant-scoped bulk UPDATE is forbidden; update scoped ORM rows` | Change queried rows |
 | `tenant-scoped bulk_save_objects is forbidden; use Session.add_all()` (also `bulk_update_mappings`) | Use ORM rows |
+| `tenant-scoped INSERT statement is forbidden; use Session.add_all()` | Add model objects |
 | `tenant-scoped subquery must query an ORM entity, not a bare table or EXISTS` | Query the model |
+| `tenant-scoped query must read an ORM entity, not a bare table` | Join the model or `aliased(Model)`, not `Model.__table__` |
 | `Client tenant override is forbidden for tenant_id` | Do not set the column |
 | `Cross-tenant delete is forbidden for tenant_id` | Delete only your rows |
 | `jobs.enqueue() is refused inside a trusted tenant scope: ...` | A job has no tenant: do not enqueue here |
