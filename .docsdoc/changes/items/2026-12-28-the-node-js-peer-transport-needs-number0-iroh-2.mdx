@@ -1,0 +1,23 @@
+---
+title: "The Node.js peer transport needs @number0/iroh 2"
+category: changed
+audience: user
+breaking: true
+breaking_reason: "irohNodeTransport does not work with @number0/iroh 1.x: version 2 takes byte arrays in another form."
+migration: "Install @number0/iroh 2.0.0 next to @stackemic/typescript."
+version: "unreleased"
+date: 2026-12-28
+run: "e7496316"
+group: "g2"
+templates: []
+sources:
+  - "packages/apps/devtools/package-lock.json"
+  - "packages/clients/typescript/package-lock.json"
+  - "packages/clients/typescript/src/peer-node.ts"
+  - "packages/clients/typescript/tests/peer/bridge-contract.test.ts"
+  - "packages/clients/typescript/tests/peer/iroh-node.test.ts"
+  - "packages/clients/typescript/tests/peer/node-bridge.ts"
+commits:
+  - "eb283f35"
+---
+irohNodeTransport now works with @number0/iroh 2.0.0. A native mobile host must also use iroh-ffi 2.0.0 or later, because version 1.2.0 stalls on networks that refuse segmented UDP sends.

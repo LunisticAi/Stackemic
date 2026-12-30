@@ -20,7 +20,7 @@
 uv add 'stackemic[starlette]' 'stackemic-core[network]' stackemic-iroh
 ```
 
-`stackemic-core[network]` adds keys and certificates, and `stackemic-iroh` adds this transport. The `iroh` 1.x wheels exist for macOS arm64, Linux x86_64 and aarch64, and Windows amd64.
+`stackemic-core[network]` adds keys and certificates, and `stackemic-iroh` adds this transport. The `iroh` 2.x wheels exist for macOS arm64, Linux x86_64 and aarch64 (glibc and musl), and Windows amd64.
 
 ## Configure
 

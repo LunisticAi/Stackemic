@@ -110,7 +110,7 @@ Name the permissions in one place. A decorator with permissions in both `auth=` 
 
 ## Identify the caller
 
-`auth_policy(spec, request, config)` runs for each route that has auth enabled. It may be `async def`.
+`auth_policy(spec, request, config)` runs for each route that has auth enabled. It may be `async def`. On an MCP server with `access="required"`, it can also run for each HTTP request of the session: see [FastMCP](../08-adapters/03-fastmcp.md).
 Set `request.state.user`, or raise to refuse.
 
 > **Without the `Auth` plugin, your callback must raise when there is no caller.** If it returns and sets

@@ -1,0 +1,29 @@
+---
+title: "Nodes publish the size of their disk"
+category: added
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-30
+run: "059729fd"
+group: "g2"
+templates:
+  - "user/06-capabilities/15-node-network"
+sources:
+  - "packages/stackemic/src/stackemic/mesh/resources.py"
+  - "packages/stackemic/src/stackemic/mesh/routing.py"
+  - "packages/stackemic/src/stackemic/runtime/jobs/runtime.py"
+  - "packages/stackemic/src/stackemic/runtime/network/api.py"
+  - "packages/stackemic/src/stackemic/runtime/network/capacity.py"
+  - "packages/stackemic/src/stackemic/runtime/network/cards.py"
+  - "packages/stackemic/src/stackemic/runtime/network/cards_linux.py"
+  - "packages/stackemic/src/stackemic/runtime/network/cards_windows.py"
+  - "packages/stackemic/tests/integration/test_network_cards.py"
+  - "packages/stackemic/tests/unit/test_card_reservations.py"
+  - "packages/stackemic/tests/unit/test_network_card_readers.py"
+  - "packages/stackemic/tests/unit/test_node_capacity.py"
+  - "packages/stackemic/tests/unit/test_node_resources.py"
+commits:
+  - "c893683a"
+---
+`NodeView.resources.disk_total_bytes` gives the size of the volume with the key directory, beside `disk_free_bytes`, so an application can show how full it is. It is `None` for a node that does not send it.

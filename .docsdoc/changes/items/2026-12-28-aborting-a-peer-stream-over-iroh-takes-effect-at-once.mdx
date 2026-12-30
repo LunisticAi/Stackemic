@@ -1,0 +1,20 @@
+---
+title: "Aborting a peer stream over iroh takes effect at once"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "f7ce5ab8"
+group: "g1"
+templates: []
+sources:
+  - "packages/adapters/iroh/src/transport.py"
+  - "packages/adapters/iroh/tests/test_iroh_transport.py"
+  - "packages/stackemic/src/stackemic/mesh/local.py"
+  - "packages/stackemic/src/stackemic/mesh/transport.py"
+  - "packages/stackemic/tests/unit/test_network_local_transport.py"
+commits:
+  - "eb283f35"
+---
+When a node aborts a peer stream, the other node now learns it at once, also while a read or a send of that stream waits. The waiting call raises PeerStreamClosed with the close code. Before, the abort waited until the pending read or send ended.

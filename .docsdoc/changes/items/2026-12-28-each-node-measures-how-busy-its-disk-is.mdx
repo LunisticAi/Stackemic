@@ -1,0 +1,15 @@
+---
+title: "Each node measures how busy its disk is"
+category: added
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "changelog"
+group: "g1"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic"
+commits: []
+---
+`NodeView.resources.disk_busy` is the share, from 0.0 to 1.0, of the time in which the busiest physical disk had work. Linux measures it, macOS gives an upper limit, and Windows gives `None`. `from stackemic.runtime.network import DiskActivity` reads the same value without a network.

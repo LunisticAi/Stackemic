@@ -171,7 +171,7 @@ The `runtime_id` and `previous_*` fields are set only inside an installed applic
 
 
 
-In a merged child application (`apps_modes={"child": "merge"}`), hooks run in the root lifespan with the root's events: child start hooks before the root's, child stop hooks after. A preserved child runs its hooks in its own lifespan, on its own database, with the root's reasons and its own `app_name`.
+In a merged child application (`apps=[child]`), hooks run in the root lifespan with the root's events: child start hooks before the root's, child stop hooks after. A preserved child runs its hooks in its own lifespan, on its own database, with the root's reasons and its own `app_name`.
 
 ## Choose the runtime mode
 

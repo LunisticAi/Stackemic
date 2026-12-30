@@ -574,15 +574,16 @@ Three more fields are for [graphics cards](#graphics-cards).
 | `memory_total_bytes`, `memory_free_bytes` | The same for memory |
 | `gpu_slots_free` | `gpu_slots` less the reserved slots |
 | `cards` | The graphics cards, at most 16. `()` is no card, and `None` is not known |
-| `disk_free_bytes` | Free space at the key directory |
+| `disk_total_bytes`, `disk_free_bytes` | Size and free space of the volume with the key directory. The machine can have other volumes |
+| `disk_busy` | The share, from 0.0 to 1.0, of the time since the last reading in which the busiest physical disk had work. On macOS it is an upper limit, because it adds the time of operations that run at the same time. `None` at the first reading |
 | `cpu_waiting`, `memory_waiting` | Linux pressure, `some avg10`, in percent |
 | `on_battery`, `metered` | State of the power and of the connection |
 | `calm` | True when no local job runs, the CPU load stayed at most `calm_load` (a share of the measured CPUs) for `calm_seconds`, and the node is not on battery or metered |
 
 
 
-Measured values move in steps of 5 % of the total for CPU, memory, and each card, 1 GiB for the disk, and 5 points
-for pressure. So a steady load makes no new member record.
+Measured values move in steps of 5 % of the total for CPU, memory, and each card, 1 GiB for the free disk space,
+0.05 for `disk_busy`, and 5 points for pressure. So a steady load makes no new member record.
 
 ### A strategy in `network.py`
 
@@ -671,20 +672,41 @@ it when the block ends or when the process of the command stops.
 
 ### Graphics cards
 
-Stackemic reads NVIDIA cards through the library of the driver, and the graphics part of Apple silicon. It
-needs no other package. Each `GraphicsCard` in `NodeView.resources.cards` has these fields:
+Stackemic lists the graphics cards of every vendor, also those that are a part of the processor. It needs no
+other package:
+
+
+
+| System | Cards | Source of the memory |
+| --- | --- | --- |
+| Linux, Windows | NVIDIA | The library of the driver |
+| Linux | AMD | The files of the driver `amdgpu` |
+| Linux | Intel | The driver `xe` or `i915`. The process needs access to `/dev/dri/renderD*`, usually with the group `render`. Some kernels hide the used memory without the right `CAP_PERFMON` |
+| Windows | AMD, Intel, and others | DXGI and the performance counters of Windows |
+| macOS | Apple silicon | The memory of the machine |
+| macOS on an Intel processor | AMD, Intel | The values of the graphics driver, which Apple does not document |
+
+
+
+The readers for Intel cards and for Macs with an Intel processor are tested only with simulated cards.
+
+A card whose memory cannot be read stays in the list, with `total_bytes` and `free_bytes` as `None`. It gives
+no graphics memory, unless you set `max_gpu_memory_bytes` for it. Each `GraphicsCard` in `NodeView.resources.cards` has these fields:
 
 
 
 | Field | Meaning |
 | --- | --- |
-| `id` | A stable ID on its node: the UUID of an NVIDIA card |
-| `name`, `vendor` | For example `NVIDIA GeForce RTX 5060 Ti` and `nvidia` |
+| `id` | A stable ID on its node: the UUID of an NVIDIA card, or the PCI address of another card, for example `pci-0000:0d:00.0` |
+| `name`, `vendor` | For example `NVIDIA GeForce RTX 5060 Ti` and `nvidia`. The vendor is `nvidia`, `amd`, `intel`, `apple`, or `None` for another one |
 | `total_bytes` | The memory that reservations may use |
 | `free_bytes` | What the reservations and the measured use leave of it |
-| `shared_memory` | True when the card uses the memory of the machine. Then never add `free_bytes` to `memory_free_bytes`: they are the same bytes |
+| `shared_memory` | True when the card uses the memory of the machine. Then never add `free_bytes` to `memory_free_bytes`: they are the same bytes. `None` is not known |
 
 
+
+A card in the processor can have two parts of memory: one that the firmware sets apart for it, and one that it
+shares with the machine. Stackemic reports the larger part, and `shared_memory` tells which one it is.
 
 `NodeCapacity` has three fields for the cards:
 
@@ -693,14 +715,13 @@ needs no other package. Each `GraphicsCard` in `NodeView.resources.cards` has th
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `max_gpu_memory_bytes` | `None`: the whole card | The part of each card that reservations may use: one value, or a value by card ID |
-| `card_readers` | `None`: NVIDIA and Apple | Your own readers, one for each vendor. A reader is a function that returns `GraphicsCard` values |
+| `card_readers` | `None`: the readers of Stackemic | Your own readers in their place. A reader is a function that returns `GraphicsCard` values |
 | `card_interval_seconds` | `10.0` | How often the cards are read |
 
 
 
-A reader returns `()` when the machine has no card of its vendor, and raises when it cannot tell. After an
-error, the node keeps the last cards of that reader, and Stackemic logs the first failure. Without your own
-reader, a machine that has only a card of another vendor publishes no card.
+A reader returns `()` when the machine has no such card, and raises when it cannot tell. After an error, the
+node keeps the last cards of that reader, and Stackemic logs the first failure.
 
 On Apple silicon, the card can use the whole memory by default. macOS can give less to one process, so set
 `max_gpu_memory_bytes` when your programs reach that limit.
@@ -765,12 +786,30 @@ print(await api.astack(Model).load(name="other"))   # {'card': 'GPU-b9707215-de0
 
 
 
-- `try_reserve` takes `cpus`, `memory_bytes`, `gpu`, `gpu_memory_bytes`, and `card_id`. Without `card_id`, the
-  node chooses the card with the least free memory that fits, so that large room stays in one piece.
+- `try_reserve` takes `cpus`, `memory_bytes`, `gpu`, `gpu_memory_bytes`, `gpu_vendor`, and `card_id`.
+- Without `card_id`, the node chooses the card, as the diagram below shows.
 - `gpu_memory_bytes` needs no GPU slot. It cannot go together with more than one slot.
 - A reservation is a count. It does not stop a process that uses more than it reserved.
 - A reservation from a worker process or a CLI command ends when that process ends, also when a server that it
   started still runs. Reserve for a long-lived server from the main process.
+
+Name the vendor when your code runs only on its cards. A model that needs CUDA cannot use an AMD card:
+
+```python
+held = self.network.capacity.try_reserve(gpu_memory_bytes=8 * GIB, gpu_vendor="nvidia")
+print(held.card_id if held else held.reason)   # GPU-b9707215-de05-01cd-b12c-2f32c5455d86
+```
+
+```mermaid
+flowchart LR
+    A["All cards"] --> B["Cards of gpu_vendor, if given"]
+    B --> C["Cards with enough free memory"]
+    C --> D{"A card with its own memory?"}
+    D -->|yes| E["The one with the least free memory"]
+    D -->|no| F["A card that uses the memory of the machine"]
+```
+
+The least free memory that fits leaves the large room in one piece.
 
 A model needs some seconds to load. Its memory is reserved, but the card does not show it as used
 yet. So the node counts it as pending:

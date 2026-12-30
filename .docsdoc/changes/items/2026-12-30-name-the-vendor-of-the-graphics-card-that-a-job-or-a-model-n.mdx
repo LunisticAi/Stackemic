@@ -1,0 +1,32 @@
+---
+title: "Name the vendor of the graphics card that a job or a model needs"
+category: added
+audience: user
+breaking: true
+breaking_reason: "A node now also offers AMD and Intel cards, so a demand for graphics memory without a vendor can get a card that cannot run CUDA."
+migration: "Add gpu_vendor=\"nvidia\" beside gpu_memory_bytes for work that needs CUDA."
+version: "unreleased"
+date: 2026-12-30
+run: "059729fd"
+group: "g2"
+templates:
+  - "user/06-capabilities/15-node-network"
+  - "user/06-capabilities/05-durable-jobs"
+sources:
+  - "packages/stackemic/src/stackemic/mesh/resources.py"
+  - "packages/stackemic/src/stackemic/mesh/routing.py"
+  - "packages/stackemic/src/stackemic/runtime/jobs/runtime.py"
+  - "packages/stackemic/src/stackemic/runtime/network/api.py"
+  - "packages/stackemic/src/stackemic/runtime/network/capacity.py"
+  - "packages/stackemic/src/stackemic/runtime/network/cards.py"
+  - "packages/stackemic/src/stackemic/runtime/network/cards_linux.py"
+  - "packages/stackemic/src/stackemic/runtime/network/cards_windows.py"
+  - "packages/stackemic/tests/integration/test_network_cards.py"
+  - "packages/stackemic/tests/unit/test_card_reservations.py"
+  - "packages/stackemic/tests/unit/test_network_card_readers.py"
+  - "packages/stackemic/tests/unit/test_node_capacity.py"
+  - "packages/stackemic/tests/unit/test_node_resources.py"
+commits:
+  - "c893683a"
+---
+`gpu_vendor` in the requirements of a job and in `capacity.try_reserve` limits `gpu_memory_bytes` to the cards of one vendor, for example `nvidia` for code that needs CUDA. Without it, any card with enough memory can be chosen, and a card with its own memory comes before one that uses the memory of the machine.

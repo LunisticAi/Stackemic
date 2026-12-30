@@ -1,0 +1,30 @@
+---
+title: "Every node lists the graphics cards of every vendor"
+category: added
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-30
+run: "059729fd"
+group: "g2"
+templates:
+  - "user/06-capabilities/15-node-network"
+  - "notes/node-network-agent-notes"
+sources:
+  - "packages/stackemic/src/stackemic/mesh/resources.py"
+  - "packages/stackemic/src/stackemic/mesh/routing.py"
+  - "packages/stackemic/src/stackemic/runtime/jobs/runtime.py"
+  - "packages/stackemic/src/stackemic/runtime/network/api.py"
+  - "packages/stackemic/src/stackemic/runtime/network/capacity.py"
+  - "packages/stackemic/src/stackemic/runtime/network/cards.py"
+  - "packages/stackemic/src/stackemic/runtime/network/cards_linux.py"
+  - "packages/stackemic/src/stackemic/runtime/network/cards_windows.py"
+  - "packages/stackemic/tests/integration/test_network_cards.py"
+  - "packages/stackemic/tests/unit/test_card_reservations.py"
+  - "packages/stackemic/tests/unit/test_network_card_readers.py"
+  - "packages/stackemic/tests/unit/test_node_capacity.py"
+  - "packages/stackemic/tests/unit/test_node_resources.py"
+commits:
+  - "c893683a"
+---
+`NodeView.resources.cards` shows AMD and Intel cards on Linux and Windows, cards that are a part of the processor, and the cards of Macs with an Intel processor, beside NVIDIA and Apple silicon. A card whose memory cannot be read stays in the list with unknown memory and gives no graphics memory by default. The readers for Intel cards and Intel Macs are tested only with simulated cards.

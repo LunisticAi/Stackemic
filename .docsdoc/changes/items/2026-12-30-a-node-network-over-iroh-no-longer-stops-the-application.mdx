@@ -1,0 +1,18 @@
+---
+title: "A node network over iroh no longer stops the application"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-30
+run: "70e96ba4"
+group: "g1"
+templates: []
+sources:
+  - "packages/adapters/iroh/src/_release.py"
+  - "packages/adapters/iroh/src/transport.py"
+  - "packages/adapters/iroh/tests/test_iroh_release.py"
+commits:
+  - "2aca3138"
+---
+When the garbage collector dropped an old stream on a thread of iroh, the whole process could stop and answer no request until a restart. The adapter now frees native iroh objects on a thread of its own.

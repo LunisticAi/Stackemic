@@ -119,6 +119,15 @@ The cache root is `STACKEMIC_CACHE_DIR`, else the user cache folder `stackemic`
 
 </Card>
 
+Each entry of `models` has the key `<module>:<class name>`. `App(child, prefix="Billing")` does not change that identity, only the public name:
+
+```json
+"billing.models:Invoice": { "module": "billing.models", "name": "Invoice", "public_name": "BillingInvoice" }
+```
+
+`public_name` is present only when a prefix changes the name. Client exports use it: `BillingInvoiceStack`.
+`sync` checks the artifact first. If a client would refuse it, `sync` fails and writes nothing over the last artifact.
+
 `api.sync()` returns `project_key`, `project_root`, `cache_dir`,
 `artifacts` and `clients`. It raises `RuntimeError` when `STACKEMIC_RUNTIME_CACHE_DISABLE=1`.
 
@@ -411,6 +420,7 @@ Each `applications` entry has `mode`, `mount_path`, `project_key` and `source_pr
 ```text
  root artifact
  ├── stacks              "merge": the child adds its stacks here
+ │                       with routes below /apps/<name>, or App(..., path=...)
  └── applications
      └── billing         "preserve", mounted at /apps/billing
          └── artifacts   apps.billing.InvoiceStack

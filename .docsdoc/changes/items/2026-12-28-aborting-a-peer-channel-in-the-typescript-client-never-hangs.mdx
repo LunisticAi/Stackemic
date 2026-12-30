@@ -1,0 +1,19 @@
+---
+title: "Aborting a peer channel in the TypeScript client never hangs"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "f7ce5ab8"
+group: "g2"
+templates: []
+sources:
+  - "packages/clients/typescript/src/peer/bridge.ts"
+  - "packages/clients/typescript/src/peer/channel.ts"
+  - "packages/clients/typescript/src/peer/session.ts"
+  - "packages/clients/typescript/tests/peer/channel.test.ts"
+commits:
+  - "eb283f35"
+---
+PeerChannel.abort now ends the channel at once, and a receive that waits gives the close message. Before, abort could wait as long as the transport held a pending read. A native host must cancel the pending read before stop, and the pending write before reset.

@@ -1,0 +1,18 @@
+---
+title: "Windows nodes report how busy their disks are"
+category: added
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-30
+run: "059729fd"
+group: "g1"
+templates:
+  - "user/06-capabilities/15-node-network"
+sources:
+  - "packages/stackemic/src/stackemic/runtime/network/disks.py"
+  - "packages/stackemic/tests/unit/test_network_disk_activity.py"
+commits:
+  - "c893683a"
+---
+`NodeView.resources.disk_busy` has a value on Windows: the share of the time in which the busiest physical disk had work. It needs no administrator rights. As on every system, the first reading gives `None`.

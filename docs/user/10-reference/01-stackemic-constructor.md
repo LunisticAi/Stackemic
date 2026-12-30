@@ -224,9 +224,7 @@ See [Security](../09-operate/02-security.md).
 | `stacks` | `None` | Stack classes to register. |
 | `factories` | `None` | Factory classes, expanded at construction. See [Factories and Artefacts](../05-composition/05-factories.md). |
 | `orbits` | `None` | Static composition units. See [Orbits](../05-composition/05-orbits.md). |
-| `apps` | `None` | Complete `Stackemic` applications to compose. See [Application Composition](../05-composition/06-application-composition.md). |
-| `apps_modes` | `None` | Required with `apps`: child name to `"merge"` or `"preserve"`. |
-| `apps_prefixes` | `None` | Merged child name to a prefix such as `"Billing"` for schema names, client exports, and default route, MCP, and CLI names. |
+| `apps` | `None` | Applications to compose: `App(billing, mode=..., path=..., prefix=..., mcp=...)`, or `billing` alone for the defaults. A child is merged and starts at `/apps/<name>` by default. See [Application Composition](../05-composition/06-application-composition.md). |
 | `base_model` | `stackemic.BaseModel` | Base class of every persisted model. See [Models and Fields](../04-basics/01-models-and-fields.md). |
 | `ctx` | `None` | Mapping, or callable that returns one. Endpoints read `self.ctx.<name>`. |
 | `plugins` | `None` | Plugins. One with the name of a default plugin replaces it, such as `SecureHeaders({...})`. |
@@ -324,7 +322,7 @@ A SQLite lock wait that is not shorter than `request_timeout_seconds` warns at c
 | `ValueError: CORS allow_origins must be a non-empty list` | Missing list or `"*"` | List each origin |
 | `TypeError: cors must be False/None or a dict` | Such as `cors=True` | Pass the dictionary |
 | `Seed model key must be a registered persisted model class.` | A `seeds` key is not a `BaseModel` class of a Stack | See "Seed data" |
-| `ValueError: apps_modes must define exactly one mode` | A child has no mode | Name every child in `apps_modes` |
+| `TypeError: apps= expects a list of applications` | One application, or a mapping | Write `apps=[App(...)]` |
 | `ValueError: Durable jobs require a file-backed SQLite database.` | `jobs=` with `:memory:` | Use `SQLite("app.db")` |
 | `AccessError: ... needs permission` | Permission not declared | Declare it in `access=` |
 | `AssertionError: Routed paths must start with '/'` | `prefix="api"` | Write `prefix="/api"` |

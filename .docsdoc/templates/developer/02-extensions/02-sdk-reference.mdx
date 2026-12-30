@@ -125,6 +125,7 @@ Subclass `Adapter`; core accepts no look-alike.
 | `build(ctx)` | Yes | Returns `AdapterBuildResult`. |
 | `prepare_response(result)` | No, returns `None` | On the primary adapter, turns a result into a native response. |
 | `prepare_refresh(ctx, change)` | For refreshable Factories | See [Follow a Factory refresh](#follow-a-factory-refresh). |
+| `server_names(output)`, `serve_merged(output, source, application=, names=)` | For `interface_name = "mcp"` with named servers | See [Serve a merged application](#serve-a-merged-application). |
 
 `AdapterBuildResult` is the complete, frozen output record:
 
@@ -371,6 +372,18 @@ HTTP adapters keep a Factory's routes in a `FactoryRouteGroup(factory, routes, m
 | --- | --- |
 | `RouteGroupRefresh(app, group, routes, ctx, projection)` | Ready-made swap; keeps the live `ctx` on the app as `CONTEXT_ATTRIBUTE`. |
 | `factory_route_group`, `flatten_factory_route_groups` | Find a group; yield its routes. |
+
+## Serve a merged application
+
+A merged application declares its MCP servers on its own output. The host publishes them on its output.
+
+```text
+child output ── server_names(output) ─▶ App(mcp=...) selects and renames
+                                              │
+host output  ◀── serve_merged(output, source, application=, names=)
+```
+
+Core calls both methods after the outputs of the host exist and before the application starts. `names` gives each selected server its public name; it can be empty. Resolve the declaration against the routes of the host: their names, paths, and ids differ from those of the child.
 
 ## Test an adapter
 

@@ -135,7 +135,7 @@ Authentication, cancellation, retries, and production routing are in
 | Python | TypeScript export |
 |---|---|
 | Stack class `Task`, also in a merged child | `TaskStack` |
-| Merged child with `apps_prefixes={"billing": "Billing"}` | `BillingWorkspacesStack` for its `Workspaces` stack |
+| Merged child with `App(billing, prefix="Billing")` | `BillingWorkspacesStack` for its `Workspaces` stack |
 | Preserved child application | `apps.billing.InvoiceStack` |
 
 
@@ -208,7 +208,7 @@ A stream or WebSocket route gives a `PeerChannel` with `sendText`, `sendBytes`, 
 
 | Host | Import from `@lunisticai/stackemic/` | Transport |
 |---|---|---|
-| Node.js (needs `@number0/iroh`) | `peer-node` | `irohNodeTransport({ relays, bindAddress, allowInsecureRelays })` |
+| Node.js (needs `@number0/iroh` 2.0.0) | `peer-node` | `irohNodeTransport({ relays, bindAddress, allowInsecureRelays })` |
 | Browser (relays only) | `peer-browser` | `irohBrowserTransport({ relays, module })` |
 | Mobile app | `peer` | `bridgeTransport(bridge)` |
 
@@ -429,9 +429,19 @@ A push that arrives while the app is closed needs native code of the app; see [P
 A fully native host implements two contracts itself:
 
 - `NativeBridge` on iroh-ffi: `bind`, `connect`, `openStream`, `write`, `read`, `finish`, `reset`,
-  `stop`, `closeConnection`, `connectionClosed`, `closeEndpoint`. It refuses incoming connections and
-  sends `reasonText` as the QUIC close reason.
+  `stop`, `closeConnection`, `connectionClosed`, `closeEndpoint`.
 - `MemberStore`, kept in the Keychain on iOS or the Keystore on Android.
+
+
+
+| Rule for a `NativeBridge` host | Reason |
+| --- | --- |
+| Use iroh-ffi 2.0.0 or later. | Some networks refuse segmented UDP sends, such as the one of the Android emulator. With iroh-ffi 1.2.0, each message of more than one packet then waits until the next connection. |
+| Refuse every incoming connection. | A light member only dials. |
+| Send `reasonText` without change as the QUIC close reason. | The other side reads the close code from it. |
+| `stop` cancels a pending `read` of the stream, and `reset` cancels a pending `write`, before the native call. | iroh-ffi holds one lock for the whole `read` or `write`. Without the cancel, the peer gets the `stop` or the `reset` late. |
+
+
 
 Android: a third-party report says that async calls of `computer.iroh:iroh` through JNA hang. Use
 JNI bindings that Gobley generates, a build from source, or blocking calls on a dedicated thread.

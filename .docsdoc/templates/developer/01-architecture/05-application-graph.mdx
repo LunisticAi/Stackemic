@@ -183,7 +183,7 @@ The job registry is built from `jobs`, and the network task runner from
 | --- | --- |
 | `id` | Identity: scope, owner model ID, method name, HTTP method, and path. |
 | `owner`, `owner_model_id`, `method_name` | Public owner name, scoped model ID, handler name. |
-| `path`, `http_method` | Full path with its prefix, and the verb. |
+| `path`, `http_method` | Full path with the prefix of the root and the `App` path of a merged application, and the verb. |
 | `stack_name`, `stack_scope_id` | Separate owners with one name across composed Stacks. Exact IDs win over names in every selection rule. |
 | `name_prefix` | What the root puts before the class names of a merged application. |
 | `owner_class`, `stack_class` | The class names in the code, without `name_prefix`. |

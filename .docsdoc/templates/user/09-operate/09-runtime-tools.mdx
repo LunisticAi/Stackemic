@@ -243,6 +243,8 @@ ready ─▶ dev mode and a terminal? ── yes ─▶ report on stderr
          one JSON line on stderr
 ```
 
+With MCP servers, one more row gives their number and paths. A server of a merged application shows its name: `MCP        1 server, 2 endpoints, /mcp/agent (from billing)`.
+
 With worker pools, one more row names each pool: `Workers    reports (4 processes, 1 endpoint)`.
 
 - `stackemic run` and a plain `uvicorn` show it, on stderr. CLI commands, MCP stdio servers, and

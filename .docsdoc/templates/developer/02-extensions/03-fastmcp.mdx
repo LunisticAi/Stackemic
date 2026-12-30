@@ -80,8 +80,10 @@ python app.py
 Paths are under `packages/adapters/fastmcp`.
 
 ```text
-src/adapter.py             FastMCPAdapter: build and prepare_refresh
+src/adapter.py             FastMCPAdapter: build, prepare_refresh, serve_merged
 src/runtime/entrypoints.py api.fastmcp: server(), run(), refresh
+src/runtime/merged.py      view of a merged application on the graph of its host
+src/runtime/publication.py HTTP check of the caller before MCP starts
 src/runtime/servers.py     native server and component assembly
 src/runtime/tools.py       tool registration and invocation
 src/runtime/server.py      FastMCP subclass, stdio shutdown

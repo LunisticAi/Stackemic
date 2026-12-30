@@ -299,6 +299,7 @@ Bindings come from the application that owns the endpoint.
 | Capabilities, vector backend, handler wrappers, route middleware | Child-owned |
 | Root mandatory auth, validation, rate limit | Run after child and endpoint overrides; can only tighten |
 | Stateful keys | Project, application, endpoint, tenant, workspace, principal, request identity |
+| `ctx` | Child-owned. The host `ctx` stays a mapping; a `ctx` function of a child runs for each request |
 | Sessions | Merged apps share the root session; preserved apps keep their own |
 
 
@@ -314,7 +315,7 @@ Rate-limit ownership comes from runtime bindings, so all transports share one na
 
 File-backed SQLite engines use that pool. Loop code that must wait uses `Session.aget`, as auth does. It reads on the loop and moves to a worker only when the pool refuses (another pool type: always a worker).
 
-`SQLiteLockMonitor` (`stackemic.databases.sqlite_locks`) governs writes on a marked loop. A loop write is DML or DDL that would start the write transaction.
+`SQLiteLockMonitor` (`stackemic.databases.sqlite_locks`) governs writes on a marked loop. A loop write is DML or DDL that would start the write transaction. Its lock is reentrant, because the garbage collector can return a forgotten connection to the pool while the same thread holds that lock.
 
 
 

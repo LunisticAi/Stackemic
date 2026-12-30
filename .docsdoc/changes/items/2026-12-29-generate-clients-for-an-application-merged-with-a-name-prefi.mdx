@@ -1,0 +1,24 @@
+---
+title: "Generate clients for an application merged with a name prefix"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-29
+run: "e955a572"
+group: "g1"
+templates:
+  - "user/10-reference/10-client-artifacts"
+sources:
+  - "packages/stackemic/src/stackemic/runtime/codegen/artifacts/client_generation/export/catalog_build.py"
+  - "packages/stackemic/src/stackemic/runtime/codegen/artifacts/client_generation/export/stacks.py"
+  - "packages/stackemic/src/stackemic/runtime/codegen/artifacts/client_generation/export/write.py"
+  - "packages/stackemic/src/stackemic/runtime/codegen/artifacts/client_generation/generator.py"
+  - "packages/stackemic/src/stackemic/runtime/codegen/artifacts/client_generation/schema_export.py"
+  - "packages/stackemic/src/stackemic/runtime/codegen/artifacts/writer.py"
+  - "packages/stackemic/tests/integration/test_merged_client_artifacts.py"
+  - "packages/stackemic/tests/unit/test_client_generator_strict_contract.py"
+commits:
+  - "e6ce1904"
+---
+`stackemic sync` and client generation now accept a host that merges an application with `App(child, prefix=...)`. Before, the generated artifact was refused with "Model identity contradicts key". A model keeps its class name as identity, and the prefixed name is in the new `public_name` field. `sync` also checks the artifact before it replaces the last one.

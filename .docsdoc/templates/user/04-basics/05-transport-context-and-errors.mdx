@@ -276,7 +276,7 @@ Set `access` on the server:
 | `access=` | Effect |
 | --- | --- |
 | `"inherit"` (default) | Each route keeps its own authentication rule |
-| `"required"` | Every call needs authentication; a call without headers is refused |
+| `"required"` | Every caller needs authentication. Over HTTP, others get `401`, also for the list of tools |
 | `"public"` | No authentication |
 
 </Card>

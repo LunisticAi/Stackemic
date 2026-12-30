@@ -304,7 +304,7 @@ slug to its frozen `Orbit`.
 
 
 
-Add a child application with `Stackemic(..., apps=[...], apps_modes={...})`,
+Add a child application with `Stackemic(..., apps=[App(child)])`,
 never inside an Orbit. A child does not see the Orbits of its root: pass them to
 the function that builds it, as
 [Application Composition](06-application-composition.md) shows.

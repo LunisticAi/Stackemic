@@ -1,0 +1,17 @@
+---
+title: "A forgotten SQLite connection no longer stops the application"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-30
+run: "70e96ba4"
+group: "g2"
+templates: []
+sources:
+  - "packages/stackemic/src/stackemic/databases/sqlite_locks.py"
+  - "packages/stackemic/tests/unit/test_sqlite_lock_wait.py"
+commits:
+  - "2aca3138"
+---
+When the garbage collector returned an unclosed connection while the SQLite lock monitor held its lock, every later database call could wait without end. The lock of the monitor is now reentrant.

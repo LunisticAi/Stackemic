@@ -4,10 +4,10 @@
 
 ## Compose two applications
 
-Each child is a `Stackemic(...)` instance with its own database. `apps_modes` says whether it joins the root (`merge`) or stays separate (`preserve`). Here the root writes in both children, then fails on request.
+Each child is a `Stackemic(...)` instance with its own database. A child joins the root by default (`merge`). `App(audit, mode="preserve")` keeps it separate. Here the root writes in both children, then fails on request.
 
 ```python title="app.py"
-from stackemic import GET, POST, BaseModel, Session, Stack, Stackemic
+from stackemic import GET, POST, App, BaseModel, Session, Stack, Stackemic
 from stackemic.databases import SQLite
 from stackemic.errors import ConflictError
 
@@ -54,8 +54,7 @@ audit = Stackemic("audit", stacks=[Entry], database=SQLite("audit.db"), mode="de
 api = Stackemic(
     "shop",
     stacks=[Shop],
-    apps=[stock, audit],
-    apps_modes={"stock": "merge", "audit": "preserve"},
+    apps=[stock, App(audit, mode="preserve")],
     database=SQLite("shop.db"),
     mode="dev",
 )
@@ -69,7 +68,7 @@ from app import api
 with LifespanTestClient(api.app) as client:
     response = client.post("/shop/checkout", json={"sku": "mug", "paid": False})
     print(response.status_code)
-    print("stock:", client.get("/reservations/total").json())
+    print("stock:", client.get("/apps/stock/reservations/total").json())
     print("audit:", client.get("/apps/audit/entries/total").json())
 ```
 
@@ -90,18 +89,19 @@ one process, one port
 ┌──────────────────────────────────────────────┐
 │ shop (root)                                  │
 │ ├─ Shop                  ─┐                  │
-│ ├─ stock (merge)         ─┴──▶ shop.db       │
+│ ├─ /apps/stock (merge)   ─┴──▶ shop.db       │
 │ └─ /apps/audit (preserve) ───▶ audit.db      │
 └──────────────────────────────────────────────┘
 ```
 
-`stock.db` belongs to `stock` when it runs alone. The merged runtime does not use it.
+**A merged child puts its tables in the root database.** `stock.db` belongs to `stock` when it runs alone. The merged runtime does not use it.
 
 
 
 | Subject | `merge` | `preserve` |
 | --- | --- | --- |
-| HTTP path | Root paths, for example `/reservations/total` | Under `/apps/<name>` |
+| HTTP path | `/apps/<name>` after the root `prefix` | `/apps/<name>` |
+| MCP servers | The root serves them at its own MCP path | The child serves them below its path |
 | Database, `Session`, adapters, executor | The root's | The child's |
 | `vectors=`, `embeddings=` | The child's. The root's are not visible to its routes. | The child's |
 | Call from a root endpoint | Joins the root transaction | Separate transaction. A root rollback does not undo it. |
@@ -130,15 +130,87 @@ The root owns `prefix`, `max_body_bytes`, `cors`, `debug_errors`, `seeds`, `seed
 
 | Argument of the root | Values | Default | Effect |
 | --- | --- | --- | --- |
-| `apps=[...]` | Built `Stackemic` instances | None | The child applications |
-| `apps_modes={...}` | `"merge"` or `"preserve"` for each child | None, required with `apps` | How each child runs |
-| `apps_prefixes={...}` | For example `"Billing"`, merged children only | No prefix | Renames the public names of a child |
+| `apps=[...]` | `App` objects, or built `Stackemic` instances | None | The child applications. A plain instance is `App(instance)`. |
 
 
+
+`App(application, ...)` holds the options that the root gives to one child:
+
+
+
+| `App` option | Values | Default | Effect |
+| --- | --- | --- | --- |
+| `mode` | `"merge"`, `"preserve"` | `"merge"` | How the child runs |
+| `path` | For example `"/billing"`; `"/"` in `merge` mode only | `/apps/<name>` | Where the routes of the child start |
+| `prefix` | For example `"Billing"`, `merge` mode only | No prefix | Renames the public names of the child |
+| `mcp` | `True`, `False`, or a mapping of server names, `merge` mode only | `True` | Which MCP servers of the child the root serves |
+
+
+
+```text
+App(billing, path="/billing", prefix="Billing", mcp={"agent": "billing-agent"})
+             │                │                 └─ MCP    /mcp/billing-agent
+             │                └─ names  BillingWorkspaces, BillingWorkspacesStack
+             └─ URL    <root prefix>/billing/workspaces
+```
+
+- A path starts with `/`. Each segment starts with a letter or a digit and holds only letters, digits, `.`, `_`, `~`, and `-`. Another value raises `ValueError`.
+- Nested merges add their paths. Two merged children can share a path when their routes differ. Two preserved children cannot, and neither path can be below the other.
 
 - A child name is its `project_key`. It matches `^[a-z][a-z0-9_-]*$` and is not `get`, `items`, `keys`, or `values`.
 - The root needs no `stacks` when its children are its only content.
 - For local file databases, set `mode="dev"` on each child and on the root. Without a mode, an application only verifies the schema.
+
+### Ship an application as a library
+
+Subclass `App`. The constructor builds the application from its own arguments and passes the options of the root on. `on_attach` runs one time, when the root is built.
+
+```python title="library.py"
+from stackemic import GET, App, BaseModel, Stack, Stackemic
+from stackemic.databases import SQLite
+
+class Greeting(Stack(BaseModel)):
+    @GET("say", auth=False)
+    def say(self):
+        return {"text": self.ctx["text"]}
+
+class Greeter(App):
+    def __init__(self, text: str = "Hello", **options):
+        application = Stackemic(
+            "greeter", stacks=[Greeting], database=SQLite(), mode="dev", ctx={"text": text}
+        )
+        super().__init__(application, **options)
+
+    def on_attach(self, host):
+        print("attached to", host.name)
+
+api = Stackemic("site", apps=[Greeter("Welcome", path="/greeter")], database=SQLite(), mode="dev")
+print([route.path for route in api.config.routes])
+```
+
+```text title="python library.py"
+attached to site
+['/greeter/greeting/say']
+```
+
+`apps=[Greeter]` also works, because every argument of `Greeter` has a default.
+
+### Serve the MCP servers of a merged child
+
+The root needs its own `FastMCPAdapter()`. It then serves each server that the child declared before the root was built. Selectors, tool names, and the `access` of the server stay those of the child. The policies of the root still apply to each call.
+
+
+
+| `mcp` | A child that declares `agent` and `admin` |
+| --- | --- |
+| `True` | `/mcp/agent` and `/mcp/admin` |
+| `{"agent": "billing-agent"}` | `/mcp/billing-agent` and `/mcp/admin` |
+| `{"admin": False}` | `/mcp/agent` |
+| `False` | None |
+
+
+
+The startup report names the child of each server. Check that list: these servers answer on the public port of the root. See [FastMCP](../08-adapters/03-fastmcp.md).
 
 ## Call a child from Python
 
@@ -246,18 +318,18 @@ The root checks one access model: it adds the `Access` of each merged child to i
 
 ## Give equal class names a prefix
 
-A merged child shares schema names, client exports, and default routes with its root. Two `Workspaces` classes that both define `size`, on different routes, stop the startup:
+A merged child shares schema names, client exports, MCP names, and CLI names with its root. A path does not change these names. Two `Workspaces` classes that both define `size` stop the startup:
 
 ```text
 RuntimeError: runtime cache generation failed: Endpoint id 'Workspaces_size'
 names two routes: GET /workspaces/size of 'main.Workspaces' in the root
-application, and GET /invoice_workspaces/size of 'billing.Workspaces' in
-application 'billing'. Rename one class or method, or give the public names
-of a merged application a prefix:
-Stackemic(..., apps_prefixes={"billing": "Prefix"}).
+application, and GET /apps/billing/workspaces/size of 'billing.Workspaces'
+in application 'billing'. Rename one class or method, or give the public
+names of a merged application a prefix:
+apps=[App(..., prefix="Prefix")] for 'billing'.
 ```
 
-With the same route, the error is `Duplicate route transport: GET /workspaces/size`. Add `apps_prefixes={"billing": "Billing"}` to the root. A prefix starts with an uppercase letter and holds only letters and digits.
+Write `App(billing, prefix="Billing")`. A prefix starts with an uppercase letter and holds only letters and digits.
 
 
 
@@ -265,7 +337,7 @@ With the same route, the error is `Duplicate route transport: GET /workspaces/si
 | --- | --- |
 | Schema of `Workspaces` | `BillingWorkspaces` |
 | Generated client export | `BillingWorkspacesStack` |
-| Default route of `Status.ready` | `/billingstatus/ready` |
+| Default route of `Status.ready` | `/apps/billing/billingstatus/ready` |
 | MCP tool | `billingstatus_ready` |
 | CLI command | `billingstatus ready` |
 | Route from `__route__` or `__tablename__` | Does not change |
@@ -321,7 +393,7 @@ workers = Stackemic(
     ),
 )
 api = Stackemic(
-    "root", apps=[workers], apps_modes={"workers": "merge"},
+    "root", apps=[workers],
     database=SQLite("root.db"), mode="dev", jobs=JobsConfig(), access=access,
     network=Network(
         transport=LocalTransport(LocalNetwork()), roles=("reports.run",),
@@ -403,12 +475,12 @@ def reporting_app(*orbits: Orbit) -> Stackemic:
 
 catalog = Orbit("catalog", ctx={"reports": (SimpleNamespace(name="Daily", slug="daily"),)})
 api = Stackemic(
-    "host", apps=[reporting_app(catalog)], apps_modes={"reporting": "merge"},
+    "host", apps=[reporting_app(catalog)],
     database=SQLite(), mode="dev",
 )
 
 with LifespanTestClient(api.app) as client:
-    print(client.get("/reports/daily/title").json())
+    print(client.get("/apps/reporting/reports/daily/title").json())
 ```
 
 ```text title="python host.py"
@@ -435,7 +507,8 @@ await apps.audit.EntryStack.total();
 | Handle member | `api.apps.stock` | `api.apps.audit` |
 | --- | --- | --- |
 | `name`, `mode` | `"stock"`, `"merge"` | `"audit"`, `"preserve"` |
-| `mount_path` | `None` | `"/apps/audit"` |
+| `path` | `"/apps/stock"` | `"/apps/audit"` |
+| `mount_path` (preserved children only) | `None` | `"/apps/audit"` |
 | `project_key` (runtime) | `"shop"` | `"audit"` |
 | `source_project_key` (authored) | `"stock"` | `"audit"` |
 | `source`, `runtime` | `stock`, `api` | `audit`, `audit` |
@@ -446,7 +519,7 @@ await apps.audit.EntryStack.total();
 
 DevTools shows the mode, mount path, runtime state, and both keys of each child.
 
-A merged endpoint keeps the child's `self.ctx`. The same values are under `self.ctx.apps.<name>`.
+A merged endpoint keeps the child's `self.ctx`. The same values are under `self.ctx.apps.<name>`. A `ctx` mapping of the root stays a mapping in `api.ctx`. When a child has a `ctx` function, `api.ctx["apps"]["<name>"]` holds that function, and each request calls it.
 
 Cache, rate limit, resilience, idempotency, event, audit, trace, job, and `autostart` identities include the application. So children that use one service name start separate services.
 
@@ -458,12 +531,17 @@ Root plugins never replace a child's idempotency plugin. Missing idempotency sto
 
 | You see | Why | Do this |
 | --- | --- | --- |
-| `apps_modes must define exactly one mode for every application` | A mode is missing, or a key is unknown | Give one mode to each child |
-| `apps_prefixes sets a prefix for 'billing', but a preserved application keeps its own names.` | Prefix on a preserved child | Remove the prefix, or merge |
+| `Duplicate route transport: GET /workspaces`, with two applications | Two applications publish one URL, for example with `path="/"` | Give the merged child its own `path` |
+| `path must start with '/'` | The path holds an unsafe or empty segment | Write a plain path such as `/billing` |
+| `path '/' needs merge mode`, `prefix needs merge mode`, `mcp needs merge mode` | Option on a preserved child | Remove the option, or merge |
+| `use overlapping paths in preserve mode` | One preserved path is equal to or below the other | Give each child its own `path` |
+| `mcp names the server 'x', which the application does not declare` | Wrong server name in `mcp` | Use a name from the list in the error |
+| `The host does not serve the MCP servers of application` | The root has no MCP adapter | Add `FastMCPAdapter()`, or set `mcp=False` |
+| `is declared after 'billing' was merged` | The child got a server too late | Declare the server before you build the root |
 | `Application 'mid' cannot use merge mode: it mounts 'billing' in preserve mode` | A merged child mounts a preserved child | Mount it on the root, or preserve `mid` |
 | `use the same database file` | The root and a preserved child share a file | Give each its own database |
 | `must use a project_key distinct from its parent` | Same key as the root | Rename the preserved child |
-| `Application mount path '/apps/audit' conflicts with an existing route.` | A root route has that path | Move the route |
+| `Application mount path '/apps/audit' conflicts with an existing route` | A root route is at or below that path | Give the child another `path` |
 | `mount and lifespan support`, `mountable ASGI app` | The root or preserved child adapter cannot mount | Use an ASGI adapter |
 | `declares refreshable Factories and cannot be composed` | Refreshable Factory in a child | Make the Factory static |
 | `cannot be cloned for merge mode` | A child plugin cannot be copied | Make the plugin copyable, or preserve |

@@ -460,11 +460,24 @@ api.fastmcp.server("client", endpoints="User.create", access="public")
 api.fastmcp.server("admin", endpoints="AdminJob.*", access="required")
 ```
 
-`client` has `user_create` and `admin` has `adminjob_list`. An anonymous call of `adminjob_list` fails with this error:
+`client` has `user_create` and `admin` has `adminjob_list`. Over HTTP, an anonymous client gets `401` from `/mcp/admin` and cannot list its tools. Over stdio, an anonymous call of `adminjob_list` fails with this error:
 
 `list failed with status 403: mcp_auth_context_missing: FastMCP auth is required but no request headers/context were provided.`
 
 `GET` comes from `stackemic`. A class that is not in `stacks=[...]` adds no tool. A second server with the same name fails.
+
+### Serve the servers of a merged application
+
+When you compose a child with `apps=[...]`, the root serves the servers of the child too. `App(child, mcp=...)` renames them or leaves them out. The declaration does not change: selectors and tool names stay those of the child.
+
+```text
+billing.fastmcp.server("agent", endpoints="Invoice.*")
+        │
+        ▼  Stackemic("shop", apps=[App(billing, mcp={"agent": "billing-agent"})])
+/mcp/billing-agent   tools: invoice_list, invoice_create
+```
+
+Without a name, `api.fastmcp.run()` starts the only server that the root itself declares. The full rules are in [Application Composition](../05-composition/06-application-composition.md).
 
 ### Set access per server
 
@@ -474,16 +487,25 @@ api.fastmcp.server("admin", endpoints="AdminJob.*", access="required")
 | `"public"` | Anonymous callers can use every selected endpoint, writes included. An endpoint or component with `access="required"` stays closed |
 | `"required"` | All components need auth |
 
-Over HTTP, a server with `access="required"` or `auth=` answers `401` before MCP starts, so a client knows that it must sign in:
+Over HTTP, a server with `access="required"` or `auth=` checks the caller before MCP starts. A refused caller gets `401`, so it knows that it must sign in, and it sees no tool name and no schema:
 
 ```text
-request ──▶ token accepted? ──no──▶ 401 + WWW-Authenticate
+request ──▶ caller identified? ──no──▶ 401 + WWW-Authenticate
                   │yes
                   ▼
-             MCP session ──▶ tool ──▶ endpoint policy ──▶ run, or 403
+             MCP session ──▶ tools/list, tools/call ──▶ auth policy of the endpoint ──▶ run, or 403
 ```
 
-`auth=` takes `OAuthIssuer(issuer=..., jwks_uri=...)` or a FastMCP auth provider. With `public_origin` set, a server that keeps `access="inherit"` and has no `auth` does not start: choose `"required"`, `auth=`, `"public"`, or `allow_anonymous=True`. A `JWTVerifier` with no `audience` is refused too.
+This covers each request: `initialize`, the list of tools, each tool call and the SSE stream. An app with no authenticator refuses every HTTP caller of that server.
+
+One MCP session sends many HTTP requests with the same headers, so this check runs many times for one credential:
+
+- With the Auth plugin, the token or the API key identifies the caller. Your `auth_policy` does not run at the connection. It runs once for each tool call, so it can hold state, such as a list of used assertions.
+- Without a user from the Auth plugin, your `auth_policy` identifies the caller. It then runs on each HTTP request and again for the tool call, so it must accept the same credential each time.
+
+With `auth=`, the provider decides at the connection instead. `auth=` takes `OAuthIssuer(issuer=..., jwks_uri=...)` or a FastMCP auth provider. With `"inherit"` and no `auth`, anonymous clients can list the tools, and each call follows the policy of its endpoint.
+
+With `public_origin` set, such an open server does not start: choose `"required"`, `auth=`, `"public"`, or `allow_anonymous=True`. A `JWTVerifier` with no `audience` is refused too. For the server of a merged application, the `public_origin` of the root decides.
 
 `"required"` always wins: a public server does not open an endpoint that sets `"required"`, and an endpoint cannot open a server that sets `"required"`. When `"public"` opens routes that the HTTP API closes, the startup report warns with `mcp_opens_routes` and names them.
 
@@ -1012,6 +1034,7 @@ Tools and middleware never see this round: `ctx.input_responses` stays `None` un
 | `FastMCP server definitions must be completed before serving starts.` | Server defined after startup | Define it at import time |
 | `Unknown mcp endpoint selector 'User.nope' in surface 'client'.` | Wrong selector | Use `Owner.method` |
 | `Unknown tool: 'project_tools_select_project'` | The owner is not split | Call `projecttools_select_project` |
+| `401` on `/mcp/<name>` | No credential, or a refused one, on an `access="required"` server | Send credentials; see [access](#set-access-per-server) |
 | `403: mcp_auth_context_missing` | Protected tool, no identity | Send credentials; do not weaken `access` |
 | `MCP server 'admin' requires an application credential context before the installed proxy can start.` | Installed stdio of a protected server has no headers | [Give it credentials](#give-a-protected-server-credentials), or run `stackemic mcp setup APP` |
 | `AttributeError: mcp` | `self.plugins.mcp` on an HTTP call | Test `"mcp" in self.plugins` |

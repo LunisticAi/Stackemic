@@ -647,18 +647,19 @@ self.jobs.enqueue(Runner.render, payload, idempotency_key=key, requirements={"gp
 | `memory_bytes` | Memory that the job uses | An integer from `0` to 2^50 |
 | `gpu` | GPU slots that the job uses; `True` is one | A boolean, or `0` to `1024` |
 | `gpu_memory_bytes` | Memory that the job uses on one graphics card | An integer from `0` to 2^50, with `gpu` at most `1` |
+| `gpu_vendor` | The vendor of that card. Name it when the code runs only there, for example with CUDA | A text such as `nvidia`, `amd`, `intel`, or `apple`, together with `gpu_memory_bytes` |
 | `labels` | Labels that the runner must carry | At most 32 names that match `[a-z0-9][a-z0-9._-]{0,62}` |
 
 
 
 - The mapping is a JSON object: at most 16 KiB and 32 nested levels, with finite numbers.
-- Stackemic reads these five keys. Other keys are for your admission object.
+- Stackemic reads these six keys. Other keys are for your admission object.
 - A runner with `Network(capacity=...)` reserves `cpus`, `memory_bytes`, `gpu`, and
   `gpu_memory_bytes` while the job runs.
 - The database keeps the requirements, so a job that resumes after a restart reserves again.
-- A local job reserves too, and never waits for capacity. Its call accepts only those four keys;
-  another key raises `ValueError`. It ignores the other keys of its decorator. When no card
-  fits, the card with the most free memory counts the job.
+- A local job reserves too, and never waits for capacity. Its call accepts only those keys and
+  `gpu_vendor`; another key raises `ValueError`. It ignores the other keys of its decorator. When no card
+  fits, the card of that vendor with the most free memory counts the job.
 
 #### Graphics memory of a job
 
@@ -666,7 +667,7 @@ The runner chooses one card for the job. `self.job.card_id` names it. `self.job.
 that the memory is in use:
 
 ```python
-@job(queue="runner", requirements={"gpu_memory_bytes": 8 * 1024**3})
+@job(queue="runner", requirements={"gpu_memory_bytes": 8 * 1024**3, "gpu_vendor": "nvidia"})
 async def generate(self, prompt: str) -> None:
     print(self.job.card_id)                    # GPU-b9707215-de05-01cd-b12c-2f32c5455d86
     model = load_model(device=self.job.card_id)

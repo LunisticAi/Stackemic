@@ -1,0 +1,19 @@
+---
+title: "Streams over iroh no longer stall when the network refuses UDP segmentation"
+category: fixed
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "e7496316"
+group: "g1"
+templates: []
+sources:
+  - ".github/dependency-license-overrides.json"
+  - "packages/adapters/iroh/src/transport.py"
+  - "packages/adapters/iroh/tests/test_iroh_segmentation.py"
+  - "packages/adapters/iroh/tests/test_iroh_transport.py"
+commits:
+  - "eb283f35"
+---
+stackemic-iroh now needs iroh 2. Some networks refuse segmented UDP sends, for example the one of the Android emulator. A connection then delayed each message of more than one packet until the node connected again. Such messages now arrive at once. Nodes on iroh 1.2 and on iroh 2 can talk to each other.
