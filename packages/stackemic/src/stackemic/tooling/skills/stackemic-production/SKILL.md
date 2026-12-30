@@ -11,7 +11,7 @@ description: Operate a deployed Stackemic application with verified schema, read
 
 ## Overview
 
-Run a Stackemic application for real users: verify the schema at startup, probe readiness, bound requests and shutdown, and diagnose incidents. You need a project root, a database, a migration step, a process supervisor, and your own backup and log destinations. Keep the development profile for local learning. Full guide: [Production](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/09-operate/03-production.md).
+Run a Stackemic application for real users: verify the schema at startup, probe readiness, bound requests and shutdown, and diagnose incidents. You need a project root, a database, a migration step, a process supervisor, and your own backup and log destinations. Keep the development profile for local learning. Full guide: [Production](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/09-operate/03-production.md).
 
 ## Workflow
 
@@ -20,7 +20,7 @@ Run a Stackemic application for real users: verify the schema at startup, probe 
 3. Start the application. Probe liveness and readiness separately.
 4. Set request, shutdown, startup, worker, and queue limits.
 5. Stop with SIGTERM. Keep the backup receipts and the logs.
-6. For schema changes and restore order, see [Schema Lifecycle](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/09-operate/05-schema-lifecycle.md).
+6. For schema changes and restore order, see [Schema Lifecycle](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/09-operate/05-schema-lifecycle.md).
 
 #### Run migrations as a deployment phase
 
@@ -37,7 +37,7 @@ alembic heads
 
 A server that you start yourself (`stackemic run`, Uvicorn, a container) takes no database lock and is not detected, so stop it first. The command backs up a database that has a pending revision, applies all revisions in one transaction, and checks the result.
 
-`--json` prints the receipt. Start the application only when `alembic current` and `alembic heads` print the same revisions. All options and failure codes: [Migrations](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/09-operate/04-migrations-and-recovery.md).
+`--json` prints the receipt. Start the application only when `alembic current` and `alembic heads` print the same revisions. All options and failure codes: [Migrations](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/09-operate/04-migrations-and-recovery.md).
 
 When a deployment also replaces an installed application, call `stackemic.tooling.migrations.upgrade_candidate_application()` from the new environment. It stops the runtime, upgrades, starts the new application, and compares its readiness attestation with the receipt.
 

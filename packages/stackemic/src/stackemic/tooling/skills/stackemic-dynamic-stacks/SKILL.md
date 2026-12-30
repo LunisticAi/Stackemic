@@ -13,7 +13,7 @@ description: Generate Stackemic runtime surfaces from source catalogs with Facto
 
 A `Factory` creates classes, tables, and endpoints from data loaded before the application
 starts. Use it when a catalog decides which resources exist. For a fixed
-set, use [Hybrid Stacks](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/03-hybrid-stacks.md).
+set, use [Hybrid Stacks](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/03-hybrid-stacks.md).
 
 Register the class with `Stackemic(..., factories=[FactoryClass])`. A Factory in `stacks=[...]` raises
 `TypeError`.

@@ -15,7 +15,7 @@ An embedding turns text into a fixed-length list of numbers. Register a provider
 embed text with `Embeddings("name")` to search, compare, or store it. Each application has one
 embedding runtime that batches, caches, and counts every call.
 
-[Embed text](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/18-embeddings.md) also covers OpenAI-compatible servers,
+[Embed text](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/18-embeddings.md) also covers OpenAI-compatible servers,
 batching and the cache, model warm-up, models that your users choose, and metrics.
 
 ## Workflow
@@ -109,7 +109,7 @@ with LifespanTestClient(app) as client:
 ## Body
 
 Import providers from `stackemic.embeddings`. Install the extra of a real provider
-([Install Stackemic](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/01-start/01-install.md)).
+([Install Stackemic](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/01-start/01-install.md)).
 
 | Provider | Needs | Own options (defaults) |
 | --- | --- | --- |

@@ -41,6 +41,6 @@ alembic check
 
 ## Body
 
-Keep schema changes separate from endpoint ownership. Use [Production](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/09-operate/03-production.md) for readiness and deployment startup. Use [stackemic-production](../stackemic-production/SKILL.md) for operational evidence. 
+Keep schema changes separate from endpoint ownership. Use [Production](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/09-operate/03-production.md) for readiness and deployment startup. Use [stackemic-production](../stackemic-production/SKILL.md) for operational evidence. 
 
 Schema commands are these only: `alembic revision --autogenerate`, `alembic upgrade heads`, `alembic check`, `alembic stamp`, `alembic current`, `alembic heads`, `alembic history`, `alembic merge`, and `stackemic migrate upgrade` (production), `stackemic migrate reset --yes` (development only), and `stackemic migrate init`. Run no other `stackemic migrate` subcommand. Use `alembic check` for the model check and `alembic stamp heads` for the first revision of a development database. A destructive reset is explicit operator work, limited to development. It is never an implicit fallback of startup.

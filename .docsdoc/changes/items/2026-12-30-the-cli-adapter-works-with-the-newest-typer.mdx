@@ -1,0 +1,16 @@
+---
+title: "The CLI adapter works with the newest Typer"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.1"
+date: 2026-12-30
+run: "31919938"
+group: "g2"
+templates: []
+sources:
+  - "packages/adapters/cli/src/documentation.py"
+commits:
+  - "9e0a771a"
+---
+An application with the CLI adapter did not start after an installation with Typer 0.34, which removed an attribute that Stackemic read. Stackemic now starts with this version and with the earlier supported ones.

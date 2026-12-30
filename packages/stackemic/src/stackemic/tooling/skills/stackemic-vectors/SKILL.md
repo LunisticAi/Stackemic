@@ -94,7 +94,7 @@ uv run python app.py
 ```
 
 `DeterministicEmbedder` proves the wiring, not the meaning. For a real provider, see
-[Embed text](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/18-embeddings.md).
+[Embed text](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/18-embeddings.md).
 
 ## Checks
 
@@ -284,8 +284,8 @@ belongs to input n.
 - `SearchResult` holds `id`, `score` (higher is better), `raw_score`, `metric`, `score_kind`, `metadata`.
 - Apply a cosine threshold only when `score_kind` is `cosine_similarity`.
 
-Read [Vector Search](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/15-vector-search.md) for every retrieval contract and
-[Embed text](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/18-embeddings.md) for providers. See also
-[Factories and Artefacts](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/05-factories.md) ([stackemic-dynamic-stacks](../stackemic-dynamic-stacks/SKILL.md)),
-[Advanced App Architecture](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/09-app-architecture.md) ([stackemic-app-architecture](../stackemic-app-architecture/SKILL.md)), and
-[Production](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/09-operate/03-production.md) ([stackemic-production](../stackemic-production/SKILL.md)).
+Read [Vector Search](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/15-vector-search.md) for every retrieval contract and
+[Embed text](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/18-embeddings.md) for providers. See also
+[Factories and Artefacts](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/05-factories.md) ([stackemic-dynamic-stacks](../stackemic-dynamic-stacks/SKILL.md)),
+[Advanced App Architecture](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/09-app-architecture.md) ([stackemic-app-architecture](../stackemic-app-architecture/SKILL.md)), and
+[Production](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/09-operate/03-production.md) ([stackemic-production](../stackemic-production/SKILL.md)).

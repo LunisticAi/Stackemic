@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stackemic-iroh"
-version = "0.3.0"
+version = "0.3.1"
 description = "Peer-to-peer transport for Stackemic node networks, built with iroh"
 readme = "README.md"
 authors = [{ name = "Lunistic Labs" }]

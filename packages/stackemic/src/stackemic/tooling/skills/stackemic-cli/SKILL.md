@@ -15,9 +15,9 @@ Use this to publish fewer commands, rename them, or install another CLI.
 
 Start from an application that
 exports `api` from `app.py`, with `cli = api.typer.application()` in `cli.py`, as in
-[Design operator and audit CLIs](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/02-tutorial/03-cli.md). Do not create a second endpoint registry or
+[Design operator and audit CLIs](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/02-tutorial/03-cli.md). Do not create a second endpoint registry or
 copy domain methods. Every command calls the same authorized graph endpoint. For all
-selector and field rules, use [Endpoint projections](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/13-endpoint-projections.md).
+selector and field rules, use [Endpoint projections](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/13-endpoint-projections.md).
 
 ## Workflow
 
@@ -163,6 +163,6 @@ cli = api.typer.application(
 ## Body
 
 For a terminal-only handler, see
-[Adapter output contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/14-adapter-outputs.md). Do not add a fake graph
+[Adapter output contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/14-adapter-outputs.md). Do not add a fake graph
 selector. When the caller is an agent rather than a terminal user, use the
-separate [FastMCP](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/08-adapters/03-fastmcp.md).
+separate [FastMCP](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/08-adapters/03-fastmcp.md).

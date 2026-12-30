@@ -13,7 +13,7 @@ description: Compose static resources and cross-resource workflows with explicit
 
 A hybrid stack puts several `BaseModel` classes in one `Stack(...)`. Use it when one workflow reads or
 changes several tables in one transaction, and each model is a resource of its own. For rows that live
-only with one model, use a Constellation ([Constellations](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/04-constellations.md)).
+only with one model, use a Constellation ([Constellations](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/04-constellations.md)).
 
 ## Workflow
 
@@ -23,8 +23,8 @@ only with one model, use a Constellation ([Constellations](https://github.com/Lu
 4. Never put a `Stack(...)` class inside another `Stack(...)`: routes of its models are lost.
 
 For other needs, use an Orbit for a lifecycle without tables
-([Orbits](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/05-orbits.md)), or a child application for a separate identity
-([Application Composition](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/06-application-composition.md)).
+([Orbits](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/05-orbits.md)), or a child application for a separate identity
+([Application Composition](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/06-application-composition.md)).
 
 In an endpoint, call a model endpoint as `User.register(self, name=name)`. It joins the transaction of the
 caller: its `Session.commit()` only flushes, and an error undoes all writes. Its route policies are **not**
@@ -58,7 +58,7 @@ answers `409`, and the counts stay the same.
 
 ## Examples
 
-Save this as `app.py` in a project with Stackemic ([Install Stackemic](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/01-start/01-install.md)):
+Save this as `app.py` in a project with Stackemic ([Install Stackemic](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/01-start/01-install.md)):
 
 ```python title="app.py"
 from stackemic import BaseModel, GET, POST, Session, Stack, Stackemic
@@ -122,11 +122,11 @@ request test.
 
 ## Body
 
-- Tutorial: [Group tasks into projects](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/02-tutorial/05-project-task-hybrid.md)
-- Variants of one model: [Stack Inheritance](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/02-stack-inheritance.md)
-- Companion tables: [Constellations](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/04-constellations.md)
-- Lifecycle without tables: [Orbits](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/05-orbits.md)
-- Child applications: [Application Composition](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/06-application-composition.md)
-- Ownership in a large application: [Advanced App Architecture](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/09-app-architecture.md) ([stackemic-app-architecture](../stackemic-app-architecture/SKILL.md))
-- Stacks from source data: [Factories and Artefacts](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/05-factories.md) ([stackemic-dynamic-stacks](../stackemic-dynamic-stacks/SKILL.md))
-- Publish the result: [Publish endpoints through adapters](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/03-guides/02-publish-endpoints.md) ([stackemic-integrations](../stackemic-integrations/SKILL.md))
+- Tutorial: [Group tasks into projects](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/02-tutorial/05-project-task-hybrid.md)
+- Variants of one model: [Stack Inheritance](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/02-stack-inheritance.md)
+- Companion tables: [Constellations](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/04-constellations.md)
+- Lifecycle without tables: [Orbits](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/05-orbits.md)
+- Child applications: [Application Composition](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/06-application-composition.md)
+- Ownership in a large application: [Advanced App Architecture](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/09-app-architecture.md) ([stackemic-app-architecture](../stackemic-app-architecture/SKILL.md))
+- Stacks from source data: [Factories and Artefacts](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/05-factories.md) ([stackemic-dynamic-stacks](../stackemic-dynamic-stacks/SKILL.md))
+- Publish the result: [Publish endpoints through adapters](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/03-guides/02-publish-endpoints.md) ([stackemic-integrations](../stackemic-integrations/SKILL.md))

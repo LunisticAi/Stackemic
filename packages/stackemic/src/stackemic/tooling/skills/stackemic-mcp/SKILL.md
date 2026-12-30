@@ -12,12 +12,12 @@ description: Publish graph-derived Stackemic MCP tools, resources, prompts, and 
 ## Overview
 
 The sections below restrict the tool set, publish resources and prompts, and add servers.
-They continue [Design support and admin MCP personas](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/02-tutorial/04-mcp.md) from its first inherited `mcp.py`,
+They continue [Design support and admin MCP personas](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/02-tutorial/04-mcp.md) from its first inherited `mcp.py`,
 before it adds `Task.read`. Keep the installed `tracker-mcp` script.
 
 Register `FastMCPAdapter()` once, on the one `Stackemic(...)` application in `app.py`. Export
 servers from `mcp.py`. Do not create a second endpoint graph. For parameters, selector
-grammar, and fields, see [Endpoint projections](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/13-endpoint-projections.md).
+grammar, and fields, see [Endpoint projections](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/13-endpoint-projections.md).
 
 ## Workflow
 
@@ -116,7 +116,7 @@ Then check tools, resources, templates, and prompts, and call one permitted endp
 An excluded tool must be absent.
 
 An `access="required"` operation rejects anonymous calls. Configure an authenticator
-([Policies](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/06-request-policies.md)). Installed stdio takes application
+([Policies](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/06-request-policies.md)). Installed stdio takes application
 headers from `STACKEMIC_APPLICATION_CONTEXT_FILE` or `STACKEMIC_APPLICATION_CONTEXT_FD`.
 Never put credentials into arguments, URLs, or generated metadata.
 
@@ -166,4 +166,4 @@ The server has one tool, `task_get()`, and one resource, `tracker://tasks`.
 A prompt returns text only; the client decides to read the resource. Native FastMCP
 components (`@mcp.prompt`, `@mcp.tool`, providers, mounts, transforms) are not managed
 endpoints and get no endpoint policy or access rules. See
-[Endpoint projections](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/13-endpoint-projections.md) for component selection.
+[Endpoint projections](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/13-endpoint-projections.md) for component selection.

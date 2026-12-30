@@ -1,0 +1,18 @@
+---
+version: 0.3.1
+date: 2026-12-30
+items:
+  - "2026-12-30-a-tenant-can-no-longer-reach-rows-of-other-tenants-through-s"
+  - "2026-12-30-the-cli-adapter-works-with-the-newest-typer"
+paths:
+  - "packages/adapters/cli/src"
+  - "packages/stackemic/src/stackemic/core/session"
+  - "packages/stackemic/tests/unit"
+---
+# Changes in 0.3.1
+
+## Fixed
+- **The CLI adapter works with the newest Typer**: An application with the CLI adapter did not start after an installation with Typer 0.34, which removed an attribute that Stackemic read. Stackemic now starts with this version and with the earlier supported ones.
+
+## Security
+- **A tenant can no longer reach rows of other tenants through SQL text in a model query**: In a tenant context, a model query that contained SQL text, or that joined the plain table of a tenant model, could read or delete rows of other tenants. An `INSERT` statement could write a row for another tenant. Stackemic now refuses these statements with `PermissionError`. Text that only names columns, such as `order_by(text("name desc"))`, is accepted. Applications without `__tenant_key__` are not affected.

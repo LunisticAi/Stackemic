@@ -4563,7 +4563,7 @@ wheels = [
 
 [[package]]
 name = "stackemic"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/distributions/stackemic" }
 dependencies = [
     { name = "stackemic-audit" },
@@ -4655,7 +4655,7 @@ provides-extras = ["starlette", "fastapi", "mcp", "http", "async", "production",
 
 [[package]]
 name = "stackemic-audit"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/audit" }
 dependencies = [
     { name = "stackemic-core" },
@@ -4666,7 +4666,7 @@ requires-dist = [{ name = "stackemic-core", editable = "packages/stackemic" }]
 
 [[package]]
 name = "stackemic-auth"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/auth" }
 dependencies = [
     { name = "anyio" },
@@ -4686,7 +4686,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-caching"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/caching" }
 dependencies = [
     { name = "stackemic-core" },
@@ -4706,7 +4706,7 @@ provides-extras = ["redis"]
 
 [[package]]
 name = "stackemic-cli"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/adapters/cli" }
 dependencies = [
     { name = "rich" },
@@ -4723,7 +4723,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-commands"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/orbits/commands" }
 dependencies = [
     { name = "stackemic-core" },
@@ -4734,7 +4734,7 @@ requires-dist = [{ name = "stackemic-core", editable = "packages/stackemic" }]
 
 [[package]]
 name = "stackemic-core"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/stackemic" }
 dependencies = [
     { name = "alembic" },
@@ -4822,7 +4822,7 @@ provides-extras = ["network", "setup", "openai", "transformers", "sentence-trans
 
 [[package]]
 name = "stackemic-events"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/events" }
 dependencies = [
     { name = "stackemic-core" },
@@ -4833,7 +4833,7 @@ requires-dist = [{ name = "stackemic-core", editable = "packages/stackemic" }]
 
 [[package]]
 name = "stackemic-fastapi"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/adapters/fastapi" }
 dependencies = [
     { name = "fastapi" },
@@ -4850,7 +4850,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-fastmcp"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/adapters/fastmcp" }
 dependencies = [
     { name = "fastmcp" },
@@ -4880,7 +4880,7 @@ source = { editable = "packages/adapters/fastmcp/relay" }
 
 [[package]]
 name = "stackemic-files"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/orbits/files" }
 dependencies = [
     { name = "stackemic-core" },
@@ -4895,7 +4895,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-git"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/orbits/git" }
 dependencies = [
     { name = "stackemic-commands" },
@@ -4910,7 +4910,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-idempotency"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/idempotency" }
 dependencies = [
     { name = "stackemic-core" },
@@ -4921,7 +4921,7 @@ requires-dist = [{ name = "stackemic-core", editable = "packages/stackemic" }]
 
 [[package]]
 name = "stackemic-iroh"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/adapters/iroh" }
 dependencies = [
     { name = "iroh" },
@@ -4936,7 +4936,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-lancedb"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/adapters/lancedb" }
 dependencies = [
     { name = "lancedb" },
@@ -4951,7 +4951,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-logging"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/logging" }
 dependencies = [
     { name = "stackemic-core" },
@@ -4962,7 +4962,7 @@ requires-dist = [{ name = "stackemic-core", editable = "packages/stackemic" }]
 
 [[package]]
 name = "stackemic-lsp"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/tooling/language-server" }
 dependencies = [
     { name = "lsprotocol" },
@@ -4979,7 +4979,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-mcp"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/tooling/mcp-server" }
 dependencies = [
     { name = "stackemic-core" },
@@ -4994,7 +4994,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-middleware"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/middleware" }
 dependencies = [
     { name = "stackemic-core" },
@@ -5014,7 +5014,7 @@ provides-extras = ["compression"]
 
 [[package]]
 name = "stackemic-projects"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/orbits/projects" }
 dependencies = [
     { name = "stackemic-core" },
@@ -5025,7 +5025,7 @@ requires-dist = [{ name = "stackemic-core", editable = "packages/stackemic" }]
 
 [[package]]
 name = "stackemic-push"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/push" }
 dependencies = [
     { name = "cryptography" },
@@ -5042,7 +5042,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-push-relay"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/push-relay" }
 dependencies = [
     { name = "cryptography" },
@@ -5063,7 +5063,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-ratelimit"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/ratelimit" }
 dependencies = [
     { name = "stackemic-core" },
@@ -5074,7 +5074,7 @@ requires-dist = [{ name = "stackemic-core", editable = "packages/stackemic" }]
 
 [[package]]
 name = "stackemic-soft-delete"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/soft_delete" }
 dependencies = [
     { name = "stackemic-core" },
@@ -5085,7 +5085,7 @@ requires-dist = [{ name = "stackemic-core", editable = "packages/stackemic" }]
 
 [[package]]
 name = "stackemic-sqlite-vectors"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/adapters/sqlite_vectors" }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -5101,7 +5101,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-starlette"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/adapters/starlette" }
 dependencies = [
     { name = "python-multipart" },
@@ -5118,7 +5118,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-swagger"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/adapters/swagger" }
 dependencies = [
     { name = "stackemic-core" },
@@ -5133,7 +5133,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-telemetry"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/telemetry" }
 dependencies = [
     { name = "opentelemetry-api" },
@@ -5154,7 +5154,7 @@ requires-dist = [
 
 [[package]]
 name = "stackemic-timestamps"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/plugins/timestamps" }
 dependencies = [
     { name = "stackemic-core" },
@@ -5165,7 +5165,7 @@ requires-dist = [{ name = "stackemic-core", editable = "packages/stackemic" }]
 
 [[package]]
 name = "stackemic-webmcp"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "packages/adapters/webmcp" }
 dependencies = [
     { name = "stackemic-core" },

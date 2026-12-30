@@ -1,7 +1,7 @@
 {
   "name": "stackemic",
   "displayName": "Stackemic",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": false,
   "publisher": "stackemic",
   "description": "Stackemic language-aware VS Code extension",
