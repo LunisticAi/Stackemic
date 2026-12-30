@@ -221,6 +221,18 @@ def register_dynamic_adapter_mounts(instance: Any, mounts: Any) -> None:
     if any(path in host_paths for _mount, path in regular):
         collision = next(path for _mount, path in regular if path in host_paths)
         raise ValueError(f"Dynamic adapter mount path '{collision}' conflicts with host route.")
+    for application in tuple(getattr(instance, "apps", {}).values()):
+        parent = getattr(application, "mount_path", None)
+        hidden = next(
+            (path for _mount, path in regular if parent and f"{path}/".startswith(f"{parent}/")),
+            None,
+        )
+        if hidden is not None:
+            raise ValueError(
+                f"Dynamic adapter mount path '{hidden}' is below the path of the preserved "
+                f"application '{application.name}', which answers it: '{parent}'. Give the "
+                "application another path: App(..., path=...)."
+            )
     ids: set[int] = getattr(instance, "_adapter_mount_lifespan_ids", set())
     lifespans = getattr(instance, "_adapter_mount_lifespans", [])
     old_routes = list(getattr(target, "routes", ()) or ())

@@ -2,17 +2,19 @@ from __future__ import annotations
 
 import re
 import warnings
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import AsyncIterator, Iterable, Mapping, Sequence
 from contextlib import AsyncExitStack, asynccontextmanager
 from copy import deepcopy
 from dataclasses import dataclass, replace
-from typing import Any, cast
+from typing import Any
 
 from stackemic.core.contracts.applications import (
+    App,
     ApplicationHandle,
     ApplicationMode,
     ApplicationRegistry,
 )
+from stackemic.core.contracts.class_arguments import object_from_class
 from stackemic.core.stacks.identity import PublicNames
 from stackemic.mesh import Network, NetworkConfigError, NetworkContribution
 from stackemic.mesh.admission import JobPolicy
@@ -22,7 +24,6 @@ from stackemic.runtime.boot.app.composition_resolution import ResolvedFactoryCom
 from stackemic.runtime.services.schema_management.target import require_separate_database_files
 
 _APPLICATION_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_-]*$")
-_APPLICATION_PREFIX_PATTERN = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 _APPLICATION_REGISTRY_RESERVED_NAMES = {"get", "items", "keys", "values"}
 
 
@@ -59,8 +60,16 @@ class ApplicationContribution:
     name: str
     mode: ApplicationMode
     source: Any
-    mount_path: str | None
+    app: App
+    path: str = ""
     name_prefix: str = ""
+    servers: bool | Mapping[str, Any] = True
+
+    @property
+    def mount_path(self) -> str | None:
+        """Where the host mounts a preserved application; a merged one is not mounted."""
+
+        return self.path if self.mode == "preserve" else None
 
 
 def _refuse_preserve_children(name: str, application: Any) -> None:
@@ -77,24 +86,18 @@ def _refuse_preserve_children(name: str, application: Any) -> None:
 
 
 def resolve_application_contributions(
-    apps: Sequence[Any] | None,
-    apps_modes: Mapping[str, str] | None,
-    apps_prefixes: Mapping[str, str] | None = None,
+    apps: Iterable[Any] | None,
 ) -> tuple[ApplicationContribution, ...]:
-    children = tuple(apps or ())
-    modes = dict(apps_modes or {})
-    names: list[str] = []
-    sources: dict[str, Any] = {}
-
-    for child in children:
-        if not bool(getattr(child, "_is_stackemic_application", False)):
-            raise TypeError(f"apps= expects Stackemic instances, got {type(child).__name__}.")
-        if getattr(getattr(child, "factories", None), "has_refreshable", False):
+    contributions: dict[str, ApplicationContribution] = {}
+    for item in _listed_applications(apps):
+        app = _as_app(item)
+        source = app.application
+        name = str(getattr(source, "name", "") or "").strip()
+        if getattr(getattr(source, "factories", None), "has_refreshable", False):
             raise ValueError(
-                f"Application '{getattr(child, 'name', '')}' declares refreshable Factories "
+                f"Application '{name}' declares refreshable Factories "
                 "and cannot be composed into another application."
             )
-        name = str(getattr(child, "name", "") or "").strip()
         if not _APPLICATION_NAME_PATTERN.fullmatch(name):
             raise ValueError(
                 "Application name must start with a lowercase letter and contain only "
@@ -102,64 +105,80 @@ def resolve_application_contributions(
             )
         if name in _APPLICATION_REGISTRY_RESERVED_NAMES:
             raise ValueError(f"Application name '{name}' conflicts with application registry API.")
-        if name in sources:
+        if name in contributions:
             raise ValueError(f"apps= contains duplicate application name '{name}'.")
-        names.append(name)
-        sources[name] = child
-
-    expected = set(names)
-    provided = {str(name) for name in modes}
-    if expected != provided:
-        missing = ", ".join(sorted(expected - provided)) or "none"
-        unknown = ", ".join(sorted(provided - expected)) or "none"
-        raise ValueError(
-            "apps_modes must define exactly one mode for every application; "
-            f"missing applications: {missing}; unknown applications: {unknown}."
+        if app.mode == "merge":
+            _refuse_preserve_children(name, source)
+        contributions[name] = ApplicationContribution(
+            name=name,
+            mode=app.mode,
+            source=source,
+            app=app,
+            path=f"/apps/{name}" if app.path is None else app.path,
+            name_prefix=app.prefix,
+            servers=app.mcp,
         )
+    resolved = tuple(contributions.values())
+    _refuse_overlapping_mounts(resolved)
+    return resolved
 
-    prefixes = _application_prefixes(modes, apps_prefixes)
-    contributions: list[ApplicationContribution] = []
-    for name in names:
-        raw_mode = modes[name]
-        if raw_mode not in ("merge", "preserve"):
-            raise ValueError(
-                f"Unsupported application mode {raw_mode!r} for '{name}'; "
-                "expected 'merge' or 'preserve'."
-            )
-        mode = cast(ApplicationMode, raw_mode)
-        if mode == "merge":
-            _refuse_preserve_children(name, sources[name])
-        contributions.append(
-            ApplicationContribution(
-                name=name,
-                mode=mode,
-                source=sources[name],
-                mount_path=f"/apps/{name}" if mode == "preserve" else None,
-                name_prefix=prefixes.get(name, ""),
-            )
+
+def _listed_applications(apps: Any) -> tuple[Any, ...]:
+    if apps is None:
+        return ()
+    if (
+        isinstance(apps, (str, bytes, Mapping, App))
+        or not isinstance(apps, Iterable)
+        or getattr(apps, "_is_stackemic_application", False)
+    ):
+        raise TypeError(
+            f"apps= expects a list of applications, got {type(apps).__name__}. "
+            "Write apps=[App(...)]."
         )
-    return tuple(contributions)
+    return tuple(apps)
 
 
-def _application_prefixes(
-    modes: Mapping[str, str], apps_prefixes: Mapping[str, str] | None
-) -> dict[str, str]:
-    prefixes = dict(apps_prefixes or {})
-    unknown = sorted(str(name) for name in set(prefixes) - set(modes))
-    if unknown:
-        raise ValueError(f"apps_prefixes names unknown applications: {', '.join(unknown)}.")
-    for name, prefix in prefixes.items():
-        if modes[name] == "preserve":
-            raise ValueError(
-                f"apps_prefixes sets a prefix for '{name}', but a preserved application keeps "
-                "its own names. Remove the prefix, or compose the application in merge mode."
-            )
-        if not isinstance(prefix, str) or not _APPLICATION_PREFIX_PATTERN.fullmatch(prefix):
-            raise ValueError(
-                f"The apps_prefixes value for '{name}' must start with an uppercase letter and "
-                f"contain only letters and digits, for example 'Billing'; got {prefix!r}."
-            )
-    return prefixes
+def _as_app(item: Any) -> App:
+    item = object_from_class(item, option="apps", base=App)
+    if not isinstance(item, App):
+        if isinstance(item, type) or not getattr(item, "_is_stackemic_application", False):
+            shown = item.__name__ if isinstance(item, type) else type(item).__name__
+            raise TypeError(f"apps= expects App or Stackemic instances, got {shown}.")
+        return App(item)
+    if not {"application", "mode", "path", "prefix", "mcp"} <= set(vars(item)):
+        raise TypeError(
+            f"apps=: {type(item).__name__} does not call super().__init__(application, ...) "
+            "in its constructor."
+        )
+    # A subclass can assign the attributes again, so check the values that the host uses.
+    return _checked_copy(item)
+
+
+def _checked_copy(app: App) -> App:
+    path = "/" if app.path == "" else app.path
+    checked = App(app.application, mode=app.mode, path=path, prefix=app.prefix, mcp=app.mcp)
+    app.path, app.prefix, app.mcp = checked.path, checked.prefix, checked.mcp
+    return app
+
+
+def _refuse_overlapping_mounts(contributions: Sequence[ApplicationContribution]) -> None:
+    """A mount answers every path below it, so two mounts never contain each other."""
+
+    mounts = [item for item in contributions if item.mode == "preserve"]
+    for index, first in enumerate(mounts):
+        for second in mounts[index + 1 :]:
+            if is_below(first.path, second.path) or is_below(second.path, first.path):
+                raise ValueError(
+                    f"Applications '{first.name}' ({first.path}) and '{second.name}' "
+                    f"({second.path}) use overlapping paths in preserve mode. Give each one its "
+                    "own path: App(..., path=...)."
+                )
+
+
+def is_below(path: str, parent: str) -> bool:
+    """Whether a URL path is ``parent`` or below it."""
+
+    return path == parent or path.startswith(f"{parent}/")
 
 
 # Settings that the root owns in merge mode, with the values that mean "not set". A merged
@@ -373,6 +392,8 @@ def bind_application_registry(
     instance: Any,
     contributions: Sequence[ApplicationContribution],
     stacks: Sequence[type] = (),
+    *,
+    prefix: str = "",
 ) -> None:
     handles = {
         contribution.name: ApplicationHandle(
@@ -381,6 +402,7 @@ def bind_application_registry(
             source=contribution.source,
             runtime=instance if contribution.mode == "merge" else contribution.source,
             mount_path=contribution.mount_path,
+            path=contribution.mount_path or f"{prefix}{contribution.path}",
         )
         for contribution in contributions
     }
@@ -389,15 +411,17 @@ def bind_application_registry(
     stack_application_ids: dict[str, str] = {}
     stack_job_policies: dict[str, JobPolicy] = {}
     stack_application_names: dict[type[Any], str] = {}
-    name_prefixes: dict[type[Any], str] = {}
+    published: dict[type[Any], tuple[str, str]] = {}
     for contribution in contributions:
         if contribution.mode != "merge":
             continue
         child_composition = contribution.source.runtime_state.composition
         for stack in child_composition.stacks:
             stack_application_names[stack] = contribution.name
-            name_prefixes[stack] = (
-                f"{contribution.name_prefix}{contribution.source.public_names.prefix(stack)}"
+            child_names = contribution.source.public_names
+            published[stack] = (
+                f"{contribution.name_prefix}{child_names.prefix(stack)}",
+                f"{contribution.path}{child_names.path(stack)}",
             )
             scope_id = str(getattr(stack, "_stack_scope_id", "") or "")
             if scope_id:
@@ -410,7 +434,9 @@ def bind_application_registry(
     instance._stack_application_ids = stack_application_ids
     instance._stack_job_policies = stack_job_policies
     instance._stack_application_names = stack_application_names
-    instance.public_names = PublicNames((stack, name_prefixes.get(stack, "")) for stack in stacks)
+    instance.public_names = PublicNames(
+        (stack, *published.get(stack, ("", ""))) for stack in stacks
+    )
 
 
 def bind_application_manifest(instance: Any) -> None:
@@ -443,7 +469,8 @@ def mount_preserved_applications(instance: Any) -> None:
     parent_lifespan = getattr(router, "lifespan_context", None)
     if not callable(mount) or router is None or not callable(parent_lifespan):
         raise TypeError(
-            "apps_modes='preserve' requires a primary ASGI adapter with mount and lifespan support."
+            "App(..., mode='preserve') requires a primary ASGI adapter with mount and lifespan "
+            "support."
         )
 
     existing_paths = {
@@ -464,9 +491,12 @@ def mount_preserved_applications(instance: Any) -> None:
                 f"Preserved application '{contribution.name}' must expose a mountable ASGI app with lifespan support."
             )
         mount_path = str(contribution.mount_path or "").rstrip("/")
-        if mount_path in existing_paths:
+        # The host answers its own routes first, so a route below the mount hides a child route.
+        hidden = next((path for path in sorted(existing_paths) if is_below(path, mount_path)), None)
+        if hidden is not None:
             raise ValueError(
-                f"Application mount path '{mount_path}' conflicts with an existing route."
+                f"Application mount path '{mount_path}' conflicts with an existing route: "
+                f"'{hidden}'. Give '{contribution.name}' another path: App(..., path=...)."
             )
         child_project_key = str(
             getattr(getattr(child, "runtime_project_ref", None), "key", "") or ""
@@ -475,7 +505,6 @@ def mount_preserved_applications(instance: Any) -> None:
             raise ValueError(
                 f"Preserved application '{contribution.name}' must use a project_key distinct from its parent."
             )
-        existing_paths.add(mount_path)
         child_lifespans.append((child_target, child_lifespan))
         if instance.public_origin and child.public_origin != instance.public_origin:
             if _publishes_mcp_over_http(child):
@@ -521,53 +550,124 @@ def application_topology(instance: Any) -> dict[str, dict[str, Any]]:
 
 
 def _compose_application_context(host_ctx: Any, contexts: Mapping[str, Any]) -> Any:
-    if isinstance(host_ctx, Mapping) and "apps" in host_ctx:
-        raise ValueError(
-            "Stackemic ctx uses the reserved 'apps' key when merged apps are configured."
-        )
-    has_provider = callable(host_ctx) or any(callable(value) for value in contexts.values())
-    if not has_provider:
+    """Add the ``ctx`` of each merged application under ``apps``.
+
+    A mapping of the host stays a mapping. The provider of a child stays under its name, and
+    each request renders it.
+    """
+
+    apps = {
+        name: value if callable(value) else dict(value or {}) for name, value in contexts.items()
+    }
+    if not callable(host_ctx):
         host = dict(host_ctx or {})
-        return {
-            **host,
-            "apps": {
-                name: dict(value) if isinstance(value, Mapping) else {}
-                for name, value in contexts.items()
-            },
-        }
+        if "apps" in host:
+            raise ValueError(
+                "Stackemic ctx uses the reserved 'apps' key when merged apps are configured."
+            )
+        return {**host, "apps": apps}
 
     def composed_ctx(**kwargs: Any) -> Mapping[str, Any]:
-        rendered_host = _render_context(host_ctx, owner="Stackemic", kwargs=kwargs)
-        if "apps" in rendered_host:
+        rendered = host_ctx(**kwargs)
+        if rendered is None:
+            rendered = {}
+        if not isinstance(rendered, Mapping):
+            raise TypeError("Stackemic ctx provider must return a mapping.")
+        if "apps" in rendered:
             raise ValueError(
                 "Stackemic ctx provider returned the reserved 'apps' key when merged apps are configured."
             )
-        rendered_apps = {
-            name: _render_context(value, owner=f"Application '{name}'", kwargs=kwargs)
-            for name, value in contexts.items()
-        }
-        return {**rendered_host, "apps": rendered_apps}
+        return {**rendered, "apps": apps}
 
     return composed_ctx
 
 
-def _render_context(source: Any, *, owner: str, kwargs: Mapping[str, Any]) -> dict[str, Any]:
-    rendered = source(**kwargs) if callable(source) else source
-    if rendered is None:
-        return {}
-    if not isinstance(rendered, Mapping):
-        raise TypeError(f"{owner} ctx provider must return a mapping.")
-    return dict(rendered)
+def serve_merged_servers(instance: Any) -> None:
+    """Serve the MCP servers that the merged applications declare, as each ``App`` selects them."""
+
+    hosts = {
+        adapter.interface_name: (adapter, instance.outputs[name])
+        for name, adapter in instance.adapters.items()
+        if adapter.interface_name == "mcp"
+    }
+    for contribution in instance._application_contributions:
+        if contribution.mode != "merge":
+            continue
+        source = contribution.source
+        outputs = [
+            (adapter, source.outputs[name])
+            for name, adapter in source.adapters.items()
+            if adapter.interface_name == "mcp"
+        ]
+        declared = tuple(
+            name for adapter, output in outputs for name in adapter.server_names(output)
+        )
+        names = _served_names(contribution, declared)
+        if contribution.servers is False:
+            continue
+        if "mcp" not in hosts:
+            _report_unserved_servers(contribution, tuple(names))
+            continue
+        host_adapter, host_output = hosts["mcp"]
+        for _adapter, output in outputs:
+            # The host output changes with each server, so read it again.
+            host_adapter.serve_merged(
+                instance.outputs[host_output.name],
+                output,
+                application=contribution.name,
+                names=names,
+            )
+
+
+def _served_names(
+    contribution: ApplicationContribution, declared: tuple[str, ...]
+) -> dict[str, str]:
+    """The public name of each server that the host serves for a merged application."""
+
+    servers = contribution.servers
+    if isinstance(servers, bool):
+        return {name: name for name in declared} if servers else {}
+    unknown = sorted(set(servers) - set(declared))
+    if unknown:
+        available = ", ".join(declared) or "none"
+        raise ValueError(
+            f"App option of application '{contribution.name}': mcp names the server "
+            f"'{unknown[0]}', which the application does not declare. Declared: [{available}]."
+        )
+    selected = {name: servers.get(name, name) for name in declared}
+    return {name: str(target) for name, target in selected.items() if target is not False}
+
+
+def _report_unserved_servers(contribution: ApplicationContribution, names: tuple[str, ...]) -> None:
+    if not names:
+        return
+    message = (
+        f"The host does not serve the MCP servers of application '{contribution.name}' "
+        f"({', '.join(names)}), because it has no MCP adapter. Add FastMCPAdapter() to "
+        "adapters=[...] of the host, or set App(..., mcp=False)."
+    )
+    if isinstance(contribution.servers, Mapping):
+        raise ValueError(message)
+    warnings.warn(message, RuntimeWarning, stacklevel=2)
+
+
+def attach_applications(instance: Any) -> None:
+    """Tell each composed application that its host is built."""
+
+    for contribution in instance._application_contributions:
+        contribution.app.on_attach(instance)
 
 
 __all__ = [
     "ApplicationContribution",
     "application_topology",
+    "attach_applications",
     "bind_application_manifest",
     "bind_application_registry",
     "check_merged_application_settings",
     "merge_application_composition",
     "mount_preserved_applications",
     "resolve_application_contributions",
+    "serve_merged_servers",
     "root_owned_settings",
 ]

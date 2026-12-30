@@ -64,7 +64,6 @@ def _artifacts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, method: str, pre
         stacks=[root_stack],
         prefix=prefix,
         apps=[child],
-        apps_modes={"same-name-child": "merge"},
         database=testing_database_for([root_stack, CHILD_STACK]),
         policy_defaults={"auth": {"enabled": False, "required": False}},
     )

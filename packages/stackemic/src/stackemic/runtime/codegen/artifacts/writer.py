@@ -191,6 +191,7 @@ def write_artifacts(
         base_url=router.get("base_url", ""),
         emit_openapi_json=False,
         emit_router_json=False,
+        strict=True,
     )
     if runtime_instance is not None:
         plugin_manager = getattr(runtime_instance, "_plugin_manager", None)

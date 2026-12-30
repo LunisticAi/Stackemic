@@ -31,7 +31,8 @@ def build_config(instance: Any) -> ConfigGraph:
         config_cls = getattr(stack_cls, "_latest_subclass", None) or stack_cls
         application_id = instance._stack_application_names.get(stack_cls)
         config = config_cls.get_config(
-            prefix=instance.prefix, name_prefix=instance.public_names.prefix(stack_cls)
+            prefix=f"{instance.prefix}{instance.public_names.path(stack_cls)}",
+            name_prefix=instance.public_names.prefix(stack_cls),
         )
 
         for model_spec in config.models.values():

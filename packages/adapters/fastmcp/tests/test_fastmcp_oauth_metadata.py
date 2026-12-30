@@ -13,7 +13,7 @@ from fastmcp.server.auth import RemoteAuthProvider
 from fastmcp.server.auth.oauth_proxy import OAuthProxy
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 from key_value.aio.stores.memory import MemoryStore
-from stackemic import GET, BaseModel, Stack, Stackemic
+from stackemic import GET, App, BaseModel, Stack, Stackemic
 from stackemic.adapters.fastmcp import FastMCPAdapter
 from stackemic.tooling.testing.helpers import testing_database_for
 from starlette.responses import PlainTextResponse
@@ -119,8 +119,7 @@ async def test_a_preserved_child() -> None:
     child.fastmcp.server("support", access="public", auth=_remote("/mcp/support"))
     root = Stackemic(
         "root",
-        apps=[child],
-        apps_modes={"billing": "preserve"},
+        apps=[App(child, mode="preserve")],
         database=testing_database_for([]),
         public_origin=ORIGIN,
     )

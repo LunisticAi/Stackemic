@@ -19,20 +19,27 @@ class StackIdentity(NamedTuple):
 
 
 class PublicNames:
-    """The names that an application publishes for the classes of its stacks.
+    """The names and the URL paths that an application publishes for the classes of its stacks.
 
-    A root can put a prefix before the class names of a merged application. A class that two
-    applications use keeps the name of the first one, and the root comes first.
+    A root can put a prefix before the class names of a merged application, and a path before
+    its routes. A class that two applications use keeps those of the first one, and the root
+    comes first.
     """
 
-    def __init__(self, prefixes: Iterable[tuple[type, str]] = ()) -> None:
+    def __init__(self, stacks: Iterable[tuple[type, str, str]] = ()) -> None:
         self._prefixes: dict[type, str] = {}
-        for stack, prefix in prefixes:
+        self._paths: dict[type, str] = {}
+        for stack, prefix, path in stacks:
             for owner in stack_classes(stack):
                 self._prefixes.setdefault(owner, prefix)
+                self._paths.setdefault(owner, path)
 
     def prefix(self, owner: type) -> str:
         return self._prefixes.get(owner, "")
+
+    def path(self, owner: type) -> str:
+        """The path before the routes of a class, without the ``prefix`` of the root."""
+        return self._paths.get(owner, "")
 
     def name(self, owner: type) -> str:
         return public_class_name(owner, self.prefix(owner))

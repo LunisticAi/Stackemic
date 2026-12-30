@@ -400,9 +400,9 @@ def _with_child(root: Path, *, mode: str, imports: str, stacks: str) -> None:
         root / "app.py",
         "layout-probe",
         root,
-        imports=f"from child_probe.app import api as child\n{imports}",
+        imports=f"from stackemic import App\nfrom child_probe.app import api as child\n{imports}",
         stacks=stacks,
-        options=f'apps=[child], apps_modes={{"child-probe": "{mode}"}},',
+        options=f'apps=[App(child, mode="{mode}")],',
     )
 
 
@@ -415,7 +415,7 @@ def test_the_root_selects_the_endpoints_of_a_merged_child(
     _write(tmp_path / "child_probe" / "workers.py", 'raise RuntimeError("loaded")')
     server = serve([*_UVICORN, "app:app"], tmp_path)
 
-    _assert_in_pool(server, server.get("/api/inner/where"), "root")
+    _assert_in_pool(server, server.get("/api/apps/child-probe/inner/where"), "root")
 
 
 def test_a_merged_child_brings_no_pool(tmp_path: Path, serve: Callable[..., Server]) -> None:
@@ -423,7 +423,7 @@ def test_a_merged_child_brings_no_pool(tmp_path: Path, serve: Callable[..., Serv
     _pool(tmp_path / "child_probe" / "workers.py", "child_probe.app", "Inner.*", "child")
     server = serve([*_UVICORN, "app:app"], tmp_path)
 
-    assert server.get("/api/inner/where")["pool"] is None
+    assert server.get("/api/apps/child-probe/inner/where")["pool"] is None
 
 
 def test_a_preserved_child_has_its_own_pool(tmp_path: Path, serve: Callable[..., Server]) -> None:

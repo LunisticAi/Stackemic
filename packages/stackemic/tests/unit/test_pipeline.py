@@ -1018,3 +1018,26 @@ def test_identity_engine_keeps_scoped_identity_plugins() -> None:
     assert identity.identity is True
     assert audit.identity is False
     assert engine.identity_engine()._plugins == [identity]
+    assert engine.connection_engine()._plugins == [identity]
+
+
+def test_connection_engine_reaches_a_scoped_identity_plugin() -> None:
+    from stackemic.core.execution.policies.contracts import PolicyPlugin
+    from stackemic.plugins.manager import ScopedPolicyPlugin
+    from stackemic.plugins.sdk.context import PluginScope
+
+    class ConnectionPolicy(PolicyPlugin):
+        name = "api_key"
+        identity = True
+
+    class ApiKeyPolicy(ConnectionPolicy):
+        def for_connection(self) -> PolicyPlugin:
+            return ConnectionPolicy()
+
+    scope = PluginScope(kind="app", id="app", name="app")
+    engine = PolicyEngine([ScopedPolicyPlugin(scope=scope, plugin=ApiKeyPolicy())])
+
+    [connection] = engine.connection_engine()._plugins
+    assert isinstance(connection, ScopedPolicyPlugin)
+    assert type(connection.plugin) is ConnectionPolicy
+    assert type(engine.identity_engine()._plugins[0].plugin) is ApiKeyPolicy

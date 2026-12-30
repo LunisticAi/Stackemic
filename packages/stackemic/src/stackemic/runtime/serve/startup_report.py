@@ -227,6 +227,7 @@ def _mcp_servers(output: Any, closed: Mapping[str, str]) -> list[dict[str, Any]]
         described.append(
             {
                 "server": str(name),
+                "application": server.get("application"),
                 "endpoints": len(server.get("routes") or ()),
                 "paths": paths,
                 "opened": [closed[route] for route in public if route in closed],
@@ -368,7 +369,11 @@ def _rows(facts: Mapping[str, Any]) -> list[tuple[str, str]]:
     servers = facts["mcp"]
     if servers:
         # The first transport of a server is enough to find it.
-        paths = [path for server in servers for path in server["paths"][:1]]
+        paths = [
+            f"{path} (from {server['application']})" if server.get("application") else path
+            for server in servers
+            for path in server["paths"][:1]
+        ]
         endpoints = sum(server["endpoints"] for server in servers)
         rows.append(
             (

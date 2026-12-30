@@ -287,9 +287,10 @@ def build_model_catalog(
                 continue
             name_prefix = names.prefix(model)
             public_name = names.name(model)
+            app_path = names.path(model)
             cfg = (
-                model.get_config(name_prefix=name_prefix)
-                if name_prefix and _is_stack_class(model)
+                model.get_config(prefix=app_path, name_prefix=name_prefix)
+                if (name_prefix or app_path) and _is_stack_class(model)
                 else model.get_config()
             )
             identifier = _model_identifier(model)
@@ -422,11 +423,11 @@ def build_model_catalog(
                     if route_seg is None:
                         route_seg = method_name
                     if route_seg == "":
-                        path = _canonical_path(f"{base_prefix}/{route_base}")
+                        path = _canonical_path(f"{base_prefix}{app_path}/{route_base}")
                     elif str(route_seg).startswith("/"):
-                        path = _canonical_path(f"{base_prefix}/{route_base}{route_seg}")
+                        path = _canonical_path(f"{base_prefix}{app_path}/{route_base}{route_seg}")
                     else:
-                        path = _canonical_path(f"{base_prefix}/{route_base}/{route_seg}")
+                        path = _canonical_path(f"{base_prefix}{app_path}/{route_base}/{route_seg}")
 
                     openapi_entry = openapi_lookup.get((method_http, path), {})
                     router_entry = router_index.get((method_http, path), {})
@@ -473,8 +474,12 @@ def build_model_catalog(
                         if isinstance(alias, str) and isinstance(target, type):
                             namespaces[alias] = _model_identifier(target)
 
+            class_name = str(getattr(model, "__name__", identifier))
             catalog[identifier] = {
-                "name": public_name,
+                "name": class_name,
+                # The name in schemas, exports and endpoint IDs, when an application prefix
+                # changes it. "module" and "name" are the identity, so they never change.
+                **({"public_name": public_name} if public_name != class_name else {}),
                 "module": getattr(model, "__module__", None),
                 "table_name": table,
                 "kind": "model",

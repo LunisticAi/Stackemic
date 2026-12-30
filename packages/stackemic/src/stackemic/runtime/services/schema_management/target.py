@@ -73,16 +73,11 @@ class ApplicationDatabase:
     instance: Any
     parents: tuple[str, ...]  # names of the applications below the host, this one last
     file: Path | None  # None when the database is in memory
+    mount_path: str | None = None  # the path of the application below the host; None for the host
 
     @property
     def name(self) -> str:
         return str(self.instance.name)
-
-    @property
-    def mount_path(self) -> str | None:
-        """The path of the application below the host; None for the host."""
-
-        return "".join(f"/apps/{name}" for name in self.parents) or None
 
 
 def process_databases(instance: Any) -> tuple[ApplicationDatabase, ...]:
@@ -92,12 +87,19 @@ def process_databases(instance: Any) -> tuple[ApplicationDatabase, ...]:
     application has no entry: its tables are in the database of its root.
     """
 
-    def visit(application: Any, parents: tuple[str, ...]) -> Iterator[ApplicationDatabase]:
+    def visit(
+        application: Any, parents: tuple[str, ...], path: str
+    ) -> Iterator[ApplicationDatabase]:
         for child in tuple(getattr(application, "preserved_applications", ()) or ()):
-            yield from visit(child, (*parents, str(child.name)))
-        yield ApplicationDatabase(application, parents, sqlite_database_path(application))
+            name = str(child.name)
+            yield from visit(
+                child, (*parents, name), f"{path}{application.apps[name].mount_path or ''}"
+            )
+        yield ApplicationDatabase(
+            application, parents, sqlite_database_path(application), path or None
+        )
 
-    return tuple(visit(instance, ()))
+    return tuple(visit(instance, (), ""))
 
 
 def process_database_files(instance: Any) -> tuple[Path, ...]:

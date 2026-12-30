@@ -5,8 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from stackemic.runtime.http.cors import CORSMiddleware
-from stackemic.runtime.http.middleware import apply_cors
+from stackemic.transport.cors import CORSMiddleware, apply_cors
 from starlette.applications import Starlette
 from starlette.responses import PlainTextResponse
 from starlette.routing import Route

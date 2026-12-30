@@ -9,7 +9,7 @@ import time
 from typing import Any
 
 import pytest
-from stackemic import GET, BaseModel, RuntimeStartEvent, RuntimeStopEvent, Stack, Stackemic
+from stackemic import GET, App, BaseModel, RuntimeStartEvent, RuntimeStopEvent, Stack, Stackemic
 from stackemic import workers as workers_module
 from stackemic.runtime.serve.lifecycle import RuntimeLifecycle
 from stackemic.tooling.testing import testing_database_for
@@ -257,8 +257,7 @@ def _root(child: Stackemic, mode: str) -> Stackemic:
         database=testing_database_for([Root, *child.config.models]),
         mode="dev",
         schema_management={"mode": "bootstrap"},
-        apps=[child],
-        apps_modes={child.name: mode},
+        apps=[App(child, mode=mode)],
     )
 
 

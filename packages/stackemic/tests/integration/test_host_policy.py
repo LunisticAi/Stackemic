@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from stackemic import GET, BaseModel, Stack, Stackemic
+from stackemic import GET, App, BaseModel, Stack, Stackemic
 from stackemic.tooling.testing import testing_database_for
 from stackemic.websocket import WEBSOCKET, WebSocketConnection
 from starlette.testclient import TestClient
@@ -113,8 +113,7 @@ def test_a_preserved_child_does_not_repeat_the_check(adapter: str) -> None:
     child = make_public_app("host_child", stacks=[HostSurface], adapters=[adapter])
     root = Stackemic(
         "host_root",
-        apps=[child],
-        apps_modes={"host_child": "preserve"},
+        apps=[App(child, mode="preserve")],
         adapters=[adapter],
         database=testing_database_for([]),
         public_origin="https://shop.example.com",

@@ -32,7 +32,6 @@ def make_root(tmp_path):
                 schema_management=BOOTSTRAP,
             )
         ],
-        apps_modes={"push": "merge"},
         database=SQLite(str(tmp_path / "root.db")),
         jobs=JobsConfig(),
         access=Access(permissions=("client",)),

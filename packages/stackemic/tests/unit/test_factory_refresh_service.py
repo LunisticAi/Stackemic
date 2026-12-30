@@ -266,7 +266,6 @@ def test_refreshable_child_application_is_rejected() -> None:
             stacks=[Stack(BaseModel)],
             adapters=[_RecordingAdapter()],
             apps=[child],
-            apps_modes={"refresh-service": "merge"},
             database=SQLite(),
             mode="dev",
             schema_management={"mode": "bootstrap"},

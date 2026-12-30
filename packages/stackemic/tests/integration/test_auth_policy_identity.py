@@ -12,7 +12,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from sqlalchemy import Boolean, Integer
 from sqlalchemy.orm import Mapped, mapped_column
-from stackemic import GET, POST, BaseModel, Session, Stack, Stackemic, request_transport
+from stackemic import GET, POST, App, BaseModel, Session, Stack, Stackemic, request_transport
 from stackemic.adapters.fastmcp import FastMCPAdapter
 from stackemic.adapters.fastmcp.request.transport import build_mcp_transport_request
 from stackemic.core.execution.policies.contracts import PolicyContext
@@ -202,7 +202,6 @@ def _merged_root(child_policy: Any = None) -> Stackemic:
         stacks=[IdentityProbe],
         prefix="/api",
         apps=[child],
-        apps_modes={"identity-child": "merge"},
         database=testing_database_for([IdentityProbe, IdentityChild]),
         plugins=[Auth(_config())],
     )
@@ -210,7 +209,10 @@ def _merged_root(child_policy: Any = None) -> Stackemic:
 
 def test_merged_child_policy_cannot_remove_the_root_identity_check() -> None:
     with TestClient(_merged_root(_noop).app, raise_server_exceptions=False) as client:
-        assert client.get("/api/auth_policy_identity_child/secret").status_code == 403
+        assert (
+            client.get("/api/apps/identity-child/auth_policy_identity_child/secret").status_code
+            == 403
+        )
 
 
 def _policy_only(policy: Any) -> Stackemic:
@@ -361,7 +363,6 @@ def test_root_endpoint_passes_its_principal_to_a_merged_child() -> None:
         stacks=[IdentityProbe, caller],
         prefix="/api",
         apps=[child],
-        apps_modes={"identity-child": "merge"},
         database=testing_database_for([IdentityProbe, caller, IdentityChild]),
         plugins=[Auth(_config())],
     )
@@ -391,8 +392,7 @@ def test_root_endpoint_passes_its_principal_to_a_preserved_child() -> None:
         "identity-preserving-root",
         stacks=[IdentityProbe, caller],
         prefix="/api",
-        apps=[child],
-        apps_modes={"identity-preserved": "preserve"},
+        apps=[App(child, mode="preserve")],
         database=testing_database_for([IdentityProbe, caller]),
         plugins=[Auth(_config())],
     )
@@ -461,3 +461,46 @@ async def test_connection_identity_admission_with_only_an_auth_policy() -> None:
     admits = api._executor.admits_identity
     assert await admits(spec, build_mcp_transport_request(headers={"x-key": "known"})) is True
     assert await admits(spec, build_mcp_transport_request(headers={})) is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("refuses", [False, True])
+async def test_connection_admission_leaves_the_policy_to_the_call(refuses: bool) -> None:
+    calls: list[str] = []
+
+    def policy(spec: Any, _request: Any, _config: Any) -> None:
+        calls.append(spec.method_name)
+        if refuses and spec.method_name == "secret":
+            raise PermissionDeniedError("refused by the policy")
+
+    api = _api(policy)
+    token = JWTProvider(JWT).create_access_token({"sub": "7"}, token_version=0)
+    headers = {"authorization": f"Bearer {token}"}
+    with TestClient(api.app, raise_server_exceptions=False) as client:
+        assert client.post(f"{BASE}/seed", json={"user_id": 7}).status_code == 201
+        calls.clear()
+        spec = next(spec for spec in api.config.iter_routes() if spec.method_name == "secret")
+
+        request = build_mcp_transport_request(headers=headers)
+        assert await api._executor.admits_identity(spec, request) is True
+        assert calls == []
+
+        assert client.get(SECRET, headers=headers).status_code == (403 if refuses else 200)
+        assert calls == ["secret"]
+
+
+@pytest.mark.asyncio
+async def test_connection_admission_asks_a_policy_that_identifies_the_caller() -> None:
+    """Without a user from the provider, the policy can still establish one."""
+
+    def policy(_spec: Any, request: Any, _config: Any) -> None:
+        if request.headers.get("x-key") == "known":
+            request.state.user = SimpleNamespace(id=1)
+
+    api = _api(policy)
+    spec = next(spec for spec in api.config.iter_routes() if spec.method_name == "secret")
+    with TestClient(api.app):
+        admits = api._executor.admits_identity
+        known = build_mcp_transport_request(headers={"x-key": "known"})
+        assert await admits(spec, known) is True
+        assert await admits(spec, build_mcp_transport_request(headers={})) is False

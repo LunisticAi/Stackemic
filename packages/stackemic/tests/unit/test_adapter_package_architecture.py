@@ -323,9 +323,15 @@ def _assert_profile_entry_points(
         for node in adapter_class.body
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     }
-    assert methods <= {"__init__", "build", "prepare_refresh", "prepare_response"}, (
-        f"{adapter_class}: unexpected adapter methods {sorted(methods)}"
-    )
+    allowed = {
+        "__init__",
+        "build",
+        "prepare_refresh",
+        "prepare_response",
+        "serve_merged",
+        "server_names",
+    }
+    assert methods <= allowed, f"{adapter_class}: unexpected adapter methods {sorted(methods)}"
 
 
 def _assert_transport_role_packages(source_root: Path) -> None:

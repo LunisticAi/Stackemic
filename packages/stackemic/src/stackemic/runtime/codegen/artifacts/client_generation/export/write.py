@@ -7,7 +7,11 @@ from typing import Any, Dict
 
 from stackemic.runtime.codegen.catalog.cache import _atomic_write_text
 
-from ..artifacts_contract import GENERATION_METADATA_KEYS, compute_artifact_etag
+from ..artifacts_contract import (
+    GENERATION_METADATA_KEYS,
+    assert_strict_artifact_v3,
+    compute_artifact_etag,
+)
 
 
 def write_json(path: Path, payload: Any) -> None:
@@ -91,6 +95,8 @@ def write_client_artifacts(
     }
     artifacts["etag"] = compute_artifact_etag(artifacts)
 
+    if options.strict:
+        assert_strict_artifact_v3(artifacts)
     write_json(artifact_path, artifacts)
     write_json(output_dir / "stackemic.models.json", model_catalog)
 

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from stackemic import GET, BaseModel, Stack, Stackemic, network
+from stackemic import GET, App, BaseModel, Stack, Stackemic, network
 from stackemic.access import Access, AccessError
 from stackemic.databases import SQLite
 
@@ -57,7 +57,6 @@ def test_a_merged_application_adds_its_permissions_and_roles(tmp_path):
         [Stack(AccessRoot)],
         access=Access(permissions=("top",)),
         apps=[child],
-        apps_modes={"child": "merge"},
     )
     assert root.access.vocabulary == {"admin", "top", "kid"}
     assert root.access.expand(("minor",)) == ("kid",)
@@ -72,7 +71,6 @@ def test_a_merged_role_with_other_permissions_fails_at_construction(tmp_path):
             [Stack(AccessRoot)],
             access=Access(permissions=("top",), roles={"r": ("top",)}),
             apps=[child],
-            apps_modes={"child": "merge"},
         )
 
 
@@ -82,8 +80,7 @@ def test_a_preserved_application_keeps_its_own_access(tmp_path):
         tmp_path,
         "root",
         [Stack(AccessRoot)],
-        apps=[child],
-        apps_modes={"child": "preserve"},
+        apps=[App(child, mode="preserve")],
     )
     assert root.access.vocabulary == {"admin"}
     assert child.access.vocabulary == {"admin", "kid"}

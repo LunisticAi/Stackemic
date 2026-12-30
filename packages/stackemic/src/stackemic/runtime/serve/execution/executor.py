@@ -629,9 +629,11 @@ class RouteExecutor:
     async def admits_identity(self, route_spec: RouteSpec, transport_request: Any) -> bool:
         """Whether the application accepts the credential of a connection.
 
-        Only the identity policies run, and no endpoint. A caller that the route refuses
-        for a missing permission is still an accepted identity. Other failures
-        propagate: a database error must not look like a bad credential.
+        Only the identity policies run, and no endpoint. When an identity provider finds
+        the user, the application policy does not run: it decides on each call, and it can
+        have side effects. A caller that the route refuses for a missing permission is
+        still an accepted identity. Other failures propagate: a database error must not
+        look like a bad credential.
         """
 
         context = self._build_admission_context(
@@ -645,7 +647,7 @@ class RouteExecutor:
         )
         if context.policy_engine is None:
             return False
-        context.policy_engine = context.policy_engine.identity_engine()
+        context.policy_engine = context.policy_engine.connection_engine()
         with request_redaction_scope(transport_request):
             try:
                 await run_pre_policies_async(route_spec, context)

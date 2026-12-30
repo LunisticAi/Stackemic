@@ -357,7 +357,6 @@ def merged_node(
             app_name="cluster-app",
             stacks=[NetJobProbe],
             apps=children,
-            apps_modes={"alpha": "merge", "beta": "merge"},
             network=make_network(local, roles=roles, queues=queues, **options, **(network or {})),
             jobs=JobsConfig(**JOB_TIMING, **jobs),
             policy_defaults={"auth": {"enabled": False}},

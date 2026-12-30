@@ -12,6 +12,7 @@ from stackemic.runtime.boot.app.adapter_outputs import (
 from stackemic.runtime.boot.app.applications import (
     bind_application_manifest,
     mount_preserved_applications,
+    serve_merged_servers,
 )
 from stackemic.runtime.boot.app.assembly import resolve_graph_interfaces
 from stackemic.runtime.boot.bootstrap.state import RuntimeState
@@ -57,6 +58,7 @@ def finalize_bootstrap_assembly(
     instance.adapter_contexts = {name: output.context for name, output in instance.outputs.items()}
     state.adapter_contexts = instance.adapter_contexts
     attach_adapter_runtime_exports(instance, instance.outputs)
+    serve_merged_servers(instance)
     mount_preserved_applications(instance)
     instance.app = instance.outputs[instance.primary_adapter_name].target
     serve_when_ready(instance)

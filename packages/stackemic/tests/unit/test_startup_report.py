@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from stackemic import GET, POST, BaseModel, JobsConfig, Stack, Stackemic
+from stackemic import GET, POST, App, BaseModel, JobsConfig, Stack, Stackemic
 from stackemic.adapters.sdk import application_lifespan_for
 from stackemic.databases import SQLite
 from stackemic.runtime.serve import startup_report
@@ -403,7 +403,7 @@ def test_only_the_root_announces_a_preserved_application(
             return {"ok": True}
 
     child = _application(tmp_path, "billing", stacks=[Bill])
-    root = _application(tmp_path, apps=[child], apps_modes={"billing": "preserve"})
+    root = _application(tmp_path, apps=[App(child, mode="preserve")])
     with TestClient(root.app):
         pass
     report = terminal.getvalue()
@@ -426,7 +426,7 @@ def test_a_start_that_fails_after_the_core_announces_nothing(
     def refuse(_event: object) -> None:
         raise RuntimeError("the child refuses to start")
 
-    root = _application(tmp_path, apps=[child], apps_modes={"billing": "preserve"})
+    root = _application(tmp_path, apps=[App(child, mode="preserve")])
     with pytest.raises(RuntimeError, match="the child refuses to start"):
         with TestClient(root.app):
             pass

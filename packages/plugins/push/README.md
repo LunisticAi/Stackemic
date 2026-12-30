@@ -18,7 +18,6 @@ root = Stackemic(
     "root",
     stacks=[Notifications],
     apps=[push_application(SQLite("push.db"))],
-    apps_modes={"push": "merge"},
     database=SQLite("root.db"),
     jobs=JobsConfig(),
     access=Access(roles={"phone": (PUSH_REGISTER,), "operator": (PUSH_ADMIN,)}),

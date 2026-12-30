@@ -55,6 +55,7 @@ from ..projection.options import MCP_EXTENSION_FIELDS
 from ..specs import FastMCPServerSpec
 from .body_limit import DEFAULT_MAX_BODY_BYTES, body_limit_middleware
 from .catalog import catalog_value
+from .merged import MergedApplicationView
 from .publication import OAuthIssuer, ServerPublication, verifies_any_audience
 from .refresh import McpRefresh, ServerRefresh, component_storage
 from .servers import (
@@ -196,19 +197,87 @@ def _server_options(options: Mapping[str, Any]) -> dict[str, Any]:
 
 
 @dataclass(frozen=True)
-class _ServerDefinition:
-    """The authored inputs of one server, kept so a Factory refresh can resolve them again."""
+class _AuthoredServer:
+    """The authored inputs of one server, kept so that its routes can be resolved again.
+
+    A Factory refresh resolves them against the new graph, and the host of a merged
+    application resolves them against its own graph, through one view for each merge.
+    """
 
     endpoints: Any
     common: Any
     extend: Any
     access: str
     installed_auth: str
-    instructions_explicit: bool
-    spec: FastMCPServerSpec
+    credential: CredentialIssuer | None
+    config: _ServerTransportConfig
     content_policy: MCPToolContentPolicy
+    session_state_store: Any | None
+    options: Mapping[str, Any]
+    auth: Any = None
+    allow_anonymous: bool = False
+    views: tuple[MergedApplicationView, ...] = ()
+
+    @property
+    def application(self) -> str | None:
+        """The merged application that declares the server, or ``None`` for the host."""
+
+        return self.views[0].application if self.views else None
+
+    def resolve(self, ctx: Any, name: str) -> tuple[tuple[Any, ...], str | None]:
+        """The component mappings of the server in ``ctx``, and its instructions."""
+
+        published = {str(route.id): route for route in ctx.routes} if self.views else {}
+        endpoints, common, extend = self.endpoints, self.common, self.extend
+        contexts = [ctx]
+        for view in self.views:
+            contexts.append(view.context(contexts[-1]))
+        if self.views:
+            # Every context holds the route ids of ``ctx``, so one translation is enough.
+            endpoints, common, extend = (
+                self.views[-1].selection(value, contexts[-2])
+                for value in (endpoints, common, extend)
+            )
+        resolved = resolve_endpoint_definitions(
+            contexts[-1],
+            endpoints,
+            common=common,
+            extend=extend,
+            access=self.access,
+            interface="mcp",
+            surface_name=name,
+            extension_fields=MCP_EXTENSION_FIELDS,
+        )
+        mappings = map_endpoint_definitions(
+            resolved, contexts[-1], server=name, access=self.access, surface_name=name
+        )
+        instructions = (
+            self.options["instructions"]
+            if "instructions" in self.options
+            else stack_documentation_instructions(
+                contexts[-1], [mapping.route_spec for mapping in mappings]
+            )
+        )
+        if self.views:
+            # The names come from the merged application. The route that runs is the one of the
+            # host, with the policies that the host resolves for it.
+            mappings = tuple(
+                replace(mapping, route_spec=published[str(mapping.route_spec.id)])
+                for mapping in mappings
+            )
+        return mappings, instructions
+
+
+@dataclass(frozen=True)
+class _ServerDefinition:
+    """One published server: its authored inputs and what was built from them."""
+
+    authored: _AuthoredServer
+    spec: FastMCPServerSpec
     snapshot_store: ToolContentSnapshotStore
     sessions: McpSessionRegistry
+    built_middleware: tuple[Any, ...]
+    built_providers: tuple[Any, ...]
 
 
 class FastMCPEntrypointRegistry:
@@ -221,6 +290,7 @@ class FastMCPEntrypointRegistry:
         self._publications: dict[str, ServerPublication] = {}
         self._mappings: dict[str, tuple[Any, ...]] = {}
         self._definitions: dict[str, _ServerDefinition] = {}
+        self._composed_by: str | None = None
         self._instance = getattr(getattr(ctx, "bindings", None), "owner_app", None)
         if self._instance is not None:
             register_well_known(self._instance, self._well_known)
@@ -295,8 +365,10 @@ class FastMCPEntrypointRegistry:
         if name is not None:
             return str(name).strip()
         names = self.names()
-        if len(names) == 1:
-            return names[0]
+        own = [item for item in names if self._definitions[item].authored.application is None]
+        for candidates in (names, own):
+            if len(candidates) == 1:
+                return candidates[0]
         available = ", ".join(names) or "none"
         raise ValueError(f"FastMCP server name is required. Available: [{available}]")
 
@@ -517,8 +589,15 @@ class FastMCPEntrypointRegistry:
         server_name = self._definition_name(name)
         if _SERVER_NAME.fullmatch(server_name) is None or server_name in {".", ".."}:
             raise ValueError("FastMCP server name must be a non-empty path-safe identifier.")
-        if server_name in self._bundle.servers:
-            raise ValueError(f"FastMCP server '{server_name}' is already defined.")
+        self._refuse_defined_name(server_name)
+        if self._composed_by is not None:
+            warnings.warn(
+                f"FastMCP server '{server_name}' is declared after "
+                f"'{getattr(self._instance, 'name', '')}' was merged into '{self._composed_by}', "
+                "so that host does not serve it. Declare the server before the host is built.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
         config = _ServerTransportConfig(
             transports=transports,
             workspace_roots=tuple(workspace_roots),
@@ -547,101 +626,131 @@ class FastMCPEntrypointRegistry:
         if credential is not None and not callable(credential):
             raise TypeError("FastMCP credential must be a function that takes the account.")
         server_options = _server_options(options)
-        provider = self._checked_auth(
-            server_name, auth, config, access=access, allow_anonymous=allow_anonymous
-        )
-        if provider is not None:
-            server_options["auth"] = provider
-        resolved = resolve_endpoint_definitions(
-            self._ctx,
-            endpoints,
-            common=common,
-            extend=extend,
-            access=access,
-            interface="mcp",
-            surface_name=server_name,
-            extension_fields=MCP_EXTENSION_FIELDS,
-        )
-        mappings = map_endpoint_definitions(
-            resolved,
-            self._ctx,
-            server=server_name,
-            access=access,
-            surface_name=server_name,
-        )
-        _warn_unportable_names(mappings, server_name, stacklevel=2)
-        instructions = (
-            server_options["instructions"]
-            if "instructions" in server_options
-            else stack_documentation_instructions(
-                self._ctx, [mapping.route_spec for mapping in mappings]
-            )
-        )
-        spec = FastMCPServerSpec(
-            server=server_name,
-            auth=cast(Literal["inherit", "required", "public"], access),
-            installed_auth=cast(
-                Literal["application-context", "runtime-capability"], installed_auth
-            ),
-            instructions=instructions,
-            version=server_options.get("version"),
-            website_url=server_options.get("website_url"),
-            icons=tuple(server_options.get("icons") or ()),
-        )
-        built = build_one_fastmcp_server(
-            self._ctx,
-            spec,
-            mappings,
-            session_state_store=session_state_store,
-            tool_content=content_policy,
-            native_options=server_options,
-        )
-        self._publish(
-            server_name,
-            built.server,
-            spec,
-            mappings,
-            config,
-            content_policy,
-            built.components,
-            credential,
-            auth if isinstance(auth, OAuthIssuer) else provider,
-        )
-        self._definitions[server_name] = _ServerDefinition(
+        authored = _AuthoredServer(
             endpoints=endpoints,
             common=common,
             extend=extend,
             access=access,
             installed_auth=installed_auth,
-            instructions_explicit="instructions" in server_options,
-            spec=spec,
+            credential=credential,
+            config=config,
             content_policy=content_policy,
+            session_state_store=session_state_store,
+            options=server_options,
+            auth=auth,
+            allow_anonymous=allow_anonymous,
+        )
+        mappings, instructions = authored.resolve(self._ctx, server_name)
+        _warn_unportable_names(mappings, server_name, stacklevel=2)
+        return self._define(server_name, authored, mappings, instructions)
+
+    def _refuse_defined_name(self, name: str) -> None:
+        if name not in self._bundle.servers:
+            return
+        application = self._definitions[name].authored.application
+        raise ValueError(
+            f"FastMCP server '{name}' is already defined."
+            if application is None
+            else f"FastMCP server '{name}' is already defined by the merged application "
+            f"'{application}'. Give one of them another name: "
+            f"apps=[App(..., mcp={{'{name}': 'another-name'}})]."
+        )
+
+    def _define(
+        self,
+        name: str,
+        authored: _AuthoredServer,
+        mappings: tuple[Any, ...],
+        instructions: str | None,
+        *,
+        source: tuple[Any, _ServerDefinition, tuple[Any, ...]] | None = None,
+    ) -> Any:
+        # The application that serves the server decides its origin: for a merged
+        # application, that is the host.
+        provider = self._checked_auth(
+            name,
+            authored.auth,
+            authored.config,
+            access=authored.access,
+            allow_anonymous=authored.allow_anonymous,
+        )
+        options = dict(authored.options)
+        if provider is not None:
+            options["auth"] = provider
+        spec = FastMCPServerSpec(
+            server=name,
+            auth=cast(Literal["inherit", "required", "public"], authored.access),
+            installed_auth=cast(
+                Literal["application-context", "runtime-capability"], authored.installed_auth
+            ),
+            instructions=instructions,
+            version=options.get("version"),
+            website_url=options.get("website_url"),
+            icons=tuple(options.get("icons") or ()),
+        )
+        built = build_one_fastmcp_server(
+            self._ctx,
+            spec,
+            mappings,
+            session_state_store=authored.session_state_store,
+            tool_content=authored.content_policy,
+            native_options=options,
+        )
+        definition = _ServerDefinition(
+            authored=authored,
+            spec=spec,
             snapshot_store=built.snapshot_store,
             sessions=built.sessions,
+            built_middleware=tuple(built.server.middleware),
+            built_providers=tuple(built.server.providers),
         )
+        if source is not None:
+            _carry_native_parts(built.server, *source)
+        self._publish(
+            name,
+            built.server,
+            spec,
+            mappings,
+            authored.config,
+            authored.content_policy,
+            built.components,
+            authored.credential,
+            auth=authored.auth if isinstance(authored.auth, OAuthIssuer) else provider,
+            application=authored.application,
+        )
+        self._definitions[name] = definition
         return built.server
+
+    def serve_merged(
+        self, source: FastMCPEntrypointRegistry, application: str, names: Mapping[str, str]
+    ) -> None:
+        """Serve servers of a merged application, each under the name that the host gives it."""
+
+        source._composed_by = str(getattr(self._instance, "name", "") or "")
+        view = MergedApplicationView(application, source._ctx)
+        for name, published_name in names.items():
+            self._refuse_defined_name(published_name)
+            definition = source._definitions[name]
+            authored = replace(definition.authored, views=(view, *definition.authored.views))
+            mappings, instructions = authored.resolve(self._ctx, published_name)
+            self._define(
+                published_name,
+                authored,
+                mappings,
+                instructions,
+                source=(
+                    source._bundle.servers[name],
+                    definition,
+                    source._bundle.managed_components[name],
+                ),
+            )
 
     def prepare_refresh(self, ctx: Any, change: FactoryRefreshChange) -> PreparedAdapterRefresh:
         """Re-resolve every stored server against the new graph without publishing anything."""
         servers: dict[str, ServerRefresh] = {}
         for name, definition in self._definitions.items():
-            resolved = resolve_endpoint_definitions(
-                ctx,
-                definition.endpoints,
-                common=definition.common,
-                extend=definition.extend,
-                access=definition.access,
-                interface="mcp",
-                surface_name=name,
-                extension_fields=MCP_EXTENSION_FIELDS,
-            )
-            mappings = map_endpoint_definitions(
-                resolved,
-                ctx,
-                server=name,
-                access=definition.access,
-                surface_name=name,
-            )
+            authored = definition.authored
+            mappings, instructions = authored.resolve(ctx, name)
             _warn_unportable_names(mappings, name, stacklevel=1)
             for mapping in mappings:
                 if mapping.route_spec.id in change.factory_route_ids and (
@@ -657,7 +766,7 @@ class FastMCPEntrypointRegistry:
                 ctx,
                 name,
                 mappings,
-                content_policy=definition.content_policy,
+                content_policy=authored.content_policy,
                 snapshot_store=definition.snapshot_store,
             )
             server = self._bundle.servers[name]
@@ -669,13 +778,6 @@ class FastMCPEntrypointRegistry:
             collision = sorted(native.keys() & entries.keys())
             if collision:
                 raise ValueError(f"Component already exists: {collision[0]}")
-            instructions = (
-                definition.spec.instructions
-                if definition.instructions_explicit
-                else stack_documentation_instructions(
-                    ctx, [mapping.route_spec for mapping in mappings]
-                )
-            )
             spec = replace(definition.spec, instructions=instructions)
             installed_auth = _effective_installed_auth(ctx, spec, mappings)
             servers[name] = ServerRefresh(
@@ -688,9 +790,9 @@ class FastMCPEntrypointRegistry:
                 spec=spec,
                 mappings=mappings,
                 installed_auth=installed_auth,
-                instructions_explicit=definition.instructions_explicit,
+                instructions_explicit="instructions" in authored.options,
                 rows=self._projection_rows(ctx, name, mappings),
-                infrastructure=snapshot_infrastructure_for(mappings, definition.content_policy),
+                infrastructure=snapshot_infrastructure_for(mappings, authored.content_policy),
             )
         return McpRefresh(self, ctx, servers)
 
@@ -704,7 +806,9 @@ class FastMCPEntrypointRegistry:
         content_policy: MCPToolContentPolicy,
         components: tuple[Any, ...],
         credential: CredentialIssuer | None,
+        *,
         auth: Any,
+        application: str | None,
     ) -> None:
         bundle = self._bundle
         installed_auth = _effective_installed_auth(self._ctx, spec, mappings)
@@ -812,6 +916,8 @@ class FastMCPEntrypointRegistry:
             "launch": _launch_metadata(config),
             "infrastructure": [] if infrastructure is None else [infrastructure],
         }
+        if application is not None:
+            metadata_servers[name]["application"] = application
         metadata["servers"] = metadata_servers
         # All bundle values are staged; retain previous values and publish the
         # bundle assignment and owner state as one transaction.
@@ -1007,6 +1113,32 @@ class FastMCPEntrypointRegistry:
             ),
             projection=projection,
         )
+
+
+def _carry_native_parts(
+    server: Any, source: Any, definition: _ServerDefinition, managed: tuple[Any, ...]
+) -> None:
+    """Copy what the application added to its own server with the native FastMCP API."""
+
+    managed_keys = {item.component.key for item in managed}
+    components = server._local_provider._components
+    for key, component in source._local_provider._components.items():
+        if key not in managed_keys:
+            components[key] = component
+    # The first middleware runs first, so the parts keep the side on which they were added.
+    built = {id(item) for item in definition.built_middleware}
+    before: list[Any] = []
+    after: list[Any] = []
+    seen_built = False
+    for item in source.middleware:
+        if id(item) in built:
+            seen_built = True
+        else:
+            (after if seen_built else before).append(item)
+    server.middleware[:] = [*before, *server.middleware, *after]
+    known = {id(item) for item in definition.built_providers}
+    server.providers.extend(item for item in source.providers if id(item) not in known)
+    server._additional_http_routes.extend(source._additional_http_routes)
 
 
 def _component_kind(key: str) -> str:

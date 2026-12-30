@@ -129,6 +129,17 @@ class PolicyEngine:
         engine._mandatory_policies = self._mandatory_policies
         return engine
 
+    def connection_engine(self) -> "PolicyEngine":
+        """Return an engine that identifies the caller of a connection.
+
+        A connection sends many requests with the same headers, so this engine runs
+        many times for one credential.
+        """
+
+        engine = self.identity_engine()
+        engine._plugins = [plugin.for_connection() for plugin in engine._plugins]
+        return engine
+
     def resolved_policies(
         self, route_spec: Any, policy_overrides: Optional[Dict[str, Any]] = None
     ) -> PolicyMap:

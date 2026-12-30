@@ -57,6 +57,7 @@ from typing import (
 
 from stackemic.access import Access
 from stackemic.adapters.sdk import Adapter
+from stackemic.core.contracts.applications import App
 from stackemic.core.contracts.config import RouteSpec
 from stackemic.core.contracts.interfaces import InterfaceSurfaceDeclaration
 from stackemic.core.errors.contracts import ErrorMapper, ErrorMappings
@@ -127,7 +128,7 @@ class Stackemic:
     - .database_url — resolved DB URL metadata from database wiring
     - adapter-declared runtime exports, such as generated client facades
 
-    `orbits`, `plugins`, `disabled_plugins`, `adapters`, and `database` also take a class
+    `apps`, `orbits`, `plugins`, `disabled_plugins`, `adapters`, and `database` also take a class
     that needs no options: `plugins=[Timestamps]` is `plugins=[Timestamps()]`.
 
     Args:
@@ -135,13 +136,10 @@ class Stackemic:
         stacks: Stack classes to register. Required unless factories or apps are provided.
         factories: Factory classes to expand at app initialization.
         orbits: Static composition units resolved with Factory-generated Orbits.
-        apps: Complete Stackemic applications composed into this root.
-        apps_modes: Required mapping from each child application name to either
-            `"merge"` or `"preserve"`.
-        apps_prefixes: Optional name prefix for each merged child application, for example
-            `{"billing": "Billing"}`. It goes before the class names of the child in schemas,
-            generated clients, and default route, CLI and MCP names. Python calls, table
-            names, event names, job names and lease names keep the class name.
+        apps: Complete Stackemic applications composed into this root. `App(billing, ...)` gives
+            the options of one application: its `mode`, its URL `path`, the `prefix` of its
+            public names, and its `mcp` servers. A plain application takes the defaults: it is
+            merged, and its routes start at `/apps/<name>`.
         database: Required SQLite database adapter.
         vectors: Optional vector backend provider such as `LanceDB(...)`.
         embeddings: Named text embedding providers from `stackemic.embeddings`.
@@ -244,9 +242,7 @@ class Stackemic:
         stacks: Iterable[Type] | None = None,
         factories: Iterable[Type] | None = None,
         orbits: Iterable[Orbit | type[Orbit]] | None = None,
-        apps: Sequence["Stackemic"] | None = None,
-        apps_modes: Mapping[str, str] | None = None,
-        apps_prefixes: Mapping[str, str] | None = None,
+        apps: Sequence["Stackemic | App | type[App]"] | None = None,
         database: DatabaseAdapter | type[DatabaseAdapter] | None = None,
         vectors: VectorBackendProvider | None = None,
         embeddings: Mapping[str, Any] | None = None,
@@ -321,8 +317,6 @@ class Stackemic:
             factories=factories,
             orbits=orbits,
             apps=apps,
-            apps_modes=apps_modes,
-            apps_prefixes=apps_prefixes,
             ctx=ctx,
             database=database,
             vectors=vectors,

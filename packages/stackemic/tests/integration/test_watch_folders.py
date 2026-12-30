@@ -244,7 +244,6 @@ def _merged_root(tmp_path: Path):
         stacks=[Projects],
         project_root=tmp_path,
         apps=[first, second],
-        apps_modes={"child-one": "merge", "child-two": "merge"},
     )
 
 

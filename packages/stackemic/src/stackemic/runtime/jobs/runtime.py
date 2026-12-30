@@ -478,7 +478,7 @@ class JobRuntime:
             value is not None for value in (placement_timeout_seconds, priority_seconds)
         ):
             raise ValueError(
-                "requirements other than cpus, memory_bytes, gpu, and gpu_memory_bytes, "
+                "requirements other than cpus, memory_bytes, gpu, gpu_memory_bytes, and gpu_vendor, "
                 "placement_timeout_seconds, and priority_seconds need a routed job"
             )
         handle = self._store.enqueue(

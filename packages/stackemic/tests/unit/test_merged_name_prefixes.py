@@ -1,4 +1,4 @@
-"""A root and a merged child can publish classes of one name with ``apps_prefixes``."""
+"""A root and a merged child can publish classes of one name with ``App(..., prefix=...)``."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from stackemic import GET, POST, BaseModel, Stack, Stackemic, sync
+from stackemic import GET, POST, App, BaseModel, Stack, Stackemic, sync
 from stackemic.adapters.cli import TyperAdapter
 from stackemic.adapters.cli.projection.names import command_tokens_for_route
 from stackemic.adapters.fastmcp.projection import mcp_name_for_route
@@ -88,12 +88,13 @@ def _child(name: str = "billing", stacks: Any = None, **options: Any) -> Stackem
 
 
 def _root(prefixes: dict[str, str] | None = None, **options: Any) -> Stackemic:
-    options.setdefault("apps", [_child()])
+    options["apps"] = [
+        App(app, path="/", prefix=(prefixes or {}).get(app.name, ""))
+        for app in options.get("apps", [_child()])
+    ]
     options.setdefault("stacks", [RootWorkspaces, RootStatus])
     return Stackemic(
         "prefix-root",
-        apps_modes={app.name: "merge" for app in options["apps"]},
-        apps_prefixes=prefixes,
         database=testing_database_for([RootWorkspaces, ChildWorkspaces]),
         policy_defaults=PUBLIC,
         **options,
@@ -225,14 +226,16 @@ def test_prefixes_of_nested_children_add_up() -> None:
         runtime_state=SimpleNamespace(
             composition=SimpleNamespace(stacks=(ChildStatus, NestedStatus))
         ),
-        public_names=PublicNames([(ChildStatus, ""), (NestedStatus, "Ledger")]),
+        public_names=PublicNames([(ChildStatus, "", ""), (NestedStatus, "Ledger", "")]),
         _stack_job_policies={},
         _contributed_job_policy=JobPolicy(),
     )
     root = SimpleNamespace()
 
     def names(prefix: str) -> list[str]:
-        contribution = ApplicationContribution("billing", "merge", child, None, prefix)
+        contribution = ApplicationContribution(
+            "billing", "merge", child, App(_child()), name_prefix=prefix
+        )
         stacks = (RootStatus, ChildStatus, NestedStatus)
         bind_application_registry(root, [contribution], stacks)
         return [root.public_names.name(stack) for stack in stacks]
@@ -242,25 +245,17 @@ def test_prefixes_of_nested_children_add_up() -> None:
 
 
 @pytest.mark.parametrize(
-    ("mode", "prefixes", "message"),
+    ("mode", "prefix", "message"),
     [
-        ("merge", {"other": "Other"}, "unknown applications: other"),
-        ("preserve", {"billing": "Billing"}, "keeps its own names"),
-        ("merge", {"billing": "billing"}, "uppercase letter"),
-        ("merge", {"billing": "Billing_"}, "uppercase letter"),
-        ("merge", {"billing": ""}, "uppercase letter"),
+        ("preserve", "Billing", "keeps its own names"),
+        ("merge", "billing", "uppercase letter"),
+        ("merge", "Billing_", "uppercase letter"),
+        ("merge", "Billing\n", "uppercase letter"),
     ],
 )
-def test_an_invalid_prefix_is_refused(mode: str, prefixes: dict[str, str], message: str) -> None:
+def test_an_invalid_prefix_is_refused(mode: Any, prefix: str, message: str) -> None:
     with pytest.raises(ValueError, match=message):
-        Stackemic(
-            "prefix-root",
-            stacks=[RootWorkspaces],
-            apps=[_child()],
-            apps_modes={"billing": mode},
-            apps_prefixes=prefixes,
-            database=testing_database_for([RootWorkspaces]),
-        )
+        App(_child(), mode=mode, prefix=prefix)
 
 
 @pytest.mark.parametrize(
@@ -286,7 +281,12 @@ def test_a_collision_names_both_classes_both_applications_and_the_option(
         sync(_root(stacks=stacks))
 
     message = str(error.value)
-    for part in (*classes, "the root application", "application 'billing'", "apps_prefixes"):
+    for part in (
+        *classes,
+        "the root application",
+        "application 'billing'",
+        'App(..., prefix="Prefix")',
+    ):
         assert part in message
 
 
@@ -297,7 +297,7 @@ def test_two_commands_of_one_name_explain_the_option() -> None:
         ).typer.application()
 
     assert "application 'billing'" in str(error.value)
-    assert "apps_prefixes" in str(error.value)
+    assert 'App(..., prefix="Prefix")' in str(error.value)
 
 
 class PrefixedDoc(VectorModel):

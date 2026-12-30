@@ -146,7 +146,7 @@ def _child(migrations: Path | None) -> Stackemic:
 
 
 def _root(database: Path, child: Stackemic, *, schema: str = "bootstrap") -> Stackemic:
-    return _app(database, [RootItem], schema=schema, apps=[child], apps_modes={"child": "merge"})
+    return _app(database, [RootItem], schema=schema, apps=[child])
 
 
 # ---------------------------------------------------------------- development without revisions

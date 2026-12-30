@@ -209,12 +209,13 @@ def test_a_merged_route_needs_its_own_permission_and_the_one_of_the_root(
         "root",
         [HostPage],
         apps=[child],
-        apps_modes={"child": "merge"},
         policy_defaults={"auth": {"permissions": ["host.use"]}},
     )
     with _as(root, *granted) as client:
         paths = ("one", "both", "plain")
-        assert [client.get(f"/child_reports/{path}").status_code for path in paths] == expected
+        assert [
+            client.get(f"/apps/child/child_reports/{path}").status_code for path in paths
+        ] == expected
 
 
 def test_a_minimum_applies_once_however_often_it_is_added() -> None:

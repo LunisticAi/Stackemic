@@ -74,7 +74,6 @@ def build_node(tmp_path: Path, name: str, local: LocalNetwork, roles: tuple[str,
                 schema_management=BOOTSTRAP,
             )
         ],
-        apps_modes={"push": "merge"},
         jobs=JobsConfig(),
         access=Access(permissions=("client", "runner")),
         policy_defaults={"auth": {"enabled": False, "required": False}},

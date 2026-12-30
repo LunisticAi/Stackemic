@@ -271,7 +271,6 @@ def test_merged_child_yields_values_and_raises_the_typed_error() -> None:
         stacks=[],
         prefix="/api",
         apps=[child],
-        apps_modes={"stream-child": "merge"},
         database=testing_database_for([Counter]),
         access=Access(permissions=("streams.read",)),
     )

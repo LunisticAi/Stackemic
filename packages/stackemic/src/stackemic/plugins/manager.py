@@ -3,7 +3,7 @@ from __future__ import annotations
 import inspect
 import re
 from contextlib import AsyncExitStack, asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, AsyncIterator, Callable, Iterable, Iterator, Mapping, NoReturn
 
 from ..adapters.sdk import to_json_compatible
@@ -86,6 +86,9 @@ class ScopedPolicyPlugin(PolicyPlugin):
     @property
     def identity(self) -> bool:  # type: ignore[override]
         return self.plugin.identity
+
+    def for_connection(self) -> PolicyPlugin:
+        return replace(self, plugin=self.plugin.for_connection())
 
     def _matches_scope(self, context: Any) -> bool:
         if self.scope.kind == "app":

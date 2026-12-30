@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple
 
+from .applications import shared_route_hint
 from .commit import COMMITTING_HTTP_METHODS, CommitPolicy
 from .download import is_download_file_annotation
 from .interfaces import InterfaceDeclaration, InterfaceSurfaceDeclaration
@@ -696,8 +697,12 @@ class ConfigGraph:
         if any(route.id == spec.id for route in self.routes):
             raise ValueError(f"Duplicate route identity: {spec.id}")
         transport = (spec.http_method.upper(), spec.path)
-        if any((route.http_method.upper(), route.path) == transport for route in self.routes):
-            raise ValueError(f"Duplicate route transport: {transport[0]} {transport[1]}")
+        for route in self.routes:
+            if (route.http_method.upper(), route.path) == transport:
+                raise ValueError(
+                    f"Duplicate route transport: {transport[0]} {transport[1]}"
+                    f"{shared_route_hint(route.application_id, spec.application_id)}"
+                )
         self.routes.append(spec)
         # Register handler if present
         if spec.handler is not None:

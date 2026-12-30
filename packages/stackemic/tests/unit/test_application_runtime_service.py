@@ -3535,6 +3535,7 @@ def _host_with_a_preserve_child(tmp_path: Path, on_lifecycle: Callable[[], None]
                 name="billing", database_url="sqlite:///child.db", project_root=tmp_path
             ),
         )
+        apps = {"billing": SimpleNamespace(mount_path="/apps/billing")}
 
         @property
         def _lifecycle(self) -> None:

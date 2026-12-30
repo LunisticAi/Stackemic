@@ -43,6 +43,7 @@ from .version import __version__
 if TYPE_CHECKING:
     from . import errors, schema
     from .core.context.values import Ctx
+    from .core.contracts.applications import App
     from .core.contracts.download import DownloadFile
     from .core.contracts.requirements import Requirement
     from .core.errors.contracts import ErrorMapper, ErrorMapping, ErrorMappings
@@ -168,6 +169,7 @@ _WEBSOCKET = (
 
 _EXPORTS = {
     "Stackemic": ".runtime.stackemic:Stackemic",
+    "App": ".core.contracts.applications:App",
     "RuntimeStartEvent": ".runtime.serve.lifecycle:RuntimeStartEvent",
     "RuntimeStopEvent": ".runtime.serve.lifecycle:RuntimeStopEvent",
     "sync": ".runtime.codegen.artifacts.sync:sync",
@@ -225,6 +227,7 @@ _EXPORTS = {
 __all__ = [
     # Primary DX
     "Stackemic",
+    "App",
     "RuntimeStartEvent",
     "RuntimeStopEvent",
     "sync",

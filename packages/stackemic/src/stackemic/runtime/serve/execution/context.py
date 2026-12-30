@@ -166,28 +166,49 @@ def resolve_app_ctx(
     if app_ctx is None:
         return runtime_ctx
 
-    if isinstance(app_ctx, Mapping):
-        return _select_application_ctx(
-            merge_ctx(app_ctx, runtime_ctx),
-            route_spec=route_spec,
-        )
-
+    provider_arguments = {
+        "request": execution_request.transport_request,
+        "route": route_spec,
+        "payload": execution_request.payload,
+        "app": app,
+        "request_ctx": execution_request.ctx,
+    }
     if callable(app_ctx):
-        rendered = app_ctx(
-            request=execution_request.transport_request,
-            route=route_spec,
-            payload=execution_request.payload,
-            app=app,
-            request_ctx=execution_request.ctx,
-        )
-        if not isinstance(rendered, Mapping):
+        app_ctx = app_ctx(**provider_arguments)
+        if not isinstance(app_ctx, Mapping):
             raise ContextBuildError("App-level ctx provider must return a mapping.")
-        return _select_application_ctx(
-            merge_ctx(rendered, runtime_ctx),
-            route_spec=route_spec,
-        )
+    if not isinstance(app_ctx, Mapping):
+        raise ContextBuildError("Stackemic.ctx must be a mapping, callable provider, or None.")
+    return _select_application_ctx(
+        merge_ctx(_render_merged_contexts(app_ctx, app, provider_arguments), runtime_ctx),
+        route_spec=route_spec,
+    )
 
-    raise ContextBuildError("Stackemic.ctx must be a mapping, callable provider, or None.")
+
+def _render_merged_contexts(
+    app_ctx: Mapping[str, Any], app: Any, arguments: Mapping[str, Any]
+) -> Mapping[str, Any]:
+    """Replace the ``ctx`` provider of each merged application, at any depth, by its values."""
+
+    children = getattr(app, "merged_applications", None)
+    applications = app_ctx.get("apps")
+    if not isinstance(children, tuple) or not isinstance(applications, Mapping):
+        return app_ctx
+    rendered = dict(applications)
+    for child in children:
+        value = applications.get(child.name)
+        if callable(value):
+            value = value(**arguments)
+            if value is None:
+                value = {}
+        if value is None:
+            continue
+        if not isinstance(value, Mapping):
+            raise ContextBuildError(
+                f"The ctx provider of application '{child.name}' must return a mapping."
+            )
+        rendered[child.name] = _render_merged_contexts(value, child, arguments)
+    return {**app_ctx, "apps": rendered}
 
 
 def _select_application_ctx(app_ctx: Mapping[str, Any], *, route_spec: RouteSpec) -> Ctx:

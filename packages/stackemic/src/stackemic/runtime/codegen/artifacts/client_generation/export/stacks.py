@@ -57,7 +57,7 @@ def _companion_export_bases(
                 continue
             if model_payload.get("routes"):
                 companions[str(model_id)] = {
-                    "export_name": model_payload.get("name"),
+                    "export_name": model_payload.get("public_name") or model_payload.get("name"),
                     "module": model_payload.get("module"),
                 }
     return companions
@@ -317,7 +317,7 @@ def augment_stacks_with_orphan_endpoints(
     for candidate_id, candidate in model_catalog.items():
         if not isinstance(candidate, dict):
             continue
-        candidate_name = str(candidate.get("name") or "").strip()
+        candidate_name = str(candidate.get("public_name") or candidate.get("name") or "").strip()
         if candidate_name and candidate_name in model_docs_by_name:
             ambiguous_names.add(candidate_name)
         elif candidate_name:

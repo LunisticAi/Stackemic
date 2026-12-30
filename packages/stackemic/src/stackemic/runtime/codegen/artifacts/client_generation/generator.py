@@ -15,6 +15,7 @@ class ClientGenerationOptions:
     base_url: str = ""
     emit_openapi_json: bool = False
     emit_router_json: bool = False
+    strict: bool = False  # refuse to write an artifact that breaks the client contract
 
 
 def generate_typescript(
@@ -34,6 +35,7 @@ def generate_typescript(
         base_url=options.base_url,
         emit_openapi_json=options.emit_openapi_json,
         emit_router_json=options.emit_router_json,
+        strict=options.strict,
     )
     return generate_client_artifacts(
         manifest=manifest,

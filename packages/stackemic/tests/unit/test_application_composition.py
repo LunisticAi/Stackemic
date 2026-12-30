@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from anyio.from_thread import start_blocking_portal
-from stackemic import GET, POST, BaseModel, Session, Stack, Stackemic
+from stackemic import GET, POST, App, BaseModel, Session, Stack, Stackemic
 from stackemic.databases import SQLite
 from stackemic.plugins.sdk import PluginContribution
 from stackemic.runtime.devtools.topology import build_runtime_topology
@@ -100,48 +100,24 @@ def _active_runtime(app: Stackemic):
             portal.call(lifespan.__aexit__, None, None, None)
 
 
-def test_apps_modes_requires_one_explicit_mode_per_child() -> None:
+def test_apps_accepts_applications_and_refuses_another_value() -> None:
     child = _runtime("child", stacks=[ChildSurface])
 
-    with pytest.raises(TypeError, match="apps= expects Stackemic instances"):
-        _runtime(
-            "root",
-            stacks=[RootSurface],
-            apps=[object()],
-            apps_modes={"missing": "merge"},
-        )
+    with pytest.raises(TypeError, match="apps= expects App or Stackemic instances, got object"):
+        _runtime("root", stacks=[RootSurface], apps=[object()])
+    with pytest.raises(ValueError, match="mode must be 'merge' or 'preserve', got 'invalid'"):
+        App(child, mode="invalid")
 
-    with pytest.raises(ValueError, match="apps_modes must define exactly one mode"):
-        _runtime("root", stacks=[RootSurface], apps=[child])
-
-    with pytest.raises(ValueError, match="Unsupported application mode 'invalid'"):
-        _runtime(
-            "root",
-            stacks=[RootSurface],
-            apps=[child],
-            apps_modes={"child": "invalid"},
-        )
+    root = _runtime("root", stacks=[RootSurface], apps=[child])
+    assert root.apps["child"].mode == "merge"
 
 
-def test_apps_reject_duplicate_names_and_unknown_mode_keys() -> None:
+def test_apps_reject_duplicate_and_invalid_names() -> None:
     first = _runtime("child", stacks=[ChildSurface])
     second = _runtime("child", stacks=[ChildSurface])
 
     with pytest.raises(ValueError, match="duplicate application name 'child'"):
-        _runtime(
-            "root",
-            stacks=[RootSurface],
-            apps=[first, second],
-            apps_modes={"child": "preserve"},
-        )
-
-    with pytest.raises(ValueError, match="unknown applications: missing"):
-        _runtime(
-            "root",
-            stacks=[RootSurface],
-            apps=[first],
-            apps_modes={"child": "preserve", "missing": "merge"},
-        )
+        _runtime("root", stacks=[RootSurface], apps=[first, second])
 
     invalid_name = _runtime("Invalid Name", stacks=[ChildSurface])
     with pytest.raises(ValueError, match="Application name must start with a lowercase letter"):
@@ -149,7 +125,6 @@ def test_apps_reject_duplicate_names_and_unknown_mode_keys() -> None:
             "root",
             stacks=[RootSurface],
             apps=[invalid_name],
-            apps_modes={"Invalid Name": "merge"},
         )
 
     reserved_name = _runtime("items", stacks=[ChildSurface])
@@ -158,7 +133,6 @@ def test_apps_reject_duplicate_names_and_unknown_mode_keys() -> None:
             "root",
             stacks=[RootSurface],
             apps=[reserved_name],
-            apps_modes={"items": "merge"},
         )
 
 
@@ -177,7 +151,6 @@ def test_merge_mode_uses_root_runtime_and_orbit_composition_path() -> None:
         stacks=[RootSurface],
         database=root_database,
         apps=[child],
-        apps_modes={"child": "merge"},
     )
 
     assert {stack.__name__ for stack in root._stacks} == {"RootSurface", "ChildSurface"}
@@ -226,7 +199,6 @@ def test_merge_mode_carries_child_routes_to_bound_mcp_entrypoint() -> None:
         database=testing_database_for([RootSurface, ChildMCP]),
         adapters=[FastMCPAdapter()],
         apps=[child],
-        apps_modes={"child": "merge"},
     )
 
     child_route = next(route for route in root.config.routes if route.owner == "ChildMCP")
@@ -244,7 +216,6 @@ def test_merge_mode_clones_child_plugin_runtime_state() -> None:
         "root",
         stacks=[RootSurface],
         apps=[child],
-        apps_modes={"child": "merge"},
     )
 
     assert root._plugin_manager.get_plugin("stateful-child-plugin") is None
@@ -327,7 +298,6 @@ def test_merge_mode_keeps_child_bindings_and_applies_root_mandatory_policy() -> 
         auth_policy=root_auth,
         plugins=[WrapperPlugin("root")],
         apps=[child],
-        apps_modes={"child": "merge"},
     )
 
     child_path = next(route.path for route in root.config.routes if route.method_name == "context")
@@ -379,7 +349,6 @@ def test_merge_mode_keeps_child_route_exception_handlers() -> None:
         "root",
         stacks=[RootSurface],
         apps=[child],
-        apps_modes={"child": "merge"},
     )
     child_path = next(route.path for route in root.config.routes if route.method_name == "context")
     root_path = next(
@@ -402,8 +371,7 @@ def test_preserve_mode_mounts_child_runtime_and_keeps_its_database() -> None:
     root = _runtime(
         "root",
         stacks=[RootSurface],
-        apps=[child],
-        apps_modes={"child": "preserve"},
+        apps=[App(child, mode="preserve")],
     )
 
     assert {stack.__name__ for stack in root._stacks} == {"RootSurface"}
@@ -434,17 +402,16 @@ def test_preserve_mode_requires_distinct_project_identity() -> None:
         _runtime(
             "root",
             stacks=[RootSurface],
-            apps=[child],
-            apps_modes={"root": "preserve"},
+            apps=[App(child, mode="preserve")],
         )
 
 
 def test_a_merged_application_cannot_mount_a_preserve_child() -> None:
     leaf = _runtime("leaf", stacks=[ChildSurface])
-    middle = _runtime("middle", stacks=[RootWriter], apps=[leaf], apps_modes={"leaf": "preserve"})
+    middle = _runtime("middle", stacks=[RootWriter], apps=[App(leaf, mode="preserve")])
 
     with pytest.raises(ValueError, match="'middle'.*merge.*'leaf'.*preserve"):
-        _runtime("root", stacks=[RootSurface], apps=[middle], apps_modes={"middle": "merge"})
+        _runtime("root", stacks=[RootSurface], apps=[middle])
 
 
 def _file_runtime(root: Path, name: str, database: str, **options):
@@ -464,11 +431,11 @@ def test_two_applications_of_one_process_cannot_share_a_database_file(tmp_path: 
     child = _file_runtime(tmp_path, "child", "shared.db")
 
     with pytest.raises(ValueError, match="'child' and 'root'.*shared.db"):
-        _file_runtime(tmp_path, "root", "shared.db", apps=[child], apps_modes={"child": "preserve"})
+        _file_runtime(tmp_path, "root", "shared.db", apps=[App(child, mode="preserve")])
 
     # A merged child runs on the database of the root, so its own file is not opened.
     merged = _file_runtime(tmp_path, "child", "shared.db")
-    _file_runtime(tmp_path, "root", "shared.db", apps=[merged], apps_modes={"child": "merge"})
+    _file_runtime(tmp_path, "root", "shared.db", apps=[merged])
 
 
 def test_merge_mode_reserves_apps_context_namespace() -> None:
@@ -479,7 +446,6 @@ def test_merge_mode_reserves_apps_context_namespace() -> None:
             "root",
             stacks=[RootSurface],
             apps=[child],
-            apps_modes={"child": "merge"},
             ctx={"apps": {}},
         )
 
@@ -488,8 +454,7 @@ def test_apps_can_be_the_only_root_composition_input() -> None:
     child = _runtime("child", stacks=[ChildSurface])
     root = Stackemic(
         "root",
-        apps=[child],
-        apps_modes={"child": "preserve"},
+        apps=[App(child, mode="preserve")],
         database=testing_database_for([]),
         mode="dev",
         schema_management={"mode": "bootstrap"},
@@ -503,7 +468,6 @@ def test_apps_can_be_the_only_root_composition_input() -> None:
     merged_root = Stackemic(
         "merged-root",
         apps=[merged_child],
-        apps_modes={"merged": "merge"},
         database=testing_database_for([ChildSurface]),
         mode="dev",
         schema_management={"mode": "bootstrap"},
@@ -539,8 +503,7 @@ def test_mixed_modes_and_endpoint_context_use_app_scoped_dispatch() -> None:
         "root",
         stacks=[AppCaller],
         database=testing_database_for([AppCaller, ChildSurface]),
-        apps=[merged, preserved],
-        apps_modes={"merged": "merge", "preserved": "preserve"},
+        apps=[merged, App(preserved, mode="preserve")],
     )
 
     with _active_runtime(root):
@@ -568,7 +531,6 @@ def test_root_endpoint_calls_merged_child_through_request_registry() -> None:
         stacks=[MergedCaller],
         database=testing_database_for([MergedCaller, ChildSurface]),
         apps=[merged],
-        apps_modes={"merged": "merge"},
     )
     expected = {"child": "merged", "namespace": "merged"}
 
@@ -599,7 +561,6 @@ def test_root_endpoint_commits_merged_child_write_with_root_write() -> None:
         stacks=[MergedWriter, RootWriter],
         database=testing_database_for([MergedWriter, RootWriter, ChildSurface]),
         apps=[merged],
-        apps_modes={"merged": "merge"},
     )
 
     with _active_runtime(root):
@@ -625,7 +586,6 @@ def test_root_endpoint_failure_rolls_back_merged_child_write() -> None:
         stacks=[MergedFailure, RootWriter],
         database=testing_database_for([MergedFailure, RootWriter, ChildSurface]),
         apps=[merged],
-        apps_modes={"merged": "merge"},
     )
 
     with _active_runtime(root):
@@ -653,7 +613,6 @@ def test_http_root_endpoint_failure_rolls_back_merged_child_write() -> None:
         stacks=[HttpMergedFailure, RootWriter],
         database=testing_database_for([HttpMergedFailure, RootWriter, ChildSurface]),
         apps=[merged],
-        apps_modes={"merged": "merge"},
     )
     failure_path = next(
         route.path for route in root.config.routes if route.method_name == "http_fail"
@@ -684,7 +643,6 @@ def test_async_root_endpoint_failure_rolls_back_merged_child_write() -> None:
         stacks=[AsyncMergedFailure, RootWriter],
         database=testing_database_for([AsyncMergedFailure, RootWriter, ChildSurface]),
         apps=[merged],
-        apps_modes={"merged": "merge"},
     )
 
     with _active_runtime(root):
@@ -711,8 +669,7 @@ def test_root_endpoint_failure_keeps_preserved_child_commit() -> None:
         "root",
         stacks=[PreservedFailure, RootWriter],
         database=testing_database_for([PreservedFailure, RootWriter]),
-        apps=[preserved],
-        apps_modes={"preserved": "preserve"},
+        apps=[App(preserved, mode="preserve")],
     )
 
     with _active_runtime(root):
@@ -736,7 +693,6 @@ def test_async_root_endpoint_awaits_merged_child_through_astack() -> None:
         stacks=[AsyncMergedCaller],
         database=testing_database_for([AsyncMergedCaller, ChildSurface]),
         apps=[merged],
-        apps_modes={"merged": "merge"},
     )
 
     with _active_runtime(root):
@@ -770,7 +726,6 @@ def test_root_endpoint_call_into_merged_child_runs_child_policy() -> None:
         stacks=[PolicyCaller],
         database=testing_database_for([PolicyCaller, ChildSurface]),
         apps=[merged],
-        apps_modes={"merged": "merge"},
     )
 
     with _active_runtime(root):
@@ -788,8 +743,7 @@ def test_topology_keeps_root_identity_and_projects_child_applications() -> None:
         "root",
         stacks=[RootSurface],
         database=testing_database_for([RootSurface, ChildSurface]),
-        apps=[merged, preserved],
-        apps_modes={"merged": "merge", "preserved": "preserve"},
+        apps=[merged, App(preserved, mode="preserve")],
         adapters=[RuntimeASGIAdapter()],
     )
 
@@ -849,8 +803,7 @@ def test_sync_publishes_mixed_application_clients_under_root_project_key(
             "root",
             stacks=[RootSurface],
             database=testing_database_for([RootSurface, ChildSurface]),
-            apps=[merged, preserved],
-            apps_modes={"merged": "merge", "preserved": "preserve"},
+            apps=[merged, App(preserved, mode="preserve")],
             project_root=tmp_path / "root",
             prefix="/api",
         )
@@ -893,15 +846,13 @@ def test_sync_rebases_nested_preserved_application_mounts(
     child = _runtime(
         "child",
         stacks=[RootSurface],
-        apps=[grandchild],
-        apps_modes={"grandchild": "preserve"},
+        apps=[App(grandchild, mode="preserve")],
         project_root=tmp_path / "child",
     )
     root = _runtime(
         "root",
         stacks=[RootSurface],
-        apps=[child],
-        apps_modes={"child": "preserve"},
+        apps=[App(child, mode="preserve")],
         project_root=tmp_path / "root",
     )
 

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from stackemic import GET, BaseModel, Constellation, Stack, Stackemic
+from stackemic import GET, App, BaseModel, Constellation, Stack, Stackemic
 from stackemic.databases import SQLite
 from stackemic.runtime.codegen.catalog.cache import get_project_cache_dir_by_key
 from stackemic.runtime.internal.devtools import refresh_runtime_artifacts
@@ -56,8 +56,7 @@ def _app(
     return Stackemic(
         name,
         stacks=[Board, NoteApi] if board_first else [NoteApi, Board],
-        apps=list(children),
-        apps_modes={child.name: "preserve" for child in children},
+        apps=[App(child, mode="preserve") for child in children],
         database=SQLite(str(root / f"{name}.db")),
         project_root=str(root / name),
         mode="dev",

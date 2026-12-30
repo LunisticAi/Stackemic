@@ -239,12 +239,12 @@ def test_auth_false_opens_a_route_unless_the_root_application_closes_it(
                 prefix="/api",
                 access=Access(permissions=("health.read",)),
                 apps=[child],
-                apps_modes={"policy-source-child": "merge"},
                 database=testing_database_for([root_stack, ChildStack]),
                 policy_defaults={"auth": root_auth},
             )
         with TestClient(api.app, raise_server_exceptions=False) as client:
-            path = "/api/policy_source_child_records"
+            base = "/api/apps/policy-source-child" if merged else "/api"
+            path = f"{base}/policy_source_child_records"
             return (
                 client.get(f"{path}/health").status_code,
                 client.get(f"{path}/closed").status_code,

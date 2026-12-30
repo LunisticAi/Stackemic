@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from stackemic import GET, Artefact, BaseModel, Factory, Stack, Stackemic
+from stackemic import GET, App, Artefact, BaseModel, Factory, Stack, Stackemic
 from stackemic.core.execution.policies.contracts import PolicyPlugin
 from stackemic.databases import SQLite
 from stackemic.errors import PermissionDeniedError
@@ -172,13 +172,12 @@ def _runtime(
     )
 
 
-def _merged_root(*children: Stackemic, stacks: list[type], **kwargs: Any) -> Stackemic:
+def _merged_root(*children: Stackemic | App, stacks: list[type], **kwargs: Any) -> Stackemic:
     return _runtime(
         "root",
         stacks=[OwnedRoot],
         database=testing_database_for([OwnedRoot, *stacks]),
         apps=list(children),
-        apps_modes={child.project_key: "merge" for child in children},
         **kwargs,
     )
 
@@ -347,12 +346,12 @@ def test_the_graph_hash_records_who_owns_a_merged_route(root_prefix: str) -> Non
         return graph.hash
 
     first = _merged_root(
-        _runtime("child", stacks=[OwnedChild]),
+        App(_runtime("child", stacks=[OwnedChild]), path="/"),
         stacks=[OwnedChild],
         prefix=root_prefix,
     )
     second = _merged_root(
-        _runtime("other", stacks=[OwnedChild]),
+        App(_runtime("other", stacks=[OwnedChild]), path="/"),
         stacks=[OwnedChild],
         prefix=root_prefix,
     )

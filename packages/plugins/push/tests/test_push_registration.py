@@ -140,6 +140,8 @@ async def test_register_refuses_a_caller_that_is_not_a_peer(tmp_path):
     async with cluster.started():
         transport = httpx.ASGITransport(app=cluster.apps["b"].app)
         async with httpx.AsyncClient(transport=transport, base_url="http://node") as client:
-            response = await client.post("/push/register", json=ReceiverKeys().registration())
+            response = await client.post(
+                "/apps/push/push/register", json=ReceiverKeys().registration()
+            )
         assert response.status_code == 403, response.text
         assert rows(cluster.apps["b"]) == {}

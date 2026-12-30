@@ -294,18 +294,20 @@ async def test_standard_adapter_rejects_missing_or_wrong_streamable_http_bearer(
     if token is not None:
         headers["authorization"] = f"Bearer {token}"
 
-    async with app.app.router.lifespan_context(app.app):
-        async with httpx2.AsyncClient(
-            transport=httpx2.ASGITransport(app=app.app), base_url="http://testserver"
-        ) as http:
-            response = await http.post(
-                "/mcp/default",
-                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
-                headers=headers,
-            )
+    headers = {"accept": "application/json, text/event-stream"}
+    if token is not None:
+        headers["authorization"] = f"Bearer {token}"
+    url = app.mcp.url("default", transport="streamable-http", base_url="http://testserver")
 
-    assert response.status_code == 401
-    assert response.headers["www-authenticate"].startswith("Bearer")
+    async with app.app.router.lifespan_context(app.app):
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app.app)) as http:
+            for method in ("initialize", "tools/list", "tools/call"):
+                response = await http.post(
+                    url, headers=headers, json={"jsonrpc": "2.0", "id": 1, "method": method}
+                )
+                assert response.status_code == 401
+                assert response.headers["www-authenticate"].startswith("Bearer")
+                assert "requestcontextsurface" not in response.text
 
 
 @pytest.mark.integration

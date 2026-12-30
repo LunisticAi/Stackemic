@@ -113,7 +113,6 @@ def test_merged_websocket_application_retains_artifacts_and_lifespan(tmp_path):
         tmp_path / "root",
         HttpProbe,
         apps=[child],
-        apps_modes={child.name: "merge"},
     )
     api.sync()
     view = assert_socket_artifacts(api)

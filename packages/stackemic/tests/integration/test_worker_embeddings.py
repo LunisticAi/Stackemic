@@ -125,7 +125,6 @@ _APP = textwrap.dedent(
         "embedding-probe",
         stacks=[Memo],
         apps=[child],
-        apps_modes={"child": "merge"},
         adapters=[StarletteAdapter(), TyperAdapter()],
         database=SQLite(str(HERE / "app.db")),
         mode="dev",

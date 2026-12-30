@@ -50,6 +50,7 @@ from stackemic.runtime.boot.app.access import (
     validate_access_bindings,
 )
 from stackemic.runtime.boot.app.applications import (
+    attach_applications,
     bind_application_registry,
     check_merged_application_settings,
     merge_application_composition,
@@ -71,7 +72,7 @@ from stackemic.runtime.boot.bootstrap.options import init_database_and_options
 from stackemic.runtime.boot.bootstrap.plugins import init_plugins
 from stackemic.runtime.boot.bootstrap.stacks import init_stacks
 from stackemic.runtime.boot.bootstrap.state import RuntimeState
-from stackemic.runtime.boot.config.options import validate_runtime_limits
+from stackemic.runtime.boot.config.options import normalize_route_prefix, validate_runtime_limits
 from stackemic.runtime.changes import ChangeDispatcher
 from stackemic.runtime.http.normalization import bootstrap_middleware_state
 from stackemic.runtime.internal.identity import resolve_runtime_project_root
@@ -108,8 +109,6 @@ def configure_stackemic_instance(
     factories: Iterable[Type] | None = None,
     orbits: Iterable[Orbit | type[Orbit]] | None = None,
     apps: Sequence[Any] | None = None,
-    apps_modes: Mapping[str, str] | None = None,
-    apps_prefixes: Mapping[str, str] | None = None,
     ctx: OrbitContext | None,
     database: Any,
     vectors: Any,
@@ -176,7 +175,7 @@ def configure_stackemic_instance(
     )
     instance.public_origin = normalize_public_origin(public_origin)
     instance.allowed_hosts = normalize_allowed_hosts(allowed_hosts)
-    application_contributions = resolve_application_contributions(apps, apps_modes, apps_prefixes)
+    application_contributions = resolve_application_contributions(apps)
     database = object_from_class(database, option="database")
     plugins = [object_from_class(item, option="plugins") for item in plugins or ()]
     disabled_plugins = [
@@ -213,7 +212,12 @@ def configure_stackemic_instance(
     instance.ctx = composition.ctx
     instance.orbits = dict(composition.orbits)
     instance.orbit_manifest = composition.orbit_manifest
-    bind_application_registry(instance, application_contributions, composition.stacks)
+    bind_application_registry(
+        instance,
+        application_contributions,
+        composition.stacks,
+        prefix=normalize_route_prefix(prefix),
+    )
     for contribution in application_contributions:
         if contribution.mode == "merge":
             instance._lifecycle.include_merged(contribution.source._lifecycle)
@@ -540,6 +544,7 @@ def configure_stackemic_instance(
         seed_profile=seed_profile,
         seed_on_startup=seed_on_startup,
     )
+    attach_applications(instance)
 
 
 def _migrations_directory(value: str | PathLike[str] | None, project_root: Path) -> Path | None:

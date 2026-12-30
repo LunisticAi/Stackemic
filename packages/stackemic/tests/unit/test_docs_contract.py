@@ -738,7 +738,7 @@ def test_orbit_docs_use_factory_native_composition() -> None:
     # Assembled-composition introspection API.
     assert "app.orbit_manifest" in text
     # Ownership boundary: child applications, not Orbits.
-    assert "Stackemic(..., apps=[...], apps_modes={...})" in text
+    assert "Stackemic(..., apps=[App(child)])" in text
     # Lifecycle limit: Orbit factories cannot hotswap.
     assert "hotswap=True" in text
 

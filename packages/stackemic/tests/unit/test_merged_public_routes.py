@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from stackemic import GET, BaseModel, Stack, Stackemic
+from stackemic import GET, App, BaseModel, Stack, Stackemic
 from stackemic.plugins.auth import Auth, AuthConfig
 from stackemic.plugins.auth.providers.jwt import JWTConfig
 from stackemic.plugins.sdk import PluginContribution
@@ -80,7 +80,7 @@ def _app(name: str, stacks: list[type], **options: Any) -> Stackemic:
 
 def _merged(child_options: dict[str, Any] | None = None, **root_options: Any) -> Stackemic:
     child = _app("child", [PublicChild, OpenClassChild], **(child_options or {}))
-    return _app("root", [PublicRoot], apps=[child], apps_modes={"child": "merge"}, **root_options)
+    return _app("root", [PublicRoot], apps=[child], **root_options)
 
 
 def _status(app: Stackemic, *paths: str) -> list[int]:
@@ -95,6 +95,7 @@ def _notices(app: Stackemic) -> dict[str, str]:
 
 
 CHILD = "/public_route_children"
+MERGED = f"/apps/child{CHILD}"
 
 
 def test_the_child_alone_serves_its_public_route() -> None:
@@ -103,7 +104,7 @@ def test_the_child_alone_serves_its_public_route() -> None:
 
 def test_a_preserved_child_serves_its_public_route() -> None:
     child = _app("child", [PublicChild])
-    root = _app("root", [PublicRoot], apps=[child], apps_modes={"child": "preserve"})
+    root = _app("root", [PublicRoot], apps=[App(child, mode="preserve")])
 
     assert _status(root, f"/apps/child{CHILD}/ping") == [200]
 
@@ -112,10 +113,10 @@ def test_a_merged_child_serves_its_public_routes() -> None:
     statuses = _status(
         _merged(),
         "/public_route_roots/ping",
-        f"{CHILD}/ping",
-        "/public_class_children/ping",
-        f"{CHILD}/optional",
-        f"{CHILD}/closed",
+        f"{MERGED}/ping",
+        "/apps/child/public_class_children/ping",
+        f"{MERGED}/optional",
+        f"{MERGED}/closed",
     )
 
     assert statuses == [200, 200, 200, 200, 403]
@@ -135,9 +136,9 @@ def test_an_explicit_root_restriction_closes_the_public_routes_of_the_child(
     statuses = _status(
         _merged(**root_options),
         "/public_route_roots/ping",
-        f"{CHILD}/ping",
-        "/public_class_children/ping",
-        f"{CHILD}/optional",
+        f"{MERGED}/ping",
+        "/apps/child/public_class_children/ping",
+        f"{MERGED}/optional",
     )
 
     assert statuses == [200, 403, 403, 403]
@@ -147,19 +148,23 @@ def test_the_auth_plugin_alone_is_not_a_restriction() -> None:
     config = AuthConfig(jwt=JWTConfig(secret_key="s" * 32), user_model=PublicRoot)
     root = _merged(plugins=[Auth(config=config)])
 
-    assert _status(root, f"{CHILD}/ping", f"{CHILD}/optional", f"{CHILD}/closed") == [200, 200, 403]
+    assert _status(root, f"{MERGED}/ping", f"{MERGED}/optional", f"{MERGED}/closed") == [
+        200,
+        200,
+        403,
+    ]
 
 
 def test_child_defaults_do_not_open_routes_under_a_root_with_defaults() -> None:
     root = _merged({"policy_defaults": PUBLIC})
 
-    assert _status(root, f"{CHILD}/ping", f"{CHILD}/closed") == [200, 403]
+    assert _status(root, f"{MERGED}/ping", f"{MERGED}/closed") == [200, 403]
 
 
 def test_child_defaults_open_routes_when_the_root_opens_its_own() -> None:
     root = _merged({"policy_defaults": PUBLIC}, policy_defaults=PUBLIC)
 
-    assert _status(root, f"{CHILD}/closed") == [200]
+    assert _status(root, f"{MERGED}/closed") == [200]
 
 
 def test_the_root_callback_sees_the_requirement_of_the_child_route() -> None:
@@ -169,7 +174,11 @@ def test_the_root_callback_sees_the_requirement_of_the_child_route() -> None:
         seen[spec.method_name] = bool(config.get("required"))
 
     root = _merged(auth_policy=policy)
-    assert _status(root, f"{CHILD}/ping", f"{CHILD}/optional", f"{CHILD}/closed") == [200, 200, 200]
+    assert _status(root, f"{MERGED}/ping", f"{MERGED}/optional", f"{MERGED}/closed") == [
+        200,
+        200,
+        200,
+    ]
     assert seen == {"optional": False, "closed": True}
 
 

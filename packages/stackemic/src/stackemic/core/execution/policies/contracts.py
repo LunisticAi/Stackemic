@@ -28,6 +28,11 @@ class PolicyPlugin:
     # a rejected caller never receives field-level input errors.
     identity: bool = False
 
+    def for_connection(self) -> "PolicyPlugin":
+        """Return the plugin that checks a connection, before any call arrives on it."""
+
+        return self
+
     def before(self, context: PolicyContext, config: Dict[str, Any]) -> Optional[Dict[str, str]]:
         return None
 

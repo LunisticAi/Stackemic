@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from stackemic import GET, BaseModel, Stack, Stackemic
+from stackemic import GET, App, BaseModel, Stack, Stackemic
 from stackemic.databases import SQLite
 from stackemic.databases.backups import list_backups
 from stackemic.databases.migrations import MigrationError
@@ -116,8 +116,7 @@ def _app(root: Path, name: str, *children: Stackemic, **options: Any) -> Stackem
     return Stackemic(
         name,
         stacks=[_STACKS[name]],
-        apps=list(children),
-        apps_modes={child.name: "preserve" for child in children},
+        apps=[App(child, mode="preserve") for child in children],
         **values,
     )
 
@@ -394,6 +393,7 @@ from pathlib import Path
 
 from stackemic import BaseModel, Stack, Stackemic
 from stackemic.databases import SQLite
+from stackemic import App
 
 ROOT = Path(os.environ["STACKEMIC_TEST_PROJECT_ROOT"])
 
@@ -420,8 +420,8 @@ def create_app():
         mode="prod", project_root=ROOT / "mid",
     )
     return Stackemic(
-        os.environ["STACKEMIC_TEST_APP_NAME"], stacks=[HostNotes], apps=[child],
-        apps_modes={"mid": "preserve"}, database=SQLite(str(ROOT / "host.db")),
+        os.environ["STACKEMIC_TEST_APP_NAME"], stacks=[HostNotes],
+        apps=[App(child, mode="preserve")], database=SQLite(str(ROOT / "host.db")),
         mode="prod", project_root=ROOT / "host",
     )
 

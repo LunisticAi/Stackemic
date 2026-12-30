@@ -34,6 +34,7 @@ class ClientGenerationOptions:
     base_url: str = ""
     emit_openapi_json: bool = False
     emit_router_json: bool = False
+    strict: bool = False  # refuse to write an artifact that breaks the client contract
 
 
 def _assert_json_object_keys(value: Any, ancestors: set[int] | None = None) -> None:

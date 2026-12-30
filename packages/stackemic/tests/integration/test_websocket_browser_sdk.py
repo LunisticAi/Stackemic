@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from pydantic import BaseModel as MessageModel
-from stackemic import BaseModel, SchemaManagementConfig, Stack, Stackemic
+from stackemic import App, BaseModel, SchemaManagementConfig, Stack, Stackemic
 from stackemic.adapters.starlette import StarletteAdapter
 from stackemic.databases import SQLite
 from stackemic.databases.migrations import migration_connection, prepare_database
@@ -255,8 +255,7 @@ def test_preserved_application_exports_mounted_socket(tmp_path):
         "browser-parent",
         database=SQLite(),
         project_root=tmp_path / "parent",
-        apps=[child],
-        apps_modes={child.name: "preserve"},
+        apps=[App(child, mode="preserve")],
         adapters=[StarletteAdapter()],
     )
     root.sync()

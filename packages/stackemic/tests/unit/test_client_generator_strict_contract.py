@@ -268,6 +268,7 @@ def test_client_artifact_regeneration_is_stable_until_contract_changes(
     options = SimpleNamespace(
         emit_openapi_json=False,
         emit_router_json=False,
+        strict=False,
     )
     common = {
         "output_dir": tmp_path,
@@ -332,7 +333,7 @@ def test_fresh_output_directories_share_one_contract_etag(
         "application": {"id": "demo", "root": "/tmp/demo"},
         "applications": {},
         "base_url": "/api",
-        "options": SimpleNamespace(emit_openapi_json=False, emit_router_json=False),
+        "options": SimpleNamespace(emit_openapi_json=False, emit_router_json=False, strict=False),
         "openapi": None,
         "router": None,
     }
@@ -397,7 +398,7 @@ def test_mapped_defaults_keep_artifact_bytes_stable_across_two_generations(
         server_count: Mapped[int] = mapped_column(Integer, server_default="7")
         required: Mapped[str] = mapped_column(String(50), nullable=False)
 
-    options = SimpleNamespace(emit_openapi_json=False, emit_router_json=False)
+    options = SimpleNamespace(emit_openapi_json=False, emit_router_json=False, strict=False)
     artifact_path = tmp_path / "stackemic.artifacts.json"
     outputs = []
     for _ in range(2):
@@ -455,7 +456,7 @@ write_client_artifacts(
     model_catalog=build_model_catalog(object(), [Item], openapi={}, router={}),
     schemas={}, application={"id": "stable", "root": str(output_dir)},
     applications={}, base_url="/api",
-    options=SimpleNamespace(emit_openapi_json=False, emit_router_json=False),
+    options=SimpleNamespace(emit_openapi_json=False, emit_router_json=False, strict=False),
     openapi=None, router=None,
 )
 """

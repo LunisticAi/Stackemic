@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 import pytest
 from fastmcp.server.auth.providers.jwt import JWTVerifier, StaticTokenVerifier
-from stackemic import GET, BaseModel, Stack, Stackemic
+from stackemic import GET, App, BaseModel, Stack, Stackemic
 from stackemic.adapters.fastmcp import FastMCPAdapter, OAuthIssuer
 from stackemic.tooling.testing.helpers import testing_database_for
 
@@ -91,8 +91,7 @@ def test_client_urls_need_no_base_url() -> None:
     assert child.mcp.url("support") == f"{ORIGIN}/mcp/support"
     Stackemic(
         "root",
-        apps=[child],
-        apps_modes={"billing": "preserve"},
+        apps=[App(child, mode="preserve")],
         database=testing_database_for([]),
         public_origin=ORIGIN,
     )
@@ -107,8 +106,7 @@ def test_a_preserved_child_needs_the_origin_of_the_root() -> None:
     with pytest.raises(ValueError, match="billing.*public_origin"):
         Stackemic(
             "root",
-            apps=[child],
-            apps_modes={"billing": "preserve"},
+            apps=[App(child, mode="preserve")],
             database=testing_database_for([]),
             public_origin=ORIGIN,
         )
@@ -166,8 +164,7 @@ async def test_a_token_of_one_server_is_refused_by_another() -> None:
 def _root_of(child: Stackemic, **kwargs: Any) -> Stackemic:
     return Stackemic(
         "root",
-        apps=[child],
-        apps_modes={"billing": "preserve"},
+        apps=[App(child, mode="preserve")],
         database=testing_database_for([]),
         **kwargs,
     )
@@ -193,3 +190,57 @@ def test_a_child_with_an_origin_below_a_root_without_one_can_use_an_issuer() -> 
     _root_of(child)
     issuer = OAuthIssuer(issuer="https://idp.example", jwks_uri="https://idp.example/jwks")
     child.fastmcp.server("support", auth=issuer)
+
+
+def _host_of(child: Stackemic, name: str | None = None, **kwargs: Any) -> Stackemic:
+    """A root that merges ``child``, and can give its server another name."""
+
+    servers: Any = True if name is None else {"support": name}
+    return Stackemic(
+        "host",
+        apps=[App(child, mcp=servers)],
+        database=testing_database_for([Parcels]),
+        adapters=["starlette", FastMCPAdapter()],
+        **kwargs,
+    )
+
+
+def test_an_open_server_of_a_merged_application_stops_on_the_origin_of_the_root() -> None:
+    child = _app("billing", public_origin=None)
+    child.fastmcp.server("support")
+    with pytest.raises(ValueError, match="support.*access"):
+        _host_of(child, public_origin=ORIGIN)
+
+    confirmed = _app("billing", public_origin=None)
+    confirmed.fastmcp.server("support", allow_anonymous=True)
+    host = _host_of(confirmed, public_origin=ORIGIN)
+    assert host.mcp.url("support") == f"{ORIGIN}/mcp/support"
+
+
+@pytest.mark.filterwarnings("ignore:Merged application 'billing' sets public_origin")
+@pytest.mark.asyncio
+async def test_a_merged_server_accepts_the_token_of_its_address_on_the_root() -> None:
+    with serving_issuer() as issuer:
+        child = _app("billing", public_origin="https://billing.example.com")
+        child.fastmcp.server(
+            "support",
+            access="public",
+            auth=OAuthIssuer(issuer=issuer.url, jwks_uri=issuer.jwks_uri),
+        )
+        own_url = child.mcp.url("support")
+        host = _host_of(child, "help", public_origin=ORIGIN)
+        assert host.mcp.url("help") == f"{ORIGIN}/mcp/help"
+        async with _serving(host) as http:
+            public = {"host": "shop.example.com"}
+            anonymous = await _initialize(http, "/mcp/help", **public)
+            assert anonymous.status_code == 401
+            metadata_path = "/.well-known/oauth-protected-resource/mcp/help"
+            assert f"{ORIGIN}{metadata_path}" in anonymous.headers["www-authenticate"]
+            metadata = await http.get(metadata_path, headers=public)
+            assert metadata.json()["resource"] == f"{ORIGIN}/mcp/help"
+            for audience, status in ((f"{ORIGIN}/mcp/help", 200), (own_url, 401)):
+                token = issuer.token(audience)
+                answer = await _initialize(
+                    http, "/mcp/help", authorization=f"Bearer {token}", **public
+                )
+                assert answer.status_code == status, answer.text

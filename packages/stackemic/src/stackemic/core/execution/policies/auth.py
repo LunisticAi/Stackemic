@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import AbstractAsyncContextManager
+from copy import copy
 from typing import Any, Callable, Dict, Optional
 
 from stackemic.access import Access, allows
@@ -51,6 +52,19 @@ class AuthPolicyPlugin(PolicyPlugin):
         # Principal resolution and the permission check read the user row.
         # The scope gives them a database session when admission runs before one exists.
         self._scope = scope
+        self._connection = False
+
+    def for_connection(self) -> "AuthPolicyPlugin":
+        """Identify the caller, and leave the application policy to each call.
+
+        The policy can hold state, such as a list of used assertions, and a connection
+        repeats its headers on every request. It runs here only when no identity
+        provider found a user, because it can then be the one that identifies the caller.
+        """
+
+        plugin = copy(self)
+        plugin._connection = True
+        return plugin
 
     def before(
         self, context: PolicyContext, config: Dict[str, Any]
@@ -65,6 +79,8 @@ class AuthPolicyPlugin(PolicyPlugin):
         async def _run() -> None:
             if self._resolver is not None:
                 await maybe_await(self._resolver(context.route_spec, context.request, config))
+                if self._connection and _extract_user(context.request) is not None:
+                    return None
 
             if self._checker is not None:
                 # Without an identity provider, the checker is the only authority.

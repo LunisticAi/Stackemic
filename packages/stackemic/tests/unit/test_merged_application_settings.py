@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from stackemic import BaseModel, JobsConfig, Stack, Stackemic
+from stackemic import App, BaseModel, JobsConfig, Stack, Stackemic
 from stackemic.access import Access
 from stackemic.databases import SQLite
 from stackemic.runtime.boot.app.applications import root_owned_settings
@@ -57,8 +57,7 @@ def _compose(
             tmp_path,
             "root",
             [Stack(RootThing)],
-            apps=[child],
-            apps_modes={"child": mode},
+            apps=[App(child, mode=mode)],
             **root_options,
         )
     merged = [w for w in caught if "Merged application 'child'" in str(w.message)]

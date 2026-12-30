@@ -22,11 +22,11 @@ from stackemic.runtime.boot.app.assembly import (
     build_runtime_executor,
 )
 from stackemic.runtime.http.middleware import (
-    apply_cors,
     apply_exception_handlers,
     apply_middlewares,
 )
 from stackemic.runtime.serve.execution.managed import ManagedExecutionService
+from stackemic.transport.cors import apply_cors
 from stackemic.transport.host_guard import HostGuardMiddleware
 from stackemic.transport.well_known import WellKnownMiddleware
 

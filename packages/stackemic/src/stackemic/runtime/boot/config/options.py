@@ -22,6 +22,13 @@ def validate_runtime_limits(*, max_body_bytes: int, base_model: type[BaseModel])
         raise TypeError("base_model must be a BaseModel subclass.")
 
 
+def normalize_route_prefix(prefix: str) -> str:
+    normalized = prefix.rstrip("/")
+    if normalized and not normalized.startswith("/"):
+        raise ValueError(f"prefix must start with '/', for example '/api'; got {prefix!r}")
+    return normalized
+
+
 def normalize_runtime_options(
     *,
     prefix: str,
@@ -33,9 +40,7 @@ def normalize_runtime_options(
     shutdown_timeout_seconds: float,
     sync_worker_limit: int,
 ) -> tuple[str, Any, str, RuntimeToolsConfig, float, float, float, int]:
-    normalized_prefix = prefix.rstrip("/")
-    if normalized_prefix and not normalized_prefix.startswith("/"):
-        raise ValueError(f"prefix must start with '/', for example '/api'; got {prefix!r}")
+    normalized_prefix = normalize_route_prefix(prefix)
     resolved_mode = normalize_runtime_mode(mode)
     runtime_tools_config = normalize_runtime_tools(runtime_tools, mode=resolved_mode)
     normalized_readiness_timeout = float(readiness_timeout_seconds)
