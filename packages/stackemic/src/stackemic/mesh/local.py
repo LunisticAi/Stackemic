@@ -23,7 +23,7 @@ class _LocalStream:
         self._buffer = b""
         self._ended = False
         self._broken = False
-        # Control state wakes a blocked reader or writer: a peer reset, a peer stop, a broken
+        # Control state wakes a blocked reader or writer: a reset or a stop of either side, a broken
         # connection. A reset wins over queued data, as a QUIC reset discards unread data; a
         # broken connection fails a read only after the data it already carried.
         self._read_error: Exception | None = None
@@ -116,6 +116,9 @@ class _LocalStream:
 
     async def stop(self, code: int) -> None:
         peer = self._peer
+        if self._read_error is None:
+            self._read_error = PeerStreamClosed(code, "stopped")
+        self._read_signal.set()
         if peer is not None and peer._write_error is None:
             peer._write_error = PeerStreamClosed(code, "stopped")
             peer._write_signal.set()

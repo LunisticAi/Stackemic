@@ -6,7 +6,7 @@ import asyncio
 import logging
 import re
 from dataclasses import dataclass
-from typing import Any, Literal, Sequence, cast
+from typing import Any, Callable, Coroutine, Literal, Sequence
 
 import iroh
 from stackemic.mesh import (
@@ -21,6 +21,8 @@ from stackemic.mesh import (
 from stackemic.mesh.errors import NetworkConfigError, NetworkError
 from stackemic.mesh.framing import close_text
 from stackemic.mesh.transport import MAX_BI_STREAMS
+
+from ._release import release_outside_the_collector
 
 logger = logging.getLogger("stackemic.network.iroh")
 
@@ -53,16 +55,55 @@ def _stream_error(error: BaseException, action: str) -> NetworkError:
     return _unavailable(error, action)
 
 
+class _Calls:
+    """The native calls that wait on one half of a stream.
+
+    iroh-ffi holds the lock of the half during the whole call, and the call that ends the half needs
+    the same lock. ``end`` cancels the calls that wait, so that they release the lock.
+    """
+
+    def __init__(self, word: str) -> None:
+        self._word = word
+        self._code: int | None = None
+        self._waiting: set[asyncio.Task[Any]] = set()
+
+    async def run(
+        self, action: str, call: Callable[..., Coroutine[Any, Any, Any]], *args: Any
+    ) -> Any:
+        if self._code is not None:
+            raise PeerStreamClosed(self._code, self._word)
+        caller = asyncio.current_task()
+        cancels = caller.cancelling() if caller is not None else 0
+        task = asyncio.create_task(call(*args))
+        self._waiting.add(task)
+        try:
+            return await task
+        except asyncio.CancelledError:
+            # The cancellation of the caller wins over an end of the stream at the same moment.
+            if self._code is None or (caller is not None and caller.cancelling() > cancels):
+                raise
+            raise PeerStreamClosed(self._code, self._word) from None
+        except iroh.IrohError as error:
+            raise _stream_error(error, action) from error
+        finally:
+            self._waiting.discard(task)
+
+    def end(self, code: int) -> None:
+        if self._code is None:
+            self._code = code
+        for task in self._waiting:
+            task.cancel()
+
+
 class _IrohStream:
     def __init__(self, stream: Any) -> None:
         self._send = stream.send()
         self._recv = stream.recv()
+        self._sends = _Calls("reset")
+        self._reads = _Calls("stopped")
 
     async def send(self, data: bytes) -> None:
-        try:
-            await self._send.write_all(bytes(data))
-        except iroh.IrohError as error:
-            raise _stream_error(error, "write") from error
+        await self._sends.run("write", self._send.write_all, bytes(data))
 
     async def finish(self) -> None:
         try:
@@ -71,24 +112,20 @@ class _IrohStream:
             raise _stream_error(error, "finish") from error
 
     async def read(self, limit: int) -> bytes:
-        try:
-            return bytes(await self._recv.read(limit))
-        except iroh.IrohError as error:
-            raise _stream_error(error, "read") from error
+        return bytes(await self._reads.run("read", self._recv.read, limit))
 
     async def read_exact(self, size: int) -> bytes:
-        try:
-            return bytes(await self._recv.read_exact(size))
-        except iroh.IrohError as error:
-            raise _stream_error(error, "read") from error
+        return bytes(await self._reads.run("read", self._recv.read_exact, size))
 
     async def reset(self, code: int) -> None:
+        self._sends.end(code)
         try:
             await self._send.reset(code)
         except iroh.IrohError:
             pass
 
     async def stop(self, code: int) -> None:
+        self._reads.end(code)
         try:
             await self._recv.stop(code)
         except iroh.IrohError:
@@ -268,8 +305,7 @@ class Iroh:
         return PeerAddress(node_id, self.relays[0] if self.relays else None, ())
 
     async def bind(self, *, secret_key: bytes, alpns: Sequence[bytes]) -> PeerEndpoint:
-        # Every asyncio loop implementation derives from BaseEventLoop; the binding names that type.
-        iroh.iroh_ffi.uniffi_set_event_loop(cast(asyncio.BaseEventLoop, asyncio.get_running_loop()))
+        release_outside_the_collector()
         builder = iroh.EndpointBuilder()
         builder.apply_minimal()
         builder.secret_key(bytes(secret_key))

@@ -163,6 +163,110 @@ async def test_stop_reaches_the_writer_as_peer_stream_closed() -> None:
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize("read", ["read", "read_exact"])
+async def test_stop_ends_a_read_that_waits(read: str) -> None:
+    """The binding holds one lock for a whole read, and a stop needs that lock."""
+
+    first, second = await pair()
+    try:
+        client, server = await dial(first, second)
+        stream = await client.open_stream()
+        await stream.send(b"a")
+        inbound = await server.accept_stream()
+        assert await inbound.read_exact(1) == b"a"
+        waiting = asyncio.create_task(getattr(inbound, read)(10))
+        await asyncio.sleep(0.05)
+        assert not waiting.done()
+        async with asyncio.timeout(1):
+            await inbound.stop(77)
+            with pytest.raises(PeerStreamClosed) as local:
+                await waiting
+        assert local.value.close_code == 77
+        with pytest.raises(PeerStreamClosed) as remote:
+            async with asyncio.timeout(10):
+                while True:
+                    await stream.send(b"x" * 4096)
+                    await asyncio.sleep(0.01)
+        assert remote.value.close_code == 77
+    finally:
+        await first.close()
+        await second.close()
+
+
+@pytest.mark.integration
+async def test_reset_ends_a_send_that_waits() -> None:
+    """A send waits when the peer does not read; a reset must not wait with it."""
+
+    first, second = await pair()
+    try:
+        client, server = await dial(first, second)
+        stream = await client.open_stream()
+        await stream.send(b"a")
+        inbound = await server.accept_stream()
+        assert await inbound.read_exact(1) == b"a"
+        waiting = asyncio.create_task(stream.send(b"x" * (64 << 20)))
+        await asyncio.sleep(1)
+        assert not waiting.done()
+        async with asyncio.timeout(1):
+            await stream.reset(4242)
+            with pytest.raises(PeerStreamClosed) as local:
+                await waiting
+        assert local.value.close_code == 4242
+        with pytest.raises(PeerStreamClosed) as remote:
+            async with asyncio.timeout(10):
+                while await inbound.read(1 << 20):
+                    pass
+        assert remote.value.close_code == 4242
+    finally:
+        await first.close()
+        await second.close()
+
+
+@pytest.mark.integration
+async def test_a_cancelled_read_stays_a_cancellation() -> None:
+    """A stop at the same moment must not turn the cancellation of the caller into an error."""
+
+    first, second = await pair()
+    try:
+        client, server = await dial(first, second)
+        stream = await client.open_stream()
+        await stream.send(b"a")
+        inbound = await server.accept_stream()
+        assert await inbound.read_exact(1) == b"a"
+        waiting = asyncio.create_task(inbound.read(10))
+        await asyncio.sleep(0.05)
+        stopping = asyncio.create_task(inbound.stop(77))
+        waiting.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await waiting
+        async with asyncio.timeout(1):
+            await stopping
+    finally:
+        await first.close()
+        await second.close()
+
+
+@pytest.mark.integration
+async def test_a_read_that_times_out_leaves_the_stream_readable() -> None:
+    first, second = await pair()
+    try:
+        client, server = await dial(first, second)
+        stream = await client.open_stream()
+        await stream.send(b"a")
+        inbound = await server.accept_stream()
+        assert await inbound.read_exact(1) == b"a"
+        with pytest.raises(TimeoutError):
+            async with asyncio.timeout(0.05):
+                await inbound.read(10)
+        await stream.send(b"b")
+        async with asyncio.timeout(5):
+            assert await inbound.read(10) == b"b"
+    finally:
+        await first.close()
+        await second.close()
+
+
+@pytest.mark.integration
 async def test_read_exact_on_an_early_end_is_a_protocol_error() -> None:
     first, second = await pair()
     try:
@@ -256,7 +360,6 @@ def _fake_iroh(monkeypatch: pytest.MonkeyPatch, endpoint: _FakeIrohEndpoint) -> 
 
     monkeypatch.setattr(module.iroh, "EndpointBuilder", Builder)
     monkeypatch.setattr(module.iroh.RelayMode, "custom_from_urls", staticmethod(lambda urls: urls))
-    monkeypatch.setattr(module.iroh.iroh_ffi, "uniffi_set_event_loop", lambda loop: None)
     monkeypatch.setattr(
         module.iroh, "EndpointAddr", lambda node, relay, direct: (node, relay, direct)
     )

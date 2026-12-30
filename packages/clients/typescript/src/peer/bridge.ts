@@ -31,7 +31,12 @@ export interface NativeBridge {
   /** Up to `limit` bytes, or `null` when the peer finished the stream. */
   read(streamId: string, limit: number): Promise<Uint8Array | null>;
   finish(streamId: string): Promise<void>;
+  /**
+   * Abort sending. It must not wait for a pending `write`: an iroh-ffi stream holds one lock for
+   * the whole write, so cancel the pending write first. That write then fails.
+   */
   reset(streamId: string, code: number): Promise<void>;
+  /** Refuse further data. It must not wait for a pending `read`: cancel that read first. */
   stop(streamId: string, code: number): Promise<void>;
   closeConnection(
     connectionId: string,

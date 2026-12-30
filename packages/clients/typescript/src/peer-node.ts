@@ -62,7 +62,7 @@ class NodeStream implements PeerStream {
 
   async send(data: Uint8Array): Promise<void> {
     try {
-      await this.pair.send.writeAll(Array.from(data));
+      await this.pair.send.writeAll(data);
     } catch (error) {
       throw streamError(error);
     }
@@ -71,7 +71,7 @@ class NodeStream implements PeerStream {
   async read(limit: number): Promise<Uint8Array | null> {
     try {
       const bytes = await this.pair.recv.read(limit);
-      return bytes.length === 0 ? null : Uint8Array.from(bytes);
+      return bytes.length === 0 ? null : bytes;
     } catch (error) {
       throw streamError(error);
     }
@@ -79,7 +79,7 @@ class NodeStream implements PeerStream {
 
   async readExact(size: number): Promise<Uint8Array> {
     try {
-      return Uint8Array.from(await this.pair.recv.readExact(size));
+      return await this.pair.recv.readExact(size);
     } catch (error) {
       const text = messageOf(error);
       if (
@@ -124,10 +124,7 @@ class NodeConnection implements PeerConnection {
 
   async close(code: number, reason: string): Promise<void> {
     this.local ??= { code, reason };
-    this.connection.close(
-      BigInt(code),
-      Array.from(utf8(closeText(code, reason)))
-    );
+    this.connection.close(BigInt(code), utf8(closeText(code, reason)));
   }
 
   async closed(): Promise<{ code: number; reason: string }> {
@@ -206,9 +203,7 @@ class NodeEndpoint implements PeerEndpoint {
         address.relayUrl,
         address.directAddresses
       );
-      return new NodeConnection(
-        await this.endpoint.connect(target, Array.from(alpn))
-      );
+      return new NodeConnection(await this.endpoint.connect(target, alpn));
     } catch (error) {
       throw new PeerUnavailableError(`connect failed: ${messageOf(error)}`);
     }
@@ -259,13 +254,13 @@ export function irohNodeTransport(
       const iroh = await loadIroh();
       const builder = iroh.Endpoint.builder();
       builder.applyMinimal();
-      builder.secretKey(Array.from(secretKey));
+      builder.secretKey(secretKey);
       builder.relayMode(
         relays.length > 0
           ? iroh.RelayMode.customFromUrls(relays)
           : iroh.RelayMode.disabled()
       );
-      builder.alpns(alpns.map((alpn) => Array.from(alpn)));
+      builder.alpns(alpns);
       if (options.bindAddress !== undefined) {
         builder.bindAddr(options.bindAddress);
       }

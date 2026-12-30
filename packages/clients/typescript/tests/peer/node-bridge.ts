@@ -46,13 +46,13 @@ export function nodeBridge(): NativeBridge {
       const iroh = await import('@number0/iroh');
       const builder = iroh.Endpoint.builder();
       builder.applyMinimal();
-      builder.secretKey(Array.from(secretKey));
+      builder.secretKey(secretKey);
       builder.relayMode(
         relays.length > 0
           ? iroh.RelayMode.customFromUrls(relays)
           : iroh.RelayMode.disabled()
       );
-      builder.alpns(alpns.map((alpn) => Array.from(alpn)));
+      builder.alpns(alpns);
       builder.bindAddr('127.0.0.1:0');
       endpoint = await builder.bind();
       const nodeId = nodeIdOf(secretKey);
@@ -80,10 +80,7 @@ export function nodeBridge(): NativeBridge {
         address.relayUrl,
         address.directAddresses
       );
-      const opened = await (endpoint as Endpoint).connect(
-        target,
-        Array.from(alpn)
-      );
+      const opened = await (endpoint as Endpoint).connect(target, alpn);
       const id = next('connection');
       connections.set(id, opened);
       void opened.closed().then(
@@ -106,7 +103,7 @@ export function nodeBridge(): NativeBridge {
     },
     async write(streamId, data) {
       try {
-        await stream(streamId).send.writeAll(Array.from(data));
+        await stream(streamId).send.writeAll(data);
       } catch (error) {
         throw withCode(error);
       }
@@ -114,7 +111,7 @@ export function nodeBridge(): NativeBridge {
     async read(streamId, limit) {
       try {
         const bytes = await stream(streamId).recv.read(limit);
-        return bytes.length === 0 ? null : Uint8Array.from(bytes);
+        return bytes.length === 0 ? null : bytes;
       } catch (error) {
         throw withCode(error);
       }
@@ -131,7 +128,7 @@ export function nodeBridge(): NativeBridge {
     async closeConnection(connectionId, code, reasonText) {
       connection(connectionId).close(
         BigInt(code),
-        Array.from(new TextEncoder().encode(reasonText))
+        new TextEncoder().encode(reasonText)
       );
     },
     async connectionClosed(connectionId) {

@@ -13,9 +13,9 @@ async function server() {
   const secret = newSecretKey();
   const builder = iroh.Endpoint.builder();
   builder.applyMinimal();
-  builder.secretKey(Array.from(secret));
+  builder.secretKey(secret);
   builder.relayMode(iroh.RelayMode.disabled());
-  builder.alpns([Array.from(ALPN)]);
+  builder.alpns([ALPN]);
   builder.bindAddr('127.0.0.1:0');
   const endpoint = await builder.bind();
   const addr = endpoint.addr();
@@ -81,10 +81,7 @@ describe('irohNodeTransport', () => {
     expect(await stream.read(10)).toBeNull();
     const serverSide = await accepted;
     const closing = connection.closed();
-    serverSide.close(
-      4001n,
-      Array.from(new TextEncoder().encode('4001 revoked'))
-    );
+    serverSide.close(4001n, new TextEncoder().encode('4001 revoked'));
     expect(await closing).toEqual({ code: 4001, reason: 'revoked' });
     await endpoint.close();
     await remote.endpoint.close();
@@ -138,9 +135,7 @@ describe('irohNodeTransport', () => {
       null,
       endpoint.address().directAddresses
     );
-    await expect(
-      remote.endpoint.connect(target, Array.from(ALPN))
-    ).rejects.toThrow();
+    await expect(remote.endpoint.connect(target, ALPN)).rejects.toThrow();
     await endpoint.close();
     await remote.endpoint.close();
   });

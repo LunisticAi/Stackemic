@@ -35,6 +35,15 @@ export function closeCodeForRefusal(status: number): number {
   }
 }
 
+/**
+ * End both directions of a stream that nobody reads any more. It does not wait: a transport that
+ * hangs, or that holds a lock for a pending read, must not hold the caller.
+ */
+export function abandon(stream: PeerStream, code = CLOSE_GOING_AWAY): void {
+  void stream.reset(code).catch(() => undefined);
+  void stream.stop(code).catch(() => undefined);
+}
+
 export interface ChannelOptions {
   maxBytes: number;
   onClose?: (channel: PeerChannel) => void;
@@ -212,17 +221,16 @@ export class PeerChannel {
     this.wakeReader();
   }
 
+  /** End both directions at once. A `receive` that waits gives the close message. */
   async abort(code = CLOSE_GOING_AWAY): Promise<void> {
     if (this.ended !== null) {
       return;
     }
-    try {
-      await this.stream?.reset(code);
-      await this.stream?.stop(code);
-    } catch {
-      // The stream is gone already.
-    }
     this.end(code, 'aborted');
+    this.wakeReader();
+    if (this.stream !== null) {
+      abandon(this.stream, code);
+    }
   }
 
   async *[Symbol.asyncIterator](): AsyncGenerator<PeerMessage, void, void> {

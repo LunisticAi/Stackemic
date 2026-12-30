@@ -1,5 +1,5 @@
 import { verifyCertificate, parseCertificate } from './certificate.js';
-import { closeCodeForRefusal, PeerChannel } from './channel.js';
+import { abandon, closeCodeForRefusal, PeerChannel } from './channel.js';
 import {
   errorForClose,
   PeerCallError,
@@ -68,15 +68,6 @@ async function within<T>(
   } finally {
     clearTimeout(timer);
   }
-}
-
-/**
- * End both directions of a stream that nobody reads any more. It does not wait: a transport that
- * hangs must not hold the caller.
- */
-function abandon(stream: PeerStream): void {
-  void stream.reset(CLOSE_GOING_AWAY).catch(() => undefined);
-  void stream.stop(CLOSE_GOING_AWAY).catch(() => undefined);
 }
 
 /** One hello-checked call session with a full member. */

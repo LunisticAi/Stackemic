@@ -29,7 +29,7 @@ classifiers = [
 keywords = ["stackemic", "iroh", "p2p", "transport"]
 dependencies = [
   "stackemic-core[network]>=0.3,<0.4",
-  "iroh>=1.2.0,<2",
+  "iroh>=2.0.0,<3",
 ]
 
 [project.urls]

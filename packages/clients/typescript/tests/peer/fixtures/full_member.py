@@ -195,7 +195,6 @@ def make_app(
                     schema_management=SchemaManagementConfig(mode="bootstrap"),
                 )
             ],
-            "apps_modes": {"push": "merge"},
             "jobs": JobsConfig(),
             "policy_defaults": {"auth": {"enabled": False, "required": False}},
         }

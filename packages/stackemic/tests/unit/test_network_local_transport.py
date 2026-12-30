@@ -194,6 +194,28 @@ async def test_stop_reaches_the_sender_with_its_code():
         await mine.send(b"again")
 
 
+async def test_stop_ends_a_read_that_waits():
+    _, _, _, theirs = await open_pair()
+    waiting = asyncio.create_task(theirs.read(10))
+    await asyncio.sleep(0)
+    await theirs.stop(99)
+    with pytest.raises(PeerStreamClosed) as caught:
+        await asyncio.wait_for(waiting, 1)
+    assert caught.value.close_code == 99
+
+
+async def test_reset_ends_a_send_that_waits():
+    _, _, mine, _ = await open_pair()
+    for _ in range(LOCAL_STREAM_WINDOW):
+        await mine.send(b"x")
+    blocked = asyncio.create_task(mine.send(b"y"))
+    await asyncio.sleep(0.02)
+    await mine.reset(98)
+    with pytest.raises(PeerStreamClosed) as caught:
+        await asyncio.wait_for(blocked, 1)
+    assert caught.value.close_code == 98
+
+
 async def test_partition_breaks_reads_of_open_streams():
     network, a, b = await make_pair()
     client = await a.connect(b.address(), ALPN)

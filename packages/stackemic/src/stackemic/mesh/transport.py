@@ -97,11 +97,17 @@ class PeerStream(Protocol):
         ...
 
     async def reset(self, code: int) -> None:
-        """Abort sending; the peer's reads raise ``PeerStreamClosed(code)``."""
+        """Abort sending; the peer's reads raise ``PeerStreamClosed(code)``.
+
+        It never waits for a ``send`` that waits: that ``send`` raises ``PeerStreamClosed(code)``.
+        """
         ...
 
     async def stop(self, code: int) -> None:
-        """Refuse further data; the peer's sends raise ``PeerStreamClosed(code)``."""
+        """Refuse further data; the peer's sends raise ``PeerStreamClosed(code)``.
+
+        It never waits for a read that waits: that read raises ``PeerStreamClosed(code)``.
+        """
         ...
 
 
