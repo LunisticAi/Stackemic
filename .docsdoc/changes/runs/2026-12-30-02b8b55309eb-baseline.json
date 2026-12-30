@@ -1,0 +1,17 @@
+{
+  "base": "",
+  "baseline": true,
+  "confirmed_templates": {},
+  "covered_commits": [],
+  "date": "2026-12-30",
+  "described": {},
+  "groups": [],
+  "head": "02b8b55309eb29b3a0c14e29cd60fd8ebe4551f7",
+  "internal_commits": [],
+  "patch_ids": [],
+  "reason": "The change items of this branch already describe these commits.",
+  "reviewed_templates": {},
+  "scope": [],
+  "undocumented": {},
+  "version": 2
+}
