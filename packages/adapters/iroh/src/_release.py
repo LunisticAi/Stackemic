@@ -20,6 +20,7 @@ from queue import SimpleQueue
 from typing import Any
 
 from iroh import iroh_ffi
+from stackemic._threads import isolated_thread
 
 logger = logging.getLogger("stackemic.network.iroh")
 
@@ -80,5 +81,5 @@ def release_outside_the_collector() -> None:
             _defer_future_release()
             _installed = True
         if _thread is None or not _thread.is_alive():
-            _thread = threading.Thread(target=_run, name="stackemic-iroh-release", daemon=True)
+            _thread = isolated_thread(_run, name="stackemic-iroh-release")
             _thread.start()

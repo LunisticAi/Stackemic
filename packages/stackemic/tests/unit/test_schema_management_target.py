@@ -24,6 +24,10 @@ def _instance(project_root: Path, **attributes: Any) -> SimpleNamespace:
         "_plugin_manager": None,
     }
     values.update(attributes)
+    values["apps"] = {
+        child.name: SimpleNamespace(mount_path=f"/apps/{child.name}")
+        for child in values.get("preserved_applications", ())
+    }
     return SimpleNamespace(**values)
 
 
