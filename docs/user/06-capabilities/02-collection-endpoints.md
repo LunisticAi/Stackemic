@@ -218,5 +218,5 @@ See [Streaming and WebSockets](09-streaming-and-websockets.md).
 
 
 
-For custom SQL, pass parameterized SQLAlchemy statements to `Session.execute`. In a tenant context, raw
-SQL raises `PermissionError`, because Stackemic cannot limit it to the tenant.
+For a statement that the query helpers cannot express, write your own SQL: see
+[Session and Database](../04-basics/03-session-and-database.md).

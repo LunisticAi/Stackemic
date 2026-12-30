@@ -1,0 +1,20 @@
+---
+title: "A tenant can no longer reach rows of other tenants through SQL text in a model query"
+category: security
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-30
+run: "328f44f8"
+group: "g1"
+templates:
+  - "user/04-basics/03-session-and-database"
+  - "user/04-basics/07-endpoint-context"
+  - "user/06-capabilities/02-collection-endpoints"
+sources:
+  - "packages/stackemic/src/stackemic/core/session/proxy.py"
+  - "packages/stackemic/tests/unit/test_tenant_isolation.py"
+commits:
+  - "1973f923"
+---
+In a tenant context, a model query that contained SQL text, or that joined the plain table of a tenant model, could read or delete rows of other tenants. An `INSERT` statement could write a row for another tenant. Stackemic now refuses these statements with `PermissionError`. Text that only names columns, such as `order_by(text("name desc"))`, is accepted. Applications without `__tenant_key__` are not affected.

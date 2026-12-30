@@ -1,0 +1,107 @@
+{
+  "base": "",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "1973f9233e61c54e0657172987b8e52c6ce378c9",
+    "2416f0613ac9ff944b57da176c0f95eafe65ba67"
+  ],
+  "date": "2026-12-30",
+  "described": {
+    "packages/adapters/iroh/tests/e2e/test_network_docker_e2e.py": "sha256:d1fc3f6cfca360c1b556501419582873f212a462e823ea04a3b079f8bc4053fc",
+    "packages/stackemic/src/stackemic/core/session/proxy.py": "sha256:872cf54777afe7dc284c4768d2441efd67ed1354e74150cd38dcf788601bfab7",
+    "packages/stackemic/tests/unit/test_tenant_isolation.py": "sha256:0d3a4e119b22a1b682337c6088a61a6aa43d08168aa0d6e97616b13dc2fa22b4"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "1973f9233e61c54e0657172987b8e52c6ce378c9"
+      ],
+      "commits": [
+        "1973f923"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-30-a-tenant-can-no-longer-reach-rows-of-other-tenants-through-s.mdx"
+      ],
+      "kept_names": [],
+      "sources": [
+        "packages/stackemic/src/stackemic/core/session/proxy.py",
+        "packages/stackemic/tests/unit/test_tenant_isolation.py"
+      ],
+      "title": "Tenant isolation covers SQL text and plain tables inside model queries"
+    }
+  ],
+  "head": "1973f9233e61c54e0657172987b8e52c6ce378c9",
+  "internal_commits": [
+    {
+      "commit": "2416f061",
+      "commit_sha": "2416f0613ac9ff944b57da176c0f95eafe65ba67",
+      "reason": "Test timing only."
+    }
+  ],
+  "patch_ids": [
+    "patch:4b2d3ff37fa897a548cd22335c165007dc560ed9035b2161d6251bb1a40ceaa9",
+    "patch:56c5730da34fbfbd26c402653c084ec4c88a61e744c866b41fc68d2d07eef60f",
+    "patch:68223ab50a3c9dd2f8a915d389b1308cfdcb5833cbc938383eea3c6284e94719",
+    "patch:7459895f4cfd1df2be4c8bc87b9b59f23e8ab31df39fed1d2fe603c6b2657cb6",
+    "patch:7ebfc24e68cea4cd51bba0a4b6aab1840e4aa2c82cfe4701bd0f5700b5e6041b",
+    "patch:c9f46c1372f2cd084dc9c3283edacec7e587709366d7cf2ffbfd86e86201e91f",
+    "patch:cbd733dc4dc22e03a0e24b01bf91a6540f430d3181b6920c6aeee2d1b2340ec5"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/00-overview/01-index": "unaffected",
+    "developer/00-overview/02-agent-entry": "unaffected",
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/01-architecture/04-request-pipeline": "unaffected",
+    "developer/03-operations/01-ci": "unaffected",
+    "developer/03-operations/02-releasing": "unaffected",
+    "developer/03-operations/03-release-recovery": "unaffected",
+    "developer/03-operations/04-postmortems": "unaffected",
+    "developer/03-operations/05-documentation": "unaffected",
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/00-overview/01-index": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/01-first-app": "unaffected",
+    "user/02-tutorial/03-cli": "unaffected",
+    "user/02-tutorial/04-mcp": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/06-task-comments": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/03-session-and-database": "updated",
+    "user/04-basics/04-request-contracts": "unaffected",
+    "user/04-basics/05-transport-context-and-errors": "unaffected",
+    "user/04-basics/07-endpoint-context": "updated",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/05-composition/10-runtime-ownership": "unaffected",
+    "user/06-capabilities/02-collection-endpoints": "updated",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/06-bootstrap": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/01-stackemic-constructor": "unaffected",
+    "user/10-reference/07-request-coercion": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "undocumented": {},
+  "version": 2
+}
