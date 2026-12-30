@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import contextvars
 import inspect
+import re
 from functools import partial
 from typing import Any, Iterator, Optional, cast
 
@@ -20,9 +21,10 @@ from sqlalchemy.orm import Session as SqlAlchemySession
 from sqlalchemy.orm import with_loader_criteria
 from sqlalchemy.sql import util as sql_util
 from sqlalchemy.sql import visitors
-from sqlalchemy.sql.elements import TextClause
-from sqlalchemy.sql.selectable import Exists, Select
+from sqlalchemy.sql.elements import ColumnClause, TextClause
+from sqlalchemy.sql.selectable import AliasedReturnsRows, Exists, Select, TableClause
 from sqlalchemy.sql.util import find_tables
+from sqlalchemy.sql.visitors import HasTraverseInternals
 
 from stackemic.core.identity.tenancy import (
     constrain_tenant_object,
@@ -53,6 +55,12 @@ _TENANT_GUARD_MARKER = "stackemic_tenant_guards"
 _WORKER_CALLS = "stackemic_worker_calls"
 _TENANT_ASYNC_CONNECTION_GUARD = "_stackemic_tenant_connection_guard"
 _FRAMEWORK_STATEMENT_OPTION = "stackemic_framework_statement"
+_RAW_SQL_REFUSED = "raw SQL is forbidden in a trusted tenant context"
+_BARE_TABLE_REFUSED = "tenant-scoped query must read an ORM entity, not a bare table"
+# SQL text that can only name columns or numbers, with an optional direction: it holds no
+# condition and no subquery, so it cannot widen what the tenant filter lets through.
+_PLAIN_SQL_TERM = r'(?:\*|[\w."`]+(?:\s+(?:asc|desc))?(?:\s+nulls\s+(?:first|last))?)'
+_PLAIN_SQL = re.compile(rf"\s*{_PLAIN_SQL_TERM}(?:\s*,\s*{_PLAIN_SQL_TERM})*\s*", re.IGNORECASE)
 
 
 def framework_statement(statement: Any) -> Any:
@@ -142,6 +150,69 @@ def _core_subquery_touches_tenant_model(statement: Any) -> bool:
     return False
 
 
+def _is_plain_sql(fragment: str) -> bool:
+    return _PLAIN_SQL.fullmatch(fragment) is not None
+
+
+def _refuse_unfiltered_reads(statement: Any) -> None:
+    """Refuse the parts of an ORM statement that loader criteria cannot filter by tenant.
+
+    SQL text is one: ``from_statement(text(...))`` drops the filter, and ``filter(text("a OR b"))``
+    leaves ``a`` without it. A tenant table that is not read through its model is the other.
+    SQLAlchemy marks what belongs to a model with the ``parententity`` annotation. A plain column of
+    the table is filtered only when the same SELECT also reads the model.
+    """
+
+    tenant_tables = {
+        getattr(model, "__table__").fullname
+        for model in _tenant_models()
+        if getattr(model, "__table__", None) is not None
+    }
+    modelled: set[tuple[int, str]] = set()
+    plain: set[tuple[int, str]] = set()
+    seen: set[tuple[int, int]] = set()
+    pending: list[tuple[Any, int, bool]] = [(statement, id(statement), False)]
+    while pending:
+        node, scope, aliased = pending.pop()
+        if (id(node), scope) in seen:
+            continue
+        seen.add((id(node), scope))
+        if isinstance(node, TextClause) and not _is_plain_sql(node.text):
+            raise PermissionError(_RAW_SQL_REFUSED)
+        if isinstance(node, ColumnClause):
+            if node.is_literal and not _is_plain_sql(str(node.name)):
+                raise PermissionError(_RAW_SQL_REFUSED)
+            source = node.table
+        else:
+            source = node
+        of_model = "parententity" in getattr(node, "_annotations", {})
+        if isinstance(source, TableClause):
+            if of_model:
+                modelled.add((scope, source.fullname))
+            elif source.fullname in tenant_tables:
+                if aliased:
+                    raise PermissionError(_BARE_TABLE_REFUSED)
+                plain.add((scope, source.fullname))
+            continue
+        if of_model and isinstance(getattr(source, "element", None), TableClause):
+            continue  # an alias of a model is filtered like the model
+        if source is not node:
+            if source is not None:
+                pending.append((source, scope, False))
+            continue
+        if isinstance(node, Select):
+            scope = id(node)
+        # ``Select.get_children`` also lists the plain table behind each model column, so ask the
+        # base class for the parts that the statement names.
+        children = HasTraverseInternals.get_children(
+            cast(Any, node), omit_attrs=("_correlate", "_correlate_except")
+        )
+        inside_alias = isinstance(node, AliasedReturnsRows)
+        pending.extend((child, scope, inside_alias) for child in children)
+    if plain - modelled:
+        raise PermissionError(_BARE_TABLE_REFUSED)
+
+
 def _tenant_orm_execute(execute_state: Any) -> None:
     tenant = current_tenant()
     if tenant is None:
@@ -160,11 +231,14 @@ def _tenant_orm_execute(execute_state: Any) -> None:
     if not execute_state.is_orm_statement:
         if _is_framework_statement(execute_state):
             return
-        raise PermissionError("raw SQL is forbidden in a trusted tenant context")
+        raise PermissionError(_RAW_SQL_REFUSED)
     if _core_subquery_touches_tenant_model(execute_state.statement):
         raise PermissionError(
             "tenant-scoped subquery must query an ORM entity, not a bare table or EXISTS"
         )
+    _refuse_unfiltered_reads(execute_state.statement)
+    if execute_state.is_insert and _statement_touches_tenant_model(execute_state.statement):
+        raise PermissionError("tenant-scoped INSERT statement is forbidden; use Session.add_all()")
     if not (execute_state.is_select or execute_state.is_delete or execute_state.is_update):
         return
     if execute_state.is_update and _statement_touches_tenant_model(execute_state.statement):

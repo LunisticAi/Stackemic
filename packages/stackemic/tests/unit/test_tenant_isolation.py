@@ -3,9 +3,20 @@ from __future__ import annotations
 from typing import Optional
 
 import pytest
-from sqlalchemy import create_engine, exists, func, select, text
+from sqlalchemy import (
+    column,
+    create_engine,
+    exists,
+    func,
+    insert,
+    literal_column,
+    select,
+    table,
+    text,
+    union_all,
+)
 from sqlalchemy import inspect as sqlalchemy_inspect
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import aliased, sessionmaker
 from stackemic import BaseModel, Session, tenant_scope
 from stackemic.core.identity.tenancy import (
     current_tenant,
@@ -187,6 +198,130 @@ def test_bound_sqlalchemy_rejects_untyped_raw_sql_in_tenant_scope(tenant_db) -> 
             Session.query(TenantRecord).filter(TenantRecord.id == 1).update(
                 {TenantRecord.tenant_id: "tenant-b"}
             )
+
+
+_ALL_RECORDS = "SELECT * FROM tenant_isolation_records"
+_OTHER_NAME = "(SELECT max(name) FROM tenant_isolation_records)"
+
+
+def _raw_records(kind: str):
+    statement = text(_ALL_RECORDS).columns(column("id"), column("name"))
+    return statement.cte("raw") if kind == "cte" else statement.subquery("raw")
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        lambda: select(TenantRecord).from_statement(text(_ALL_RECORDS)),
+        lambda: select(TenantRecord).from_statement(
+            text(_ALL_RECORDS).columns(TenantRecord.id, TenantRecord.tenant_id, TenantRecord.name)
+        ),
+        lambda: select(TenantRecord).where(text("1=1 OR 1=1")),
+        lambda: select(TenantRecord).where(literal_column("1=1 OR 1=1")),
+        lambda: select(TenantRecord.id, text(_OTHER_NAME)),
+        lambda: select(TenantRecord.id, literal_column(_OTHER_NAME)),
+        lambda: select(TenantRecord.id).group_by(TenantRecord.id).having(text("1=1 OR 1=1")),
+        lambda: select(TenantRecord).order_by(text(_OTHER_NAME)),
+        lambda: select(TenantRecord.id, _raw_records("cte").c.name),
+        lambda: select(TenantRecord.id, _raw_records("subquery").c.name),
+        lambda: select(
+            aliased(
+                TenantRecord,
+                text(_ALL_RECORDS)
+                .columns(TenantRecord.id, TenantRecord.tenant_id, TenantRecord.name)
+                .subquery(),
+            ).id
+        ),
+    ],
+    ids=[
+        "from_statement",
+        "from_statement_with_columns",
+        "where_text",
+        "where_literal_column",
+        "column_text",
+        "column_literal",
+        "having_text",
+        "order_by_subquery",
+        "text_cte",
+        "text_subquery",
+        "entity_aliased_to_text",
+    ],
+)
+def test_raw_sql_inside_an_orm_statement_is_refused_in_a_tenant_context(tenant_db, read) -> None:
+    with tenant_scope("tenant-a"), Session.use(tenant_db):
+        with pytest.raises(PermissionError, match="raw SQL"):
+            Session.execute(read()).all()
+
+
+def test_legacy_query_from_statement_is_refused_in_a_tenant_context(tenant_db) -> None:
+    with tenant_scope("tenant-a"), Session.use(tenant_db):
+        with pytest.raises(PermissionError, match="raw SQL"):
+            Session.query(TenantRecord).from_statement(text(_ALL_RECORDS)).all()
+
+
+def test_an_insert_statement_cannot_write_for_another_tenant(tenant_db) -> None:
+    row = {"id": 9, "tenant_id": "tenant-b", "name": "forged"}
+    with tenant_scope("tenant-a"), Session.use(tenant_db):
+        with pytest.raises(PermissionError, match="INSERT"):
+            Session.execute(insert(TenantRecord).values(**row))
+        with pytest.raises(PermissionError, match="INSERT"):
+            Session.execute(insert(TenantRecord), [row])
+    assert tenant_db.execute(text("SELECT count(*) FROM tenant_isolation_records")).scalar() == 2
+
+
+def test_a_text_filter_cannot_delete_the_rows_of_another_tenant(tenant_db) -> None:
+    with tenant_scope("tenant-a"), Session.use(tenant_db):
+        with pytest.raises(PermissionError, match="raw SQL"):
+            Session.query(TenantRecord).filter(text("1=1 OR 1=1")).delete(synchronize_session=False)
+    remaining = tenant_db.execute(text("SELECT count(*) FROM tenant_isolation_records"))
+    assert remaining.scalar_one() == 2
+
+
+@pytest.mark.parametrize(
+    "bare",
+    [
+        lambda: TenantRecord.__table__.alias("other"),
+        lambda: table("tenant_isolation_records", column("id"), column("name")).alias("other"),
+    ],
+    ids=["mapped_table", "lightweight_table"],
+)
+def test_a_bare_tenant_table_beside_a_model_is_refused(tenant_db, bare) -> None:
+    other = bare()
+    with tenant_scope("tenant-a"), Session.use(tenant_db):
+        for statement in (
+            select(TenantRecord.id, other.c.name),
+            select(TenantRecord.id, func.max(other.c.name)),
+            select(TenantRecord.id).join(other, other.c.id != TenantRecord.id),
+            select(TenantRecord.id).select_from(TenantRecord, other),
+            select(TenantRecord.id).where(TenantRecord.name != other.c.name),
+        ):
+            with pytest.raises(PermissionError, match="ORM entity"):
+                Session.execute(statement).all()
+
+
+def test_plain_sql_fragments_and_aliases_stay_filtered_by_tenant(tenant_db) -> None:
+    other = aliased(TenantRecord)
+    with tenant_scope("tenant-a"), Session.use(tenant_db):
+        query = Session.query(TenantRecord)
+        assert [row.id for row in query.order_by(text("name desc, id"))] == [1]
+        assert [row.id for row in query.order_by(literal_column("name").desc())] == [1]
+        assert query.count() == 1
+        assert Session.query(query.exists()).scalar() is True
+        assert Session.execute(select(literal_column("1"), TenantRecord.id)).all() == [(1, 1)]
+        joined = select(TenantRecord.id, other.id).join(other, other.name == TenantRecord.name)
+        assert Session.execute(joined).all() == [(1, 1)]
+        plain = select(TenantRecord.__table__.c.name).where(TenantRecord.id > 0)
+        assert Session.execute(plain).all() == [("a",)]
+        own = aliased(TenantRecord, select(TenantRecord).subquery())
+        assert Session.execute(select(own.id)).all() == [(1,)]
+        nested = select(TenantRecord).subquery()
+        beside = select(nested.c.id).join(TenantRecord, TenantRecord.id == nested.c.id)
+        assert Session.execute(beside).all() == [(1,)]
+        both = union_all(select(TenantRecord), select(TenantRecord))
+        rows = Session.scalars(select(TenantRecord).from_statement(both)).all()
+        assert [row.id for row in rows] == [1, 1]
+        assert query.filter(TenantRecord.name == "a").delete(synchronize_session=False) == 1
+    assert tenant_db.execute(text("SELECT id FROM tenant_isolation_records")).all() == [(2,)]
 
 
 @pytest.mark.asyncio
