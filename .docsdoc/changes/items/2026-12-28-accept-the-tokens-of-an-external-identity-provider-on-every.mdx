@@ -1,0 +1,30 @@
+---
+title: "Accept the tokens of an external identity provider on every route"
+category: added
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "66cb2f8a"
+group: "g1"
+templates:
+  - "user/07-plugins/02-auth"
+  - "user/09-operate/02-security"
+  - "user/03-guides/06-remote-mcp"
+sources:
+  - "packages/plugins/auth/src/__init__.py"
+  - "packages/plugins/auth/src/config.py"
+  - "packages/plugins/auth/src/exceptions.py"
+  - "packages/plugins/auth/src/providers/__init__.py"
+  - "packages/plugins/auth/src/providers/external.py"
+  - "packages/plugins/auth/src/runtime.py"
+  - "packages/plugins/auth/tests/test_api_keys.py"
+  - "packages/plugins/auth/tests/test_external_issuers.py"
+  - "packages/plugins/auth/tests/test_token_subject_key_type.py"
+  - "packages/plugins/auth/tests/test_user_id_types.py"
+  - "packages/stackemic/tests/integration/test_auth_async_session.py"
+  - "tools/testing_identity_provider.py"
+commits:
+  - "8c4243c8"
+---
+Name a provider such as Auth0 or Entra ID in AuthConfig(external_issuers=[ExternalIssuer(...)]), and map its subject to your user with external_user. Its tokens then work on HTTP routes, WebSockets and MCP servers that require a user. A token made for another service is refused.

@@ -4671,7 +4671,7 @@ source = { editable = "packages/plugins/auth" }
 dependencies = [
     { name = "anyio" },
     { name = "bcrypt" },
-    { name = "pyjwt" },
+    { name = "pyjwt", extra = ["crypto"] },
     { name = "stackemic-core" },
 ]
 
@@ -4680,7 +4680,7 @@ requires-dist = [
     { name = "anyio", specifier = ">=4.16.0,<5" },
     { name = "bcrypt", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'", specifier = ">=5.0.0,<6" },
     { name = "bcrypt", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = ">=5.0.0,<5.1" },
-    { name = "pyjwt", specifier = ">=2.15.1,<3" },
+    { name = "pyjwt", extras = ["crypto"], specifier = ">=2.15.1,<3" },
     { name = "stackemic-core", editable = "packages/stackemic" },
 ]
 

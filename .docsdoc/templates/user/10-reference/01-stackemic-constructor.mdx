@@ -236,7 +236,8 @@ See <templates.user.09-operate.02-security />.
 | `allow_origins` | Required | Non-empty list. `"*"` is refused. |
 | `allow_credentials` | `False` | Lets browsers send credentials. |
 | `allow_methods` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` | List of methods. |
-| `allow_headers` | `Authorization`, `Content-Type`, `X-Request-ID`, `X-API-Key` | List of request headers. |
+| `allow_headers` | `Authorization`, `Content-Type`, `X-Request-ID`, `X-API-Key`, `Idempotency-Key`, `Last-Event-ID`, and the `Mcp-` headers of MCP clients | List of request headers. Replaces the default. |
+| `expose_headers` | `Content-Disposition`, `ETag`, `Location`, `Mcp-Session-Id`, `Retry-After`, `WWW-Authenticate`, `X-Request-ID` | List of response headers that a page can read. Replaces the default. |
 
 </Card>
 

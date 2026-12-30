@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Iterable, Mapping, Optional, Type
+from typing import Any, Callable, Iterable, Mapping, Optional, Sequence, Type
 
 from stackemic.plugins.sdk import ConfiguredRecord
 
+from .models import BaseAPIKey
+from .providers.external import ExternalIssuer
 from .providers.jwt import JWTConfig
 
 
@@ -64,6 +66,10 @@ class AuthConfig(ConfiguredRecord):
         tenant_claim: Optional verified JWT claim used for tenant isolation.
         external_user: Function from the ``VerifiedIdentity`` of an external token to an
             instance of the user model, or ``None``. Sync or async.
+        external_issuers: Identity providers whose bearer tokens the routes accept.
+            ``external_user`` maps each token to a user.
+        api_keys: Model of the API keys, a subclass of ``BaseAPIKey``. A request without
+            a bearer token then signs in with the key in its ``X-API-Key`` header.
     """
 
     jwt: JWTConfig
@@ -73,10 +79,41 @@ class AuthConfig(ConfiguredRecord):
     active_field: Optional[str] = "is_active"
     tenant_claim: Optional[str] = None
     external_user: Optional[Callable[..., Any]] = None
+    external_issuers: Sequence[ExternalIssuer] = ()
+    api_keys: Optional[Type[BaseAPIKey]] = None
 
     def validate_options(self) -> None:
         if self.external_user is not None and not callable(self.external_user):
             raise TypeError("AuthConfig.external_user must be a function.")
+        self._validate_issuers()
+        if self.api_keys is None:
+            return
+        if not isinstance(self.api_keys, type) or not issubclass(self.api_keys, BaseAPIKey):
+            raise TypeError("AuthConfig.api_keys must be a subclass of BaseAPIKey.")
+        if self.tenant_claim is not None:
+            raise ValueError(
+                "AuthConfig.api_keys cannot be used with tenant_claim: an API key names no tenant."
+            )
+
+    def _validate_issuers(self) -> None:
+        issuers = tuple(self.external_issuers)
+        if not all(isinstance(item, ExternalIssuer) for item in issuers):
+            raise TypeError("AuthConfig.external_issuers must contain ExternalIssuer objects.")
+        object.__setattr__(self, "external_issuers", issuers)
+        if not issuers:
+            return
+        if self.external_user is None:
+            raise ValueError(
+                "AuthConfig.external_issuers needs external_user, the function that maps a "
+                "verified identity to a user."
+            )
+        names = [item.issuer for item in issuers]
+        if len(set(names)) != len(names):
+            raise ValueError("AuthConfig.external_issuers names an issuer more than once.")
+        if self.jwt.issuer in names:
+            raise ValueError(
+                "AuthConfig.external_issuers names the same issuer as JWTConfig.issuer."
+            )
 
     @classmethod
     def from_mapping(
@@ -97,5 +134,9 @@ class AuthConfig(ConfiguredRecord):
         data["user_model"] = _resolve_user_model(
             data.get("user_model"),
             available_models=available_models,
+        )
+        data["external_issuers"] = tuple(
+            ExternalIssuer(**item) if isinstance(item, Mapping) else item
+            for item in data.get("external_issuers") or ()
         )
         return cls(**data)

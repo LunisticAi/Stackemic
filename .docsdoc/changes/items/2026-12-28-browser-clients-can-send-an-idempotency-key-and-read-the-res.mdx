@@ -1,0 +1,25 @@
+---
+title: "Browser clients can send an idempotency key and read the response headers they need"
+category: added
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "66cb2f8a"
+group: "g2"
+templates:
+  - "user/09-operate/02-security"
+  - "user/10-reference/01-stackemic-constructor"
+sources:
+  - "packages/adapters/fastmcp/src/request/transport.py"
+  - "packages/adapters/fastmcp/src/runtime/entrypoints.py"
+  - "packages/adapters/fastmcp/src/runtime/publication.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_remote_credentials.py"
+  - "packages/stackemic/src/stackemic/runtime/http/cors.py"
+  - "packages/stackemic/src/stackemic/runtime/http/middleware.py"
+  - "packages/stackemic/tests/unit/test_cors_headers.py"
+commits:
+  - "a89389a7"
+  - "d0cb1a4f"
+---
+CORS now allows Idempotency-Key and the headers of MCP clients by default, and lets a page read Retry-After, WWW-Authenticate, X-Request-ID, Mcp-Session-Id and the file headers. Set cors expose_headers to choose your own list. Each answer sends Vary: Origin, so a cache keeps origins apart.

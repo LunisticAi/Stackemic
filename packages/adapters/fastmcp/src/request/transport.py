@@ -365,6 +365,11 @@ def _caller_principal(headers: Mapping[str, str]) -> str | None:
     if principal is not None and json.loads(principal)[2] is not None:
         return str(principal)
     authorization = _first_string(headers.get("authorization"))
+    api_key = _first_string(headers.get("x-api-key"))
+    if api_key is not None:
+        # A proxy can add one ``Authorization`` value to the calls of every key.
+        credential = json.dumps([authorization, api_key])
+        return "api-key:" + sha256(credential.encode("utf-8")).hexdigest()
     if authorization is None:
         return None
     return "authorization:" + sha256(authorization.encode("utf-8")).hexdigest()

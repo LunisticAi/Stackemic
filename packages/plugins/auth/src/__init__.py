@@ -15,6 +15,7 @@ from .exceptions import (
     APIKeyInvalid,
     AuthenticationRequired,
     AuthError,
+    IdentityProviderUnavailable,
     InvalidCredentials,
     InvalidToken,
     PermissionDenied,
@@ -22,7 +23,13 @@ from .exceptions import (
 )
 from .models import BaseAPIKey, BaseUser, BaseUserRole, assign_user_roles
 from .plugin import Auth
-from .providers import APIKeyProvider, JWTConfig, JWTProvider, OAuth2PasswordFlow
+from .providers import (
+    APIKeyProvider,
+    ExternalIssuer,
+    JWTConfig,
+    JWTProvider,
+    OAuth2PasswordFlow,
+)
 from .runtime import SessionAuthResolver
 from .utils import (
     constant_time_compare,
@@ -58,6 +65,8 @@ __all__ = [
     "PermissionDenied",
     "AccountDisabled",
     "APIKeyInvalid",
+    "IdentityProviderUnavailable",
+    "ExternalIssuer",
     "JWTProvider",
     "JWTConfig",
     "OAuth2PasswordFlow",

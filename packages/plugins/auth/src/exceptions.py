@@ -6,6 +6,8 @@ and can be caught by error mappers to produce appropriate HTTP responses.
 
 from typing import Any, Dict, List, Optional
 
+from stackemic.core.errors import StackemicError
+
 
 class AuthError(Exception):
     """Base class for authentication/authorization errors."""
@@ -166,6 +168,18 @@ class APIKeyInvalid(AuthError):
         super().__init__(message, **kwargs)
 
 
+class IdentityProviderUnavailable(StackemicError):
+    """The signing keys of an external identity provider cannot be read (503)."""
+
+    status = 503
+    code = "identity_provider_unavailable"
+    safe_to_expose = True
+
+    def __init__(self, *, retry_after: int) -> None:
+        super().__init__("The identity provider cannot be reached. Try again later.")
+        self.headers = {"Retry-After": str(retry_after)}
+
+
 __all__ = [
     "AuthError",
     "AuthenticationRequired",
@@ -175,4 +189,5 @@ __all__ = [
     "PermissionDenied",
     "AccountDisabled",
     "APIKeyInvalid",
+    "IdentityProviderUnavailable",
 ]

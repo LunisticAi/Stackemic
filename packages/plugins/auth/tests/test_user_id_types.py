@@ -88,7 +88,7 @@ async def test_the_token_of_a_user_with_any_id_type_signs_in_that_user(model: An
             session.expunge_all()
             with Session.use(session):
                 claims = {"sub": str(expected), "tv": 0}
-                user = await resolver._resolve_user(None, claims=claims)
+                user = await resolver._resolve_user(claims)
                 assert user is not None
                 assert user.id == expected
     finally:

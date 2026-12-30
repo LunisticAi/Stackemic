@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...runtime.http.middleware import apply_cors
 from ...transport.host_guard import HostGuardMiddleware
 from ...transport.public_origin import public_base_url, root_public_origin
 from ...transport.well_known import WellKnownMiddleware
@@ -46,6 +47,7 @@ __all__ = [
     "HostGuardMiddleware",
     "MountRoot",
     "WellKnownMiddleware",
+    "apply_cors",
     "mount_application",
     "public_base_url",
     "root_public_origin",

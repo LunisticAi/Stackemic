@@ -1,0 +1,24 @@
+---
+title: "MCP callers with different API keys never share session state or snapshots"
+category: security
+audience: user
+breaking: false
+version: "unreleased"
+date: 2026-12-28
+run: "66cb2f8a"
+group: "g2"
+templates:
+  - "user/08-adapters/03-fastmcp"
+sources:
+  - "packages/adapters/fastmcp/src/request/transport.py"
+  - "packages/adapters/fastmcp/src/runtime/entrypoints.py"
+  - "packages/adapters/fastmcp/src/runtime/publication.py"
+  - "packages/adapters/fastmcp/tests/test_fastmcp_remote_credentials.py"
+  - "packages/stackemic/src/stackemic/runtime/http/cors.py"
+  - "packages/stackemic/src/stackemic/runtime/http/middleware.py"
+  - "packages/stackemic/tests/unit/test_cors_headers.py"
+commits:
+  - "a89389a7"
+  - "d0cb1a4f"
+---
+The state of a 2026-07-28 MCP caller and its result snapshots are now separated by X-API-Key too. Before, two callers behind one proxy credential, or with the same session header, could reach the same state.

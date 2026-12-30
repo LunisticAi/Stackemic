@@ -19,9 +19,12 @@ from stackemic.transport.request import (
 
 from .config import AuthConfig
 from .context import reset_current_user, set_current_user
+from .providers.external import ExternalIssuers
 from .providers.jwt import JWTProvider
 from .subject import subject_identity
-from .utils import token_version_of
+from .utils import api_key_locator, token_version_of
+
+_API_KEY_HEADER = "x-api-key"
 
 
 class SessionAuthResolver:
@@ -35,6 +38,7 @@ class SessionAuthResolver:
     def __init__(self, config: AuthConfig) -> None:
         self._config = config
         self._jwt_provider = JWTProvider(config.jwt)
+        self._external_issuers = ExternalIssuers(config.external_issuers)
 
     def issue_headers(self, account: str | None) -> dict[str, str]:
         """Credential headers that act as one active user, for an agent on this machine."""
@@ -90,7 +94,7 @@ class SessionAuthResolver:
         return Session.get(model, key)
 
     async def resolve(self, _spec: Any, request: Any, _policy: Dict[str, Any]) -> None:
-        """Resolve request principal from bearer token and bind auth context."""
+        """Resolve the principal of the request from its credential and bind auth context."""
         if request is None or getattr(request, "transport", None) == "peer":
             # A peer call carries the principal that its node certificate proved.
             return
@@ -102,7 +106,10 @@ class SessionAuthResolver:
         previous_current_tenant = current_tenant()
         identity = verified_identity(request) if self._config.external_user is not None else None
         # An auth provider already verified an external token: its bearer is not read here.
-        claims = dict(identity.claims) if identity else self._verified_claims(request)
+        bearer = "" if identity else self._extract_bearer_token(request)
+        if identity is None:
+            identity = await self._external_issuers.identity(bearer)
+        claims = dict(identity.claims) if identity else self._verified_claims(bearer)
         tenant = self._tenant_from_claims(claims)
         set_current_tenant(tenant)
         try:
@@ -110,11 +117,12 @@ class SessionAuthResolver:
                 Session.enforce_tenant()
             user = None
             if self._config.tenant_claim is None or tenant is not None:
-                user = (
-                    await self._resolve_external_user(identity)
-                    if identity
-                    else await self._resolve_user(request, claims=claims)
-                )
+                if identity:
+                    user = await self._resolve_external_user(identity)
+                elif bearer:
+                    user = await self._resolve_user(claims)
+                else:
+                    user = await self._resolve_api_key_user(request)
         except BaseException:
             set_current_tenant(previous_current_tenant)
             self._set_request_tenant(request, previous_tenant)
@@ -179,13 +187,7 @@ class SessionAuthResolver:
             set_current_tenant(previous_current_tenant)
         reset_current_user(token)
 
-    async def _resolve_user(
-        self,
-        request: Any,
-        *,
-        claims: Optional[Dict[str, Any]] = None,
-    ) -> Optional[Any]:
-        claims = claims if claims is not None else self._verified_claims(request)
+    async def _resolve_user(self, claims: Optional[Dict[str, Any]]) -> Optional[Any]:
         if not claims:
             return None
 
@@ -215,6 +217,24 @@ class SessionAuthResolver:
             )
         return self._active(user)
 
+    async def _resolve_api_key_user(self, request: Any) -> Optional[Any]:
+        """The owner of the API key in the request. Reads only: a check never writes."""
+        model = self._config.api_keys
+        raw_key = self._header(request, _API_KEY_HEADER) if model is not None else ""
+        if model is None or not raw_key:
+            return None
+        try:
+            locator = api_key_locator(raw_key)
+        except ValueError:
+            return None
+        statement = select(model).where(model.key_locator == locator)
+        rows = await run_off_serving_loop(partial(Session.execute, statement))
+        key = rows.scalars().first()
+        if key is None or not key.verify_key(raw_key) or not key.is_valid():
+            return None
+        user = await Session.aget(self._config.user_model, key.user_id)
+        return self._active(user) if user is not None else None
+
     def _active(self, user: Any) -> Optional[Any]:
         active_field = self._config.active_field
         if active_field and hasattr(user, active_field):
@@ -222,8 +242,7 @@ class SessionAuthResolver:
                 return None
         return user
 
-    def _verified_claims(self, request: Any) -> Optional[Dict[str, Any]]:
-        token = self._extract_bearer_token(request)
+    def _verified_claims(self, token: str) -> Optional[Dict[str, Any]]:
         if not token:
             return None
         return self._jwt_provider.verify_token(
@@ -243,23 +262,16 @@ class SessionAuthResolver:
             return None
 
     @staticmethod
-    def _extract_bearer_token(request: Any) -> str:
-        if request is None:
-            return ""
-        headers = getattr(request, "headers", None)
-        if headers is None:
-            return ""
-
-        auth_header = ""
+    def _header(request: Any, name: str) -> str:
         try:
-            auth_header = headers.get("authorization", "")
+            value = request.headers.get(name, "")
         except (AttributeError, TypeError):
-            try:
-                auth_header = headers.get("Authorization", "")
-            except (AttributeError, TypeError):
-                auth_header = ""
-        if not isinstance(auth_header, str):
             return ""
+        return value if isinstance(value, str) else ""
+
+    @classmethod
+    def _extract_bearer_token(cls, request: Any) -> str:
+        auth_header = cls._header(request, "authorization")
         if not auth_header.lower().startswith("bearer "):
             return ""
         return auth_header[7:].strip()

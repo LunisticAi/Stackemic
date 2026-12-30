@@ -36,7 +36,7 @@ async def _resolved_id(key_type: Any, stored: list[Any], subject: Any) -> Any:
             session.add_all([Account(code=value) for value in stored])
             session.commit()
             with Session.use(session):
-                user = await resolver._resolve_user(None, claims={"sub": subject, "tv": 0})
+                user = await resolver._resolve_user({"sub": subject, "tv": 0})
                 return None if user is None else user.code
     finally:
         engine.dispose()

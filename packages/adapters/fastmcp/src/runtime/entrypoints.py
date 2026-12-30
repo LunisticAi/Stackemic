@@ -42,6 +42,7 @@ from stackemic.adapters.sdk.mcp_names import MCPNameWarning, mcp_name_problem
 from stackemic.adapters.sdk.mounts import (
     HostGuardMiddleware,
     WellKnownMiddleware,
+    apply_cors,
     mount_application,
     public_base_url,
     root_public_origin,
@@ -108,6 +109,20 @@ def _warn_unportable_names(mappings: Sequence[Any], server_name: str, *, stackle
 _HOST_POLICY_OPTIONS = ("allowed_hosts", "host_origin_protection")
 
 
+def _cors_origins(instance: Any) -> list[str]:
+    """The frontend origins that the application names in ``cors``."""
+
+    cors = getattr(instance, "cors", None)
+    if not isinstance(cors, Mapping):
+        return []
+    # The guard of FastMCP reads a pattern. The CORS rule compares the exact text.
+    return [
+        str(origin)
+        for origin in cors.get("allow_origins") or ()
+        if not set("*?") & set(str(origin))
+    ]
+
+
 def _hardened_http_options(
     options: Mapping[str, Any], max_body_bytes: int, instance: Any = None
 ) -> dict[str, Any]:
@@ -119,7 +134,10 @@ def _hardened_http_options(
     hosts = list(getattr(instance, "allowed_hosts", ()) or ())
     if public_origin:
         hosts.insert(0, str(urlsplit(public_origin).hostname))
-        hardened.setdefault("allowed_origins", [public_origin])
+    origins = [public_origin] if public_origin else []
+    origins.extend(_cors_origins(instance))
+    if origins:
+        hardened.setdefault("allowed_origins", origins)
     if hosts:
         hardened.setdefault("allowed_hosts", hosts)
     middleware = list(hardened.get("middleware") or ())
@@ -416,6 +434,7 @@ class FastMCPEntrypointRegistry:
             _own_host_policy_paths=own_host_policy,
             _well_known_resolvers=[resolve],
         )
+        apply_cors(self._instance, public)
         public.add_middleware(WellKnownMiddleware, instance=view)
         public.add_middleware(HostGuardMiddleware, instance=view)
         return public
