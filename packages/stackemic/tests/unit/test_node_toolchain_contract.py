@@ -221,4 +221,4 @@ def test_node_manifests_pin_security_versions_and_overrides() -> None:
         "rollup": "4.68.2",
         "flatted": "3.4.4",
     }
-    assert vscode_package["overrides"] == {"minimatch": "11.0.22"}
+    assert vscode_package["overrides"] == {"minimatch": "11.0.31"}
