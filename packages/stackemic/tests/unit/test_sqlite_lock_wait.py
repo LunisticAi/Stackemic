@@ -6,6 +6,7 @@ A busy error names the transactions that hold the lock.
 from __future__ import annotations
 
 import asyncio
+import gc
 import logging
 import sqlite3
 import threading
@@ -18,7 +19,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 from stackemic.core.errors import ServingLoopWriteRefused, ServingLoopWriteWarning
-from stackemic.databases import SQLite
+from stackemic.databases import SQLite, sqlite_locks
 from stackemic.databases.pool import mark_serving_loop
 from stackemic.databases.sqlite_locks import (
     SERVING_LOOP_BUSY_TIMEOUT_MS,
@@ -548,3 +549,33 @@ def test_a_statement_list_keeps_no_parameter_values(
     assert "INSERT INTO items (value) VALUES (?)" in message
     assert "secret-value" not in message
     runtime.engine.dispose()
+
+
+def test_a_connection_that_the_garbage_collector_returns_does_not_lock_the_monitor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runtime = _runtime(tmp_path)
+
+    class Cycle:
+        def __init__(self, connection) -> None:
+            self.me, self.connection = self, connection
+
+    is_write = sqlite_locks._is_write
+
+    def collect_while_the_monitor_holds_its_lock(statement: str) -> bool:
+        gc.collect()
+        return is_write(statement)
+
+    def work() -> None:
+        forgotten = Cycle(runtime.engine.connect())
+        forgotten.connection.exec_driver_sql("SELECT 1")
+        del forgotten
+        monkeypatch.setattr(sqlite_locks, "_is_write", collect_while_the_monitor_holds_its_lock)
+        with runtime.engine.connect() as connection:
+            connection.exec_driver_sql("SELECT 1")
+
+    gc.collect()
+    thread = threading.Thread(target=work, daemon=True)
+    thread.start()
+    thread.join(10)
+    assert not thread.is_alive()

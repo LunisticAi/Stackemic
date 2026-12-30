@@ -285,7 +285,9 @@ class SQLiteLockMonitor:
         self.busy_timeout_ms = busy_timeout_ms
         self.serving_loop_writes = serving_loop_writes
         self._loop_busy_timeout_ms = min(SERVING_LOOP_BUSY_TIMEOUT_MS, busy_timeout_ms)
-        self._lock = threading.Lock()
+        # The garbage collector can return a forgotten connection to the pool while this thread
+        # holds the lock, and ``_checkin`` then takes it again.
+        self._lock = threading.RLock()
         self._open: dict[int, _OpenTransaction] = {}
 
     def install(self, engine: Any) -> None:
@@ -366,7 +368,8 @@ class SQLiteLockMonitor:
         now = time.monotonic()
         with self._lock:
             waiter = self._open.get(key) if key is not None else None
-            holders = [entry for entry_key, entry in self._open.items() if entry_key != key]
+            opened = self._open.copy()
+        holders = [entry for entry_key, entry in opened.items() if entry_key != key]
         holders.sort(key=lambda entry: (not entry.writes, entry.started_monotonic))
         statement = " ".join((context.statement or "COMMIT").split())[:_STATEMENT_CHARS]
         if holders:
