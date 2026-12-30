@@ -1,0 +1,102 @@
+{
+  "base": "",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "2d53b88403996a2a1275c3b791eb10074c3335ed",
+    "9e0a771a5578834c7427c3448c53fab4bfb5b648"
+  ],
+  "date": "2026-12-30",
+  "described": {
+    "packages/adapters/cli/src/documentation.py": "sha256:17fb333b54a21c33ff06e6d0fe3bc567f6bc58e0630b8670de7c03824f40a89e",
+    "packages/adapters/iroh/src/_release.py": "sha256:8c8319a1d0af883f763f92ac66e0316b7e167cfffddd5a8d54a50e1c1f956e01",
+    "packages/stackemic/tests/unit/test_schema_management_target.py": "sha256:bbe232926a920f544a3a7b71d60a37a89257a170209d7068cd5181f12532d293"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "2d53b88403996a2a1275c3b791eb10074c3335ed"
+      ],
+      "commits": [
+        "2d53b884"
+      ],
+      "id": "g1",
+      "internal_reason": "The release thread of the unreleased iroh fix starts in an empty context, as every other thread does.",
+      "items": [],
+      "kept_names": [],
+      "sources": [
+        "packages/adapters/iroh/src/_release.py",
+        "packages/stackemic/tests/unit/test_schema_management_target.py"
+      ],
+      "title": "fix(iroh): start the release thread in an empty context"
+    },
+    {
+      "commit_shas": [
+        "9e0a771a5578834c7427c3448c53fab4bfb5b648"
+      ],
+      "commits": [
+        "9e0a771a"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-30-the-cli-adapter-works-with-the-newest-typer.mdx"
+      ],
+      "kept_names": [],
+      "sources": [
+        "packages/adapters/cli/src/documentation.py"
+      ],
+      "title": "fix(cli): start with Typer 0.34, which has no is_list attribute"
+    }
+  ],
+  "head": "9e0a771a5578834c7427c3448c53fab4bfb5b648",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:364d4e6014c3eb4097c570fc6c48b63b0337b14327c5f8cf2352a80f3bdb6e94",
+    "patch:81ac93f605e95510fec596e87e8f0e242fef3591500e1388d2377075ebe74339",
+    "patch:ddb6a7a27cff4180677467a41087a3b6a1f11ed384c7b106a99587fdf8509d34"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/03-operations/06-repository-instructions": "unaffected",
+    "user/01-start/01-install": "unaffected",
+    "user/01-start/03-install-from-source-checkout": "unaffected",
+    "user/02-tutorial/03-cli": "unaffected",
+    "user/02-tutorial/05-project-task-hybrid": "unaffected",
+    "user/02-tutorial/07-shared-report-service": "unaffected",
+    "user/03-guides/01-plugin-activation": "unaffected",
+    "user/03-guides/02-publish-endpoints": "unaffected",
+    "user/04-basics/00-stacks": "unaffected",
+    "user/04-basics/07-endpoint-context": "unaffected",
+    "user/05-composition/02-stack-inheritance": "unaffected",
+    "user/05-composition/03-hybrid-stacks": "unaffected",
+    "user/05-composition/04-constellations": "unaffected",
+    "user/05-composition/05-factories": "unaffected",
+    "user/05-composition/05-orbits": "unaffected",
+    "user/05-composition/06-application-composition": "unaffected",
+    "user/05-composition/09-app-architecture": "unaffected",
+    "user/06-capabilities/01-adapters": "unaffected",
+    "user/06-capabilities/06-request-policies": "unaffected",
+    "user/06-capabilities/07-rate-limiting": "unaffected",
+    "user/06-capabilities/08-route-resilience": "unaffected",
+    "user/06-capabilities/09-streaming-and-websockets": "unaffected",
+    "user/06-capabilities/12-python-client": "unaffected",
+    "user/06-capabilities/13-developer-tools": "unaffected",
+    "user/06-capabilities/14-route-watcher": "unaffected",
+    "user/08-adapters/04-typer": "unaffected",
+    "user/08-adapters/05-swagger": "unaffected",
+    "user/08-adapters/08-iroh": "unaffected",
+    "user/09-operate/01-testing": "unaffected",
+    "user/09-operate/02-security": "unaffected",
+    "user/09-operate/03-production": "unaffected",
+    "user/09-operate/05-schema-lifecycle": "unaffected",
+    "user/09-operate/09-runtime-tools": "unaffected",
+    "user/10-reference/09-constellation-and-orbit-tables": "unaffected",
+    "user/10-reference/14-adapter-outputs": "unaffected",
+    "user/10-reference/15-vector-search": "unaffected",
+    "user/10-reference/16-plugin-contracts": "unaffected"
+  },
+  "scope": [],
+  "undocumented": {},
+  "version": 2
+}
