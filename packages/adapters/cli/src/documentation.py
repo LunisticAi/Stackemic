@@ -204,7 +204,7 @@ def _type_name(descriptor: Any) -> str:
     if descriptor.is_file:
         return "filename"
     annotation = descriptor.annotation
-    if descriptor.is_list or descriptor.is_tuple:
+    if typing.get_origin(annotation) in (list, tuple):
         arguments = typing.get_args(annotation)
         annotation = arguments[0] if arguments else str
     return _TYPE_NAMES.get(annotation, getattr(annotation, "__name__", str(annotation)).lower())
