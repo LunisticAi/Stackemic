@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stackemic-lsp"
-version = "0.3.0"
+version = "0.3.1"
 description = "Language server for Stackemic projects in code editors"
 readme = "README.md"
 authors = [{ name = "Lunistic Labs" }]

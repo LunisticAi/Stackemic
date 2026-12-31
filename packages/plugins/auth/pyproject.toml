@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stackemic-auth"
-version = "0.3.0"
+version = "0.3.1"
 description = "Authentication plugin for Stackemic applications"
 readme = "README.md"
 authors = [{ name = "Lunistic Labs" }]

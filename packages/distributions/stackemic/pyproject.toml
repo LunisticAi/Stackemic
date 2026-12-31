@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stackemic"
-version = "0.3.0"
+version = "0.3.1"
 description = "Write a data model once. Get an HTTP API, MCP tools for AI agents, and typed clients."
 readme = "README.md"
 authors = [{ name = "Lunistic Labs" }]
@@ -24,18 +24,18 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "stackemic-core[setup]==0.3.0",
-    "stackemic-audit==0.3.0",
-    "stackemic-events==0.3.0",
-    "stackemic-logging==0.3.0",
-    "stackemic-middleware==0.3.0",
-    "stackemic-ratelimit==0.3.0",
-    "stackemic-soft-delete==0.3.0",
-    "stackemic-timestamps==0.3.0",
-    "stackemic-commands==0.3.0",
-    "stackemic-files==0.3.0",
-    "stackemic-git==0.3.0",
-    "stackemic-projects==0.3.0",
+    "stackemic-core[setup]==0.3.1",
+    "stackemic-audit==0.3.1",
+    "stackemic-events==0.3.1",
+    "stackemic-logging==0.3.1",
+    "stackemic-middleware==0.3.1",
+    "stackemic-ratelimit==0.3.1",
+    "stackemic-soft-delete==0.3.1",
+    "stackemic-timestamps==0.3.1",
+    "stackemic-commands==0.3.1",
+    "stackemic-files==0.3.1",
+    "stackemic-git==0.3.1",
+    "stackemic-projects==0.3.1",
 ]
 keywords = ["stackemic", "installation", "distribution"]
 
@@ -46,8 +46,8 @@ mcp = ["stackemic-fastmcp>=0.3,<0.4"]
 http = ["httpx>=0.28.1,<1"]
 async = ["aiosqlite>=0.22.1,<1", "greenlet>=3.5.6,<4"]
 production = ["circuitbreaker>=2.1.4,<3"]
-dev = ["stackemic-core[dev]==0.3.0"]
-compression = ["stackemic-middleware[compression]==0.3.0"]
+dev = ["stackemic-core[dev]==0.3.1"]
+compression = ["stackemic-middleware[compression]==0.3.1"]
 all = [
     "stackemic-starlette>=0.3,<0.4",
     "stackemic-fastapi>=0.3,<0.4",
@@ -57,7 +57,7 @@ all = [
     "aiosqlite>=0.22.1,<1",
     "greenlet>=3.5.6,<4",
     "circuitbreaker>=2.1.4,<3",
-    "stackemic-middleware[compression]==0.3.0",
+    "stackemic-middleware[compression]==0.3.1",
 ]
 
 [project.urls]

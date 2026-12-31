@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stackemic-idempotency"
-version = "0.3.0"
+version = "0.3.1"
 description = "Durable request idempotency plugin for Stackemic"
 readme = "README.md"
 authors = [{ name = "Lunistic Labs" }]

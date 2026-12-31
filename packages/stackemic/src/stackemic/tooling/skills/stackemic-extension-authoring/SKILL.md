@@ -13,7 +13,7 @@ description: Author one Stackemic plugin or adapter with explicit SDK context, c
 
 Write a plugin or an adapter to reuse behavior or an output across applications.
 Stackemic and application packages can own extensions. To only enable an existing
-plugin, use [Configure plugin activation and scope](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/03-guides/01-plugin-activation.md) and create no package.
+plugin, use [Configure plugin activation and scope](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/03-guides/01-plugin-activation.md) and create no package.
 
 | Write a | When you want to add | It implements | It returns |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ plugin, use [Configure plugin activation and scope](https://github.com/Lunistica
 | Adapter | one output of the shared route graph, such as a transport | `build(ctx: AdapterContext)` | `AdapterBuildResult` |
 
 Each extension owns one surface and keeps optional packages behind an explicit
-boundary. Exact signatures: [Extension SDK reference](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/developer/02-extensions/02-sdk-reference.md).
+boundary. Exact signatures: [Extension SDK reference](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/developer/02-extensions/02-sdk-reference.md).
 
 ## Workflow
 
@@ -229,7 +229,7 @@ uv add --editable ../my-audit-plugin  # or the built .whl
 ```
 
 An installed plugin turns on without `plugins=[...]`; see
-[Plugin contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/16-plugin-contracts.md).
+[Plugin contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/16-plugin-contracts.md).
 
 ```python title="check.py"
 from stackemic import GET, BaseModel, Stack, Stackemic
@@ -264,7 +264,7 @@ the entry-point name in `adapters=[...]`.
 
 #### Build against a source checkout
 
-After the checkout steps of [Install Stackemic](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/01-start/01-install.md), install from
+After the checkout steps of [Install Stackemic](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/01-start/01-install.md), install from
 the plugin root, then check from the consumer root:
 
 ```bash
@@ -284,7 +284,7 @@ The callback names and exception classes are public contracts. Do not import pri
 router modules, or bind `Session` in an adapter. Persistence, transactions, endpoint
 serialization and application credentials stay with Stackemic application contracts.
 
-For every `PluginContribution` field, read [Plugin contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/16-plugin-contracts.md).
+For every `PluginContribution` field, read [Plugin contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/16-plugin-contracts.md).
 For context and `AdapterBuildResult` fields, read
-[Extension SDK reference](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/developer/02-extensions/02-sdk-reference.md). For a transport adapter, read [FastMCP adapter](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/developer/02-extensions/03-fastmcp.md). For
-consumer output selection, use [Publish endpoints through adapters](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/03-guides/02-publish-endpoints.md).
+[Extension SDK reference](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/developer/02-extensions/02-sdk-reference.md). For a transport adapter, read [FastMCP adapter](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/developer/02-extensions/03-fastmcp.md). For
+consumer output selection, use [Publish endpoints through adapters](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/03-guides/02-publish-endpoints.md).

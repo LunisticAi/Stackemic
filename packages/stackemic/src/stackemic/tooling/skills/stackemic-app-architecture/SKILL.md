@@ -13,7 +13,7 @@ description: Design Stackemic ownership for multiple domains, cross-resource tra
 
 Give each table, rule, and transaction one owner as an application grows. Use this layout when several
 domains have different policies, one workflow changes several of them, or one service serves HTTP and
-MCP. Keep the [Build your first application: the task tracker](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/02-tutorial/01-first-app.md) layout for one resource and one public surface.
+MCP. Keep the [Build your first application: the task tracker](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/02-tutorial/01-first-app.md) layout for one resource and one public surface.
 
 | Term | Meaning |
 | --- | --- |
@@ -65,7 +65,7 @@ src/myapp/       access.py, app.py, cli.py, mcp.py, domains/, ...  -> package "m
 
 The wheel ships the package `myapp` and nothing else. The loader rejects a root
 `app.py` that imports `myapp`. Start with `stackemic init --layout src`. The wheel manifest is in the
-"Project layout" section of [Adapter output contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/14-adapter-outputs.md).
+"Project layout" section of [Adapter output contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/14-adapter-outputs.md).
 
 Required services and capabilities must fail explicitly when unavailable. Do not fall back to globals, process working directories, environment guesses, or hidden singleton containers.
 
@@ -206,16 +206,16 @@ POST /checkout/buy                         one transaction
 
 Keep persistence, runtime, composition, public interfaces, and integrations separate.
 
-For transaction mechanics, see [Session and database](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/04-basics/03-session-and-database.md).
+For transaction mechanics, see [Session and database](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/04-basics/03-session-and-database.md).
 
-For SQL/vector correlation and repair, use [Add vector retrieval](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/04-vectors.md) ([stackemic-vectors](../stackemic-vectors/SKILL.md)).
+For SQL/vector correlation and repair, use [Add vector retrieval](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/04-vectors.md) ([stackemic-vectors](../stackemic-vectors/SKILL.md)).
 
-For static shape, use [Hybrid Stacks](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/03-hybrid-stacks.md) ([stackemic-composition](../stackemic-composition/SKILL.md)). For source-driven expansion, use [Factories and Artefacts](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/05-factories.md) ([stackemic-dynamic-stacks](../stackemic-dynamic-stacks/SKILL.md)).
+For static shape, use [Hybrid Stacks](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/03-hybrid-stacks.md) ([stackemic-composition](../stackemic-composition/SKILL.md)). For source-driven expansion, use [Factories and Artefacts](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/05-factories.md) ([stackemic-dynamic-stacks](../stackemic-dynamic-stacks/SKILL.md)).
 
-For service availability, see [Endpoint context](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/04-basics/07-endpoint-context.md).
+For service availability, see [Endpoint context](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/04-basics/07-endpoint-context.md).
 
-For child identity and merge/preserve boundaries, see [Application Composition](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/05-composition/06-application-composition.md) ([stackemic-composition](../stackemic-composition/SKILL.md)).
+For child identity and merge/preserve boundaries, see [Application Composition](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/05-composition/06-application-composition.md) ([stackemic-composition](../stackemic-composition/SKILL.md)).
 
-For manifest and recovery ownership, use [Schema Lifecycle](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/09-operate/05-schema-lifecycle.md) ([stackemic-schema-lifecycle](../stackemic-schema-lifecycle/SKILL.md)).
+For manifest and recovery ownership, use [Schema Lifecycle](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/09-operate/05-schema-lifecycle.md) ([stackemic-schema-lifecycle](../stackemic-schema-lifecycle/SKILL.md)).
 
-For readiness and incident evidence, use [Production](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/09-operate/03-production.md) ([stackemic-production](../stackemic-production/SKILL.md)).
+For readiness and incident evidence, use [Production](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/09-operate/03-production.md) ([stackemic-production](../stackemic-production/SKILL.md)).

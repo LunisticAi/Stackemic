@@ -134,26 +134,26 @@ flowchart LR
 
 `mcp.py`, `cli.py`, and `clients.py` decide who can call an endpoint. `workers.py` decides only
 which endpoints run in separate worker processes: see
-[Worker pools](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/23-worker-pools.md).
+[Worker pools](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/23-worker-pools.md).
 
 The root is the project folder (flat layout) or `src/<package>/`. See
-[Adapter output contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/14-adapter-outputs.md) for layouts and entry-point names.
+[Adapter output contracts](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/14-adapter-outputs.md) for layouts and entry-point names.
 
 ### Choose a caller surface
 
 | Caller | Surface | Where it is | Adapter page |
 | --- | --- | --- | --- |
-| Browser, service, script | HTTP (one primary adapter) | `api.app` | [Starlette](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/08-adapters/01-starlette.md) or [FastAPI](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/08-adapters/02-fastapi.md) |
-| AI application | MCP servers | `api.outputs["fastmcp"]` | [FastMCP](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/08-adapters/03-fastmcp.md) |
-| Terminal | CLI (`TyperAdapter`) | `api.outputs["cli"]` | [Typer](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/08-adapters/04-typer.md) |
-| Developer with an OpenAPI tool | OpenAPI document (`SwaggerAdapter`) | `api.outputs["swagger"]` | [Swagger](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/08-adapters/05-swagger.md) |
-| Agent in the browser | WebMCP (needs HTTP routes) | `api.webmcp.surface(...)`, with `WebMCPAdapter()` | [WebMCP](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/08-adapters/06-webmcp.md) |
-| Frontend code | Generated client | `api.clients.client(...)` | [Generated JavaScript and TypeScript clients](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/10-generated-clients.md) |
-| Python code | In process or over HTTP | `api.stack(User)`, `over_http` | [Python Client](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/12-python-client.md) |
+| Browser, service, script | HTTP (one primary adapter) | `api.app` | [Starlette](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/08-adapters/01-starlette.md) or [FastAPI](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/08-adapters/02-fastapi.md) |
+| AI application | MCP servers | `api.outputs["fastmcp"]` | [FastMCP](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/08-adapters/03-fastmcp.md) |
+| Terminal | CLI (`TyperAdapter`) | `api.outputs["cli"]` | [Typer](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/08-adapters/04-typer.md) |
+| Developer with an OpenAPI tool | OpenAPI document (`SwaggerAdapter`) | `api.outputs["swagger"]` | [Swagger](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/08-adapters/05-swagger.md) |
+| Agent in the browser | WebMCP (needs HTTP routes) | `api.webmcp.surface(...)`, with `WebMCPAdapter()` | [WebMCP](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/08-adapters/06-webmcp.md) |
+| Frontend code | Generated client | `api.clients.client(...)` | [Generated JavaScript and TypeScript clients](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/10-generated-clients.md) |
+| Python code | In process or over HTTP | `api.stack(User)`, `over_http` | [Python Client](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/12-python-client.md) |
 
 An MCP-only application (`adapters=[FastMCPAdapter()]`) has no model HTTP routes. For health and
-DevTools endpoints, see [Runtime Tools and DevTools](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/09-operate/09-runtime-tools.md). For calls between nodes,
-see [Node Network](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/15-node-network.md).
+DevTools endpoints, see [Runtime Tools and DevTools](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/09-operate/09-runtime-tools.md). For calls between nodes,
+see [Node Network](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/15-node-network.md).
 
 ### Select endpoints
 
@@ -167,7 +167,7 @@ see [Node Network](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user
 | `{"User.create": {"name": "user.add"}}` | One endpoint, with only these fields changed on this surface |
 
 A `common` dictionary can feed both builders. See
-[Endpoint projections](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/10-reference/13-endpoint-projections.md) for every field,
+[Endpoint projections](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/10-reference/13-endpoint-projections.md) for every field,
 [stackemic-cli](../stackemic-cli/SKILL.md) for CLI options, and [stackemic-mcp](../stackemic-mcp/SKILL.md) for MCP options.
 
 ### How integrations fail
@@ -251,9 +251,9 @@ uv run integration-demo user create -n Grace
 
 Use the installed launcher, not `python -m cli`: the Stackemic loader runs `cli.py` and `mcp.py`.
 `bootstrap` builds tables for development; before you keep data, see
-[Schema Lifecycle](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/09-operate/05-schema-lifecycle.md).
+[Schema Lifecycle](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/09-operate/05-schema-lifecycle.md).
 
 ## Body
 
-See [Use developer tools](https://github.com/Lunisticai/Stackemic/blob/v0.3.0/docs/user/06-capabilities/13-developer-tools.md) for editor setup. To write a new adapter,
+See [Use developer tools](https://github.com/Lunisticai/Stackemic/blob/v0.3.1/docs/user/06-capabilities/13-developer-tools.md) for editor setup. To write a new adapter,
 use [stackemic-extension-authoring](../stackemic-extension-authoring/SKILL.md).

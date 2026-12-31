@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stackemic-push"
-version = "0.3.0"
+version = "0.3.1"
 description = "Push notifications to light members for Stackemic networks"
 readme = "README.md"
 authors = [{ name = "Lunistic Labs" }]
