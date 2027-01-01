@@ -26,17 +26,17 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}
       REDIS_URL: redis://localhost:6379/0
     steps:
-      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Get the setmyvibe source
         run: git clone --quiet --depth 1 https://github.com/LunisticAi/setmyvibe.git ../setmyvibe
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Set up Node
-        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24.18"
 
@@ -67,7 +67,7 @@ jobs:
             -m "not benchmark and not e2e"
           uv run python tools/check_coverage_floor.py coverage.json
       - name: Upload Python coverage
-        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-xml-py${{ matrix.python-version }}
           path: |
